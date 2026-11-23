@@ -17,11 +17,14 @@
     <meta property="og:description" content="{{ descricao_categoria|striptags|trim|truncate(200, true, '…') }}">
     <meta property="og:url" content="{{ loja_canonical_url() }}">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="{{ loja_canonical_url(url_for('static', filename='img/logo.webp')) }}">
+    <meta property="og:image" content="{{ imagem_social }}">
+    <meta property="og:image:secure_url" content="{{ imagem_social }}">
+    <meta property="og:image:alt" content="Produtos da categoria {{ categoria_ativa.nome }}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ categoria_ativa.nome }} | M4 Tática">
     <meta name="twitter:description" content="{{ descricao_categoria|striptags|trim|truncate(200, true, '…') }}">
-    <meta name="twitter:image" content="{{ loja_canonical_url(url_for('static', filename='img/logo.webp')) }}">
+    <meta name="twitter:image" content="{{ imagem_social }}">
+    <meta name="twitter:image:alt" content="Produtos da categoria {{ categoria_ativa.nome }}">
 
     {% if not produtos or produtos|length == 0 %}
         <meta name="robots" content="noindex, follow">

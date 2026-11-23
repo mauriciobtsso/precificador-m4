@@ -14,13 +14,13 @@
 {% block opengraph %}
     {% set titulo_produto = produto.meta_title or ((produto.nome_comercial or produto.nome) ~ ' | M4 Tática') %}
     {% set descricao_produto = produto.meta_description or ('Consulte preço, fotos e especificações de ' ~ (produto.nome_comercial or produto.nome) ~ ' na loja M4 Tática.') %}
-    {% set imagem_principal = produto.fotos[0].url if produto.fotos else produto.foto_url %}
-    {% set imagem_social = gerar_link(imagem_principal) if imagem_principal else loja_canonical_url(url_for('static', filename='img/logo.webp')) %}
     <meta property="og:site_name" content="M4 Tática">
     <meta property="og:title" content="{{ titulo_produto|striptags|trim }}">
     <meta property="og:description" content="{{ descricao_produto|striptags|trim|truncate(200, true, '…') }}">
     <meta property="og:url" content="{{ loja_canonical_url() }}">
     <meta property="og:image" content="{{ imagem_social }}">
+    <meta property="og:image:secure_url" content="{{ imagem_social }}">
+    <meta property="og:image:alt" content="Foto de {{ produto.nome_comercial or produto.nome }}">
     <meta property="og:type" content="product">
     {% if precos and precos.preco_a_vista %}
         <meta property="product:price:amount" content="{{ "{:.2f}".format(precos.preco_a_vista) }}">
@@ -30,6 +30,7 @@
     <meta name="twitter:title" content="{{ titulo_produto|striptags|trim }}">
     <meta name="twitter:description" content="{{ descricao_produto|striptags|trim|truncate(200, true, '…') }}">
     <meta name="twitter:image" content="{{ imagem_social }}">
+    <meta name="twitter:image:alt" content="Foto de {{ produto.nome_comercial or produto.nome }}">
 {% endblock %}
 
 {% block extra_css %}

@@ -1989,3 +1989,9 @@ A rota passou a calcular o preço vigente no momento da consulta usando o mesmo 
 Adicionada uma ação específica **Enviar link da loja** na lista administrativa de produtos, disponível na tabela desktop e nos cartões mobile. O botão monta uma mensagem curta com o nome do produto e seu endereço canônico em `loja.m4tatica.com.br/produto/...`, abrindo o WhatsApp com o texto preenchido para revisão antes do envio.
 
 O botão anterior de WhatsApp foi preservado para continuar gerando/copiar as informações comerciais internas do produto. A URL pública é construída com o helper canônico da loja para evitar o envio de endereços internos do painel.
+
+## 23/11/2026 — Imagens de compartilhamento no WhatsApp
+
+Corrigida a pré-visualização social das páginas públicas de produtos e categorias. As páginas de produto agora enviam ao Open Graph uma URL absoluta, pública e normalizada da foto principal, com fallback para `sem-foto.jpg` quando a imagem não está disponível. Também foram adicionados `og:image:secure_url`, textos alternativos e os metadados equivalentes do Twitter Card para melhorar a leitura por WhatsApp e outros crawlers.
+
+Nas páginas de categoria, o compartilhamento deixou de usar a logo transparente com detalhes claros. A prévia passa a utilizar a foto do primeiro produto disponível na categoria e usa a imagem neutra `sem-foto.jpg` somente quando não há produto com foto.

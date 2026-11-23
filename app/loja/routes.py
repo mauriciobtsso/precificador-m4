@@ -129,6 +129,16 @@ def normalizar_foto_loja(caminho):
         current_app.logger.warning("Não foi possível normalizar a foto %s: %s", valor, e)
         return fallback
 
+
+def imagem_social_absoluta(caminho):
+    """Retorna uma imagem pública absoluta e estável para Open Graph/WhatsApp."""
+    imagem = normalizar_foto_loja(caminho)
+    if not imagem or imagem.startswith("data:image/"):
+        imagem = url_for("static", filename="img/sem-foto.jpg")
+    if imagem.startswith("/"):
+        return canonical_store_url(imagem)
+    return imagem
+
 # ============================================================
 # CONTEXT PROCESSOR: DISPONIBILIZA CATEGORIAS EM TODA A LOJA
 # ============================================================
@@ -474,6 +484,9 @@ def detalhe_produto(slug):
                        youtube_embed_url=youtube_embed_url,
                        youtube_video_id=youtube_video_id,
                        get_thumb_url=get_thumb_url,
+                       imagem_social=imagem_social_absoluta(
+                           produto.fotos[0].url if produto.fotos else produto.foto_url
+                       ),
                        title=f"{produto.nome} - M4 Tática")
 
 
@@ -534,13 +547,18 @@ def categoria(slug_categoria):
         cache.set(calibres_vivas_key, calibres_vivos, timeout=600)
 
     gerador_limpo = lambda path: gerar_link_r2(limpar_caminho_r2(path))
+    imagem_categoria = next(
+        (produto.foto_url for produto in pagination.items if produto.foto_url),
+        None,
+    )
 
     return render_template('loja/categoria.html', 
                            produtos=pagination.items, pagination=pagination,
                            categoria_ativa=categoria_obj, marcas=marcas_vivas, 
                            calibres=calibres_vivos, sort_atual=sort,
                            filtros={'marca': marca_id, 'calibre': calibre_id, 'preco_max': preco_max},
-                           gerar_link=gerador_limpo)
+                           gerar_link=gerador_limpo,
+                           imagem_social=imagem_social_absoluta(imagem_categoria))
 
 
 @loja_bp.route('/p/<string:slug>')
