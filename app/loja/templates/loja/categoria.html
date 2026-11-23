@@ -3,7 +3,7 @@
 {% block title %}{{ categoria_ativa.nome }} | Produtos e modelos | M4 Tática{% endblock %}
 
 {% block seo_meta %}
-    {% set descricao_categoria = categoria_ativa.descricao or ('Veja produtos da categoria ' ~ categoria_ativa.nome ~ ' na loja M4 Tática.') %}
+    {% set descricao_categoria = categoria_ativa.descricao or ('Encontre opções de ' ~ categoria_ativa.nome|lower ~ ' selecionadas pela M4 Tática, com informações claras para escolher com segurança.') %}
     <meta name="description" content="{{ descricao_categoria|striptags|trim|truncate(160, true, '…') }}">
 {% endblock %}
 
@@ -11,7 +11,7 @@
    BLINDAGEM SEO - PREVENÇÃO DE SOFT 404 
    ========================================== #}
 {% block opengraph %}
-    {% set descricao_categoria = categoria_ativa.descricao or ('Veja produtos da categoria ' ~ categoria_ativa.nome ~ ' na loja M4 Tática.') %}
+    {% set descricao_categoria = categoria_ativa.descricao or ('Encontre opções de ' ~ categoria_ativa.nome|lower ~ ' selecionadas pela M4 Tática, com informações claras para escolher com segurança.') %}
     <meta property="og:site_name" content="M4 Tática">
     <meta property="og:title" content="{{ categoria_ativa.nome }} | Produtos e modelos | M4 Tática">
     <meta property="og:description" content="{{ descricao_categoria|striptags|trim|truncate(200, true, '…') }}">

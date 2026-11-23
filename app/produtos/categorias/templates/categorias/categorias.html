@@ -1,77 +1,89 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h2 class="fw-bold mb-0 text-dark">
-    <i class="bi bi-diagram-3-fill me-2 text-primary"></i> Hierarquia de Categorias
-  </h2>
-  <a href="{{ url_for('categorias.gerenciar_categoria') }}" class="btn btn-dark shadow-sm">
-    <i class="fas fa-plus me-1"></i> Nova Categoria
-  </a>
-</div>
+<style>
+  .categorias-page { --ink:#172033; --muted:#718096; --line:#e7ebf1; --soft:#f7f9fc; color:var(--ink); font-size:.82rem; }
+  .categorias-page .page-heading { align-items:center; display:flex; gap:1rem; justify-content:space-between; margin-bottom:1rem; }
+  .categorias-page .page-title { font-size:1.22rem; font-weight:750; letter-spacing:-.02em; margin:0; }
+  .categorias-page .page-subtitle { color:var(--muted); font-size:.76rem; margin:.2rem 0 0; }
+  .categorias-page .hero-icon { align-items:center; background:#eef4ff; border-radius:.72rem; color:#3568b8; display:grid; height:2.35rem; place-items:center; width:2.35rem; }
+  .categorias-page .summary-strip { display:grid; gap:.65rem; grid-template-columns:repeat(4,minmax(0,1fr)); margin-bottom:1rem; }
+  .categorias-page .summary-card { background:#fff; border:1px solid var(--line); border-radius:.72rem; box-shadow:0 3px 12px rgba(23,32,51,.035); padding:.62rem .75rem; }
+  .categorias-page .summary-label { color:var(--muted); font-size:.66rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+  .categorias-page .summary-value { font-size:1.15rem; font-weight:750; line-height:1.1; margin-top:.18rem; }
+  .categorias-page .categories-shell { background:#fff; border:1px solid var(--line); border-radius:.85rem; box-shadow:0 8px 28px rgba(23,32,51,.05); overflow:hidden; }
+  .categorias-page .shell-toolbar { align-items:center; display:flex; justify-content:space-between; gap:.75rem; padding:.85rem 1rem; }
+  .categorias-page .section-title { font-size:.92rem; font-weight:750; margin:0; }
+  .categorias-page .section-hint { color:var(--muted); font-size:.72rem; margin-top:.15rem; }
+  .categorias-page .btn { border-radius:.48rem; font-size:.75rem; }
+  .categorias-page .table { font-size:.76rem; margin:0; table-layout:fixed; width:100%; }
+  .categorias-page .table thead th { background:#fbfcfe; border-bottom:1px solid var(--line); color:#6b778a; font-size:.66rem; font-weight:750; letter-spacing:.035em; padding:.62rem .65rem; text-transform:uppercase; }
+  .categorias-page .table tbody td { border-color:#eef1f5; padding:.58rem .65rem; vertical-align:middle; }
+  .categorias-page .table tbody tr:hover { background:#fafbfd; }
+  .categorias-page .category-icon { align-items:center; background:#eef4ff; border-radius:.5rem; color:#3568b8; display:inline-flex; height:1.9rem; justify-content:center; width:1.9rem; }
+  .categorias-page .category-name { font-size:.79rem; font-weight:750; }
+  .categorias-page .category-slug { color:var(--muted); font-size:.67rem; margin-top:.12rem; }
+  .categorias-page .category-description { color:#667386; line-height:1.35; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .categorias-page .sub-row { background:#fcfdff; }
+  .categorias-page .sub-row .category-icon { background:#f2f4f7; color:#7c8796; height:1.55rem; width:1.55rem; }
+  .categorias-page .sub-indent { padding-left:1.55rem!important; }
+  .categorias-page .action-btn { align-items:center; display:inline-flex; height:1.85rem; justify-content:center; padding:0; width:1.85rem; }
+  .categorias-page .empty-state { color:var(--muted); padding:2.2rem 1rem!important; text-align:center; }
+  @media (max-width: 800px) { .categorias-page .summary-strip { grid-template-columns:repeat(2,minmax(0,1fr)); } .categorias-page .category-description { white-space:normal; } }
+  @media (max-width: 600px) { .categorias-page .page-heading { align-items:flex-start; flex-direction:column; } .categorias-page .page-heading .btn { width:100%; } .categorias-page .shell-toolbar { align-items:flex-start; flex-direction:column; } .categorias-page .shell-toolbar .btn { width:100%; } .categorias-page .table { min-width:650px; } }
+</style>
 
-<div class="card border-0 shadow-sm">
-  <div class="card-body p-0">
+<div class="container-fluid py-2 categorias-page">
+  {% set ns = namespace(total=0, sub=0, menu=0) %}
+  {% for cat in categorias_pai %}
+    {% set ns.total = ns.total + 1 %}
+    {% if cat.exibir_no_menu %}{% set ns.menu = ns.menu + 1 %}{% endif %}
+    {% for sub in cat.subcategorias %}{% set ns.total = ns.total + 1 %}{% set ns.sub = ns.sub + 1 %}{% if sub.exibir_no_menu %}{% set ns.menu = ns.menu + 1 %}{% endif %}{% endfor %}
+  {% endfor %}
+
+  <div class="page-heading">
+    <div class="d-flex align-items-center gap-2">
+      <div class="hero-icon"><i class="fas fa-sitemap"></i></div>
+      <div><h1 class="page-title">Categorias de produtos</h1><p class="page-subtitle">Organize a vitrine, facilite a navegação e ajude o cliente a encontrar o produto certo.</p></div>
+    </div>
+    <a href="{{ url_for('categorias.gerenciar_categoria') }}" class="btn btn-primary shadow-sm"><i class="fas fa-plus me-1"></i>Nova categoria</a>
+  </div>
+
+  <div class="summary-strip">
+    <div class="summary-card"><div class="summary-label"><i class="fas fa-layer-group me-1"></i>Total</div><div class="summary-value">{{ ns.total }}</div></div>
+    <div class="summary-card"><div class="summary-label"><i class="fas fa-folder-tree me-1"></i>Principais</div><div class="summary-value">{{ categorias_pai|length }}</div></div>
+    <div class="summary-card"><div class="summary-label"><i class="fas fa-code-branch me-1"></i>Subcategorias</div><div class="summary-value">{{ ns.sub }}</div></div>
+    <div class="summary-card"><div class="summary-label"><i class="fas fa-eye me-1"></i>No menu</div><div class="summary-value">{{ ns.menu }}</div></div>
+  </div>
+
+  <div class="categories-shell">
+    <div class="shell-toolbar">
+      <div><h2 class="section-title">Estrutura da loja</h2><div class="section-hint">Use categorias principais para os grandes departamentos e subcategorias para refinar a escolha.</div></div>
+      <span class="badge text-bg-light border fw-normal"><i class="fas fa-sort me-1"></i>Ordenada pela vitrine</span>
+    </div>
     <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead class="table-light text-uppercase small fw-bold">
-          <tr>
-            <th class="ps-4" width="50">Ícone</th>
-            <th>Categoria / Subcategoria</th>
-            <th width="100">Ordem</th>
-            <th width="150" class="text-end pe-4">Ações</th>
-          </tr>
-        </thead>
+      <table class="table table-hover align-middle">
+        <thead><tr><th style="width:56px;">Ícone</th><th style="width:23%;">Categoria</th><th>Descrição comercial</th><th style="width:92px;">Ordem</th><th style="width:105px;" class="text-end pe-3">Ações</th></tr></thead>
         <tbody>
-          {% if categorias_pai %}
-            {% for cat in categorias_pai %}
-              <tr class="table-group-divider">
-                <td class="ps-4">
-                  <span class="fs-4">
-                    <i class="bi {{ cat.icone_loja if cat.icone_loja else 'bi-folder' }} text-primary"></i>
-                  </span>
-                </td>
-                <td>
-                  <div class="fw-bold">{{ cat.nome }}</div>
-                  <small class="text-muted d-block">{{ cat.slug }}</small>
-                </td>
-                <td><span class="badge bg-light text-dark border">{{ cat.ordem_exibicao }}</span></td>
-                <td class="text-end pe-4">
-                  <a href="{{ url_for('categorias.gerenciar_categoria', id=cat.id) }}" class="btn btn-sm btn-outline-primary border-0">
-                    <i class="fas fa-edit"></i>
-                  </a>
-                  <a href="{{ url_for('categorias.excluir_categoria', id=cat.id) }}"
-                     onclick="return confirm('Excluir esta categoria e seus vínculos?');"
-                     class="btn btn-sm btn-outline-danger border-0">
-                    <i class="fas fa-trash"></i>
-                  </a>
-                </td>
+          {% for cat in categorias_pai %}
+            <tr>
+              <td><span class="category-icon"><i class="bi {{ cat.icone_loja or 'bi-folder2-open' }}"></i></span></td>
+              <td><div class="category-name">{{ cat.nome }}</div><div class="category-slug">/{{ cat.slug }}</div></td>
+              <td><div class="category-description" title="{{ cat.descricao or 'Descrição comercial será preenchida na próxima atualização.' }}">{{ cat.descricao or 'Descrição comercial pendente' }}</div></td>
+              <td><span class="badge bg-light text-dark border fw-normal">{{ cat.ordem_exibicao }}</span></td>
+              <td class="text-end pe-3"><a href="{{ url_for('categorias.gerenciar_categoria', id=cat.id) }}" class="btn btn-sm btn-outline-primary border-0 action-btn" title="Editar {{ cat.nome }}" aria-label="Editar {{ cat.nome }}"><i class="fas fa-pen"></i></a><a href="{{ url_for('categorias.excluir_categoria', id=cat.id) }}" onclick="return confirm('Excluir esta categoria e seus vínculos?');" class="btn btn-sm btn-outline-danger border-0 action-btn" title="Excluir {{ cat.nome }}" aria-label="Excluir {{ cat.nome }}"><i class="fas fa-trash"></i></a></td>
+            </tr>
+            {% for sub in cat.subcategorias %}
+              <tr class="sub-row">
+                <td class="sub-indent"><span class="category-icon"><i class="fas fa-level-up-alt fa-rotate-90"></i></span></td>
+                <td><div class="category-name text-secondary">{{ sub.nome }}</div><div class="category-slug">/{{ sub.slug }}</div></td>
+                <td><div class="category-description" title="{{ sub.descricao or 'Descrição comercial será preenchida na próxima atualização.' }}">{{ sub.descricao or 'Descrição comercial pendente' }}</div></td>
+                <td><span class="badge bg-white text-muted border fw-normal">{{ sub.ordem_exibicao }}</span></td>
+                <td class="text-end pe-3"><a href="{{ url_for('categorias.gerenciar_categoria', id=sub.id) }}" class="btn btn-sm btn-outline-secondary border-0 action-btn" title="Editar {{ sub.nome }}" aria-label="Editar {{ sub.nome }}"><i class="fas fa-pen"></i></a></td>
               </tr>
-
-              {% if cat.subcategorias %}
-                {% for sub in cat.subcategorias %}
-                  <tr class="bg-light bg-opacity-50">
-                    <td class="ps-4 text-center">
-                      <i class="bi bi-arrow-return-right text-secondary"></i>
-                    </td>
-                    <td class="ps-3">
-                      <div class="small fw-semibold text-secondary">{{ sub.nome }}</div>
-                      <small class="text-muted d-block" style="font-size: 0.75rem;">{{ sub.slug }}</small>
-                    </td>
-                    <td><span class="badge bg-white text-muted border" style="font-size: 0.7rem;">{{ sub.ordem_exibicao }}</span></td>
-                    <td class="text-end pe-4">
-                      <a href="{{ url_for('categorias.gerenciar_categoria', id=sub.id) }}" class="btn btn-sm btn-outline-secondary border-0">
-                        <i class="fas fa-edit"></i>
-                      </a>
-                    </td>
-                  </tr>
-                {% endfor %}
-              {% endif %}
             {% endfor %}
           {% else %}
-            <tr>
-              <td colspan="4" class="text-center py-5 text-muted">Nenhuma categoria cadastrada.</td>
-            </tr>
-          {% endif %}
+            <tr><td colspan="5" class="empty-state"><i class="fas fa-folder-open fa-2x mb-2 d-block"></i>Nenhuma categoria cadastrada.<div class="mt-2"><a href="{{ url_for('categorias.gerenciar_categoria') }}" class="btn btn-sm btn-primary">Cadastrar primeira categoria</a></div></td></tr>
+          {% endfor %}
         </tbody>
       </table>
     </div>

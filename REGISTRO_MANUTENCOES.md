@@ -1995,3 +1995,9 @@ O botão anterior de WhatsApp foi preservado para continuar gerando/copiar as in
 Corrigida a pré-visualização social das páginas públicas de produtos e categorias. As páginas de produto agora enviam ao Open Graph uma URL absoluta, pública e normalizada da foto principal, com fallback para `sem-foto.jpg` quando a imagem não está disponível. Também foram adicionados `og:image:secure_url`, textos alternativos e os metadados equivalentes do Twitter Card para melhorar a leitura por WhatsApp e outros crawlers.
 
 Nas páginas de categoria, o compartilhamento deixou de usar a logo transparente com detalhes claros. A prévia passa a utilizar a foto do primeiro produto disponível na categoria e usa a imagem neutra `sem-foto.jpg` somente quando não há produto com foto.
+
+## 23/11/2026 — Modernização da gestão de categorias e descrições comerciais
+
+Modernizada a interface de `/produtos/categorias` seguindo o padrão visual de `/produtos/configs`: tipografia mais compacta, ícones consistentes, espaçamento harmonizado, tabela responsiva, ações com indicação acessível e resumo visual com total de categorias, categorias principais, subcategorias e itens exibidos no menu.
+
+O formulário de criação e edição também foi reorganizado em painéis objetivos, com orientação para nomes, URLs amigáveis, hierarquia, ícones, ordem de exibição e descrições voltadas à conversão. Foi criada a migração `20261123_cat_desc`, que preenche somente categorias sem descrição com um texto comercial neutro e seguro, preservando todas as descrições existentes. O fallback da descrição na vitrine pública também foi aprimorado para novos cadastros sem texto.
