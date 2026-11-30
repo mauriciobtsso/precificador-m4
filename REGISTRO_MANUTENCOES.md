@@ -2028,3 +2028,25 @@ O scheduler também não é a origem do problema. O cron `api/v1/cron/sync-model
 Medições somente leitura no banco: `catalog_products` da organização = `0` linhas; `catalog_products` ativas = `0`; `nuvemshop_products` = `0`; `tenant_integrations` = `[]`; auditoria de `catalog_product.imported` = `[]`. Nenhuma escrita foi executada nesta investigação.
 
 Conclusão: as planilhas `ARMAS 2710.xlsx` e `MUNIÇÕES 2710.xlsx` que aparecem na base de conhecimento não foram transformadas em produtos de `catalog_products`; alimentar documentos/RAG não preenche a tabela oficial de preços consultada por `crm_search_products`. Antes de liberar o atendimento, é necessário escolher e validar uma fonte de carga: exportar os dados aprovados para CSV e importar pela tela/rota existente, ou implementar uma integração de leitura com a API oficial do site e um sincronizador seguro que grave em `catalog_products`. Nenhuma dessas opções foi executada ou alterada nesta etapa.
+
+
+## 30/11/2026 — Sincronizador seguro do catálogo oficial do site
+
+Foi implementado no repositório `melgarafael/DeskcommCRM` um cliente autenticado para a API oficial `https://loja.m4tatica.com.br/api/v1/catalogo/produtos` e uma rota protegida para execução controlada em `/api/v1/cron/sync-site-catalog`. A credencial da API foi configurada como segredo no serviço Render responsável pela loja; nenhum valor de chave foi registrado neste arquivo, em logs ou no chat.
+
+O sincronizador lê as consultas configuradas, pagina a API, deduplica por ID externo, valida nome, preço e disponibilidade, converte o preço para centavos e preserva a origem `site_api`. Não sobrescreve produtos de origem manual ou planilha, não remove itens ausentes porque a busca não é um snapshot completo, não inventa quantidade de estoque e trata estoque desconhecido sem controle de quantidade. Produtos explicitamente `out_of_stock` seriam marcados como inativos.
+
+A gravação permanece desativada por configuração (`SITE_CATALOG_SYNC_APPLY=false`). O cron/scheduler não foi alterado e o atendimento público do WhatsApp continua bloqueado em modo de teste. Nenhum produto foi importado ou modificado.
+
+### Validações executadas
+
+- A API oficial autenticada respondeu HTTP 200 para a consulta `G2C` e retornou 9 produtos oficiais, com preços, promoções e disponibilidade informados pela fonte.
+- A imagem local do DeskcommCRM foi construída com sucesso e o container `app` foi recriado usando essa imagem, sem reiniciar o scheduler nem alterar o fluxo do WhatsApp.
+- A rota protegida respondeu HTTP 200 em dry-run: `recebidos=9`, `validos=9`, `prontos=9`, `conflitos=0`, `gravados=0`, `aplicacao_habilitada=false`.
+- Consulta somente leitura ao Supabase após o dry-run retornou HTTP 200 e zero linhas em `catalog_products` para a organização `22c77cd1-b71c-4a3d-98ca-3d64e94676bc`, confirmando que não houve escrita.
+- `git diff --check` foi aprovado antes do commit.
+
+### Commits e situação operacional
+
+- DeskcommCRM: commit local `44ff4dd42` — `feat: adicionar sincronizador seguro do catalogo oficial`, branch `main`, um commit à frente de `origin/main`; não foi feito push para o repositório de terceiros.
+- Permanecem pendentes, e exigem validação explícita antes de executar: habilitar `SITE_CATALOG_SYNC_APPLY=true`, importar produtos reais, adicionar o sincronizador ao scheduler e liberar o atendimento público.
