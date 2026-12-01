@@ -197,6 +197,22 @@
     let filled = 0;
     const inputs = [...document.querySelectorAll('input')]
       .filter(visibleEditableField);
+    const byName = (name) => inputs.find((field) => field.name === name || field.id === name);
+    const stmFields = [
+      [byName('txt_nome'), data.nome || data.nome_completo],
+      [byName('txt_cpf1'), cpf.slice(0, 3)],
+      [byName('txt_cpf2'), cpf.slice(3, 6)],
+      [byName('txt_cpf3'), cpf.slice(6, 9)],
+      [byName('txt_dv'), cpf.slice(9, 11)],
+      [byName('txt_dia'), nascimento?.br.slice(0, 2)],
+      [byName('txt_mes'), nascimento?.br.slice(3, 5)],
+      [byName('txt_ano'), nascimento?.br.slice(6, 10)],
+      [byName('txt_nome_mae'), data.nome_mae]
+    ];
+    if (stmFields.every(([field]) => field)) {
+      stmFields.forEach(([field, value]) => { if (setNativeValue(field, value)) filled++; });
+      return filled;
+    }
     const findField = (patterns, excluded = new Set()) => inputs.find((field) => !excluded.has(field)
       && patterns.some((pattern) => pattern.test(rotuloDoCampo(field))));
     const used = new Set();
@@ -302,13 +318,64 @@
     return fill(data, false);
   });
 
+  const fillAcrossFrames = async () => {
+    if (typeof window === 'undefined' || !window.frames) return fillFromStorage();
+    const ownFilled = await fillFromStorage();
+    const token = `${Date.now()}-${Math.random()}`;
+    const childFrames = [...document.querySelectorAll('iframe')].filter((frame) => frame.contentWindow);
+    if (!childFrames.length) return ownFilled;
+    return new Promise((resolve) => {
+      let total = ownFilled;
+      let remaining = childFrames.length;
+      const finish = () => {
+        remaining--;
+        if (remaining <= 0) {
+          window.removeEventListener('message', onResult);
+          resolve(total);
+        }
+      };
+      const onResult = (event) => {
+        const result = event.data;
+        if (!result || result.source !== 'm4-certidoes' || result.type !== 'M4_FILL_RESULT' || result.token !== token) return;
+        total += Number(result.filled) || 0;
+        finish();
+      };
+      window.addEventListener('message', onResult);
+      childFrames.forEach((frame) => {
+        try {
+          frame.contentWindow.postMessage({source: 'm4-certidoes', type: 'M4_FILL_NOW', token}, '*');
+        } catch (_) {
+          finish();
+        }
+      });
+      setTimeout(() => {
+        if (remaining > 0) {
+          window.removeEventListener('message', onResult);
+          resolve(total);
+        }
+      }, 700);
+    });
+  };
+
   // O STM pode renderizar o formulário em um iframe. O popup chama esta função
   // em cada frame para obter a quantidade real de campos preenchidos.
   if (typeof window !== 'undefined') window.__m4FillNow = () => fillFromStorage();
 
+  if (typeof window !== 'undefined') {
+    window.addEventListener('message', (event) => {
+      const message = event.data;
+      if (!message || message.source !== 'm4-certidoes' || message.type !== 'M4_FILL_NOW') return;
+      fillFromStorage().then((filled) => {
+        if (window.parent !== window) {
+          window.parent.postMessage({source: 'm4-certidoes', type: 'M4_FILL_RESULT', token: message.token, filled}, '*');
+        }
+      }).catch(() => {});
+    });
+  }
+
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type === 'M4_FILL_NOW') {
-      fillFromStorage().then((filled) => sendResponse({ok: filled > 0, filled})).catch(() => sendResponse({ok: false, filled: 0}));
+      fillAcrossFrames().then((filled) => sendResponse({ok: filled > 0, filled})).catch(() => sendResponse({ok: false, filled: 0}));
       return true;
     }
   });

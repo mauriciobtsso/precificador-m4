@@ -195,3 +195,24 @@ test('STM preenche campos por rótulo mesmo quando a ordem do formulário muda',
   assert.equal(fields[2].value, client.cpf);
   assert.equal(fields[3].value, client.nome);
 });
+
+test('STM preenche os inputs nomeados do frame legado', async () => {
+  const fields = [
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'txt_nome'}),
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'txt_cpf1'}),
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'txt_cpf2'}),
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'txt_cpf3'}),
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'txt_dv'}),
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'txt_dia'}),
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'txt_mes'}),
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'txt_ano'}),
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'txt_nome_mae'})
+  ];
+
+  const response = await runPortalFill('www.stm.jus.br', fields, client);
+  assert.equal(response.ok, true);
+  assert.equal(response.filled, 9);
+  assert.deepEqual(fields.map((field) => field.value), [
+    client.nome, '123', '456', '789', '00', '30', '10', '1978', client.nome_mae
+  ]);
+});

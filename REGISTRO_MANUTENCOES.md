@@ -2099,3 +2099,20 @@ Abrir `chrome://extensions`, clicar em **Recarregar** na extensão M4 Certidões
 A captura enviada pelo usuário confirmou que o formulário real exibe um campo de nome, quatro campos segmentados para CPF, três campos segmentados para a data de nascimento e um campo para nome completo da mãe. O arquivo HTML copiado pelo usuário continha somente o painel de acessibilidade Rybená, e não os elementos do formulário; portanto, não foi usado como fonte de seletores.
 
 A versão 1.0.7 mantém a correção baseada na evidência visual: o popup executa o preenchimento no documento principal e em todos os frames, inclusive no iframe do STM, e consolida o resultado retornado por cada frame. A extensão não resolve CAPTCHA nem envia a certidão.
+
+## 01/12/2026 — Correção específica pelos nomes dos inputs e relay do STM
+
+O código-fonte do frame enviado pelo usuário confirmou os nomes reais do formulário legado: `txt_nome`, `txt_cpf1`, `txt_cpf2`, `txt_cpf3`, `txt_dv`, `txt_dia`, `txt_mes`, `txt_ano` e `txt_nome_mae`. O mesmo frame contém um reCAPTCHA externo do Google.
+
+A versão 1.0.7 ainda podia falhar porque a injeção `allFrames` tentava alcançar também o iframe externo do reCAPTCHA. O popup foi alterado para injetar somente o script no frame principal e enviar uma mensagem ao listener principal. O script principal relaya o comando aos iframes do STM via `postMessage`, sem tentar executar código no iframe do reCAPTCHA. O preenchimento do STM agora usa diretamente os nomes oficiais dos inputs e mantém o fallback anterior.
+
+A extensão foi atualizada para a versão **1.0.8**. Foi adicionado teste específico para os nove inputs nomeados do frame real.
+
+### Validação
+
+- `node --test tests/browser_extension/portal-fill.test.js` — **5 testes aprovados**.
+- `node --check browser_extension/m4-certidoes/portal-fill.js` — aprovado.
+- `node --check browser_extension/m4-certidoes/popup.js` — aprovado.
+- Manifesto validado com a versão `1.0.8`.
+- `git diff --check` — aprovado.
+- Nenhum CAPTCHA foi resolvido e nenhum formulário foi enviado.
