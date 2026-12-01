@@ -43,11 +43,21 @@ button.addEventListener('click', async () => {
     // portal-fill.js também possui all_frames no manifest. A injeção explícita
     // aqui permite testar uma página que já estava aberta antes da extensão.
     await chrome.scripting.executeScript({target: {tabId: tab.id, allFrames: true}, files: ['portal-fill.js']});
-    response = await chrome.tabs.sendMessage(tab.id, {type: 'M4_FILL_NOW'}).catch(() => response);
+    const resultados = await chrome.scripting.executeScript({
+      target: {tabId: tab.id, allFrames: true},
+      func: () => window.__m4FillNow ? window.__m4FillNow() : 0
+    });
+    const filled = resultados.reduce((total, item) => total + (Number(item.result) || 0), 0);
+    response = {ok: filled > 0, filled};
   } catch (error) {
     try {
       await chrome.scripting.executeScript({target: {tabId: tab.id}, files: ['portal-fill.js']});
-      response = await chrome.tabs.sendMessage(tab.id, {type: 'M4_FILL_NOW'}).catch(() => response);
+      const [resultado] = await chrome.scripting.executeScript({
+        target: {tabId: tab.id},
+        func: () => window.__m4FillNow ? window.__m4FillNow() : 0
+      });
+      const filled = Number(resultado?.result) || 0;
+      response = {ok: filled > 0, filled};
     } catch (_) {
       status.textContent = 'Não foi possível acessar esta página. Recarregue o portal e tente novamente.';
       status.className = 'warn';

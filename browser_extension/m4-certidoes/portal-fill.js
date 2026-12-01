@@ -195,7 +195,7 @@
     const cpf = String(data.cpf || data.documento || '').replace(/\D/g, '').padStart(11, '0');
     const nascimento = parseDate(data.data_nascimento);
     let filled = 0;
-    const inputs = [...document.querySelectorAll('input[type="text"], input:not([type])')]
+    const inputs = [...document.querySelectorAll('input')]
       .filter(visibleEditableField);
     const findField = (patterns, excluded = new Set()) => inputs.find((field) => !excluded.has(field)
       && patterns.some((pattern) => pattern.test(rotuloDoCampo(field))));
@@ -301,6 +301,10 @@
     }
     return fill(data, false);
   });
+
+  // O STM pode renderizar o formulário em um iframe. O popup chama esta função
+  // em cada frame para obter a quantidade real de campos preenchidos.
+  if (typeof window !== 'undefined') window.__m4FillNow = () => fillFromStorage();
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type === 'M4_FILL_NOW') {

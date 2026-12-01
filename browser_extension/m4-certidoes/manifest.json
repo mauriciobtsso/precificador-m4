@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "M4 Certidões – preenchimento assistido",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Preenche dados do cliente selecionado no M4 nos portais oficiais de certidões.",
   "permissions": ["storage", "activeTab", "scripting"],
   "host_permissions": [

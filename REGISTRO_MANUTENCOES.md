@@ -2072,3 +2072,24 @@ A extensão `browser_extension/m4-certidoes` foi atualizada para a versão **1.0
 ### Publicação e instrução operacional
 
 A alteração foi commitada e enviada para a branch `main` do repositório `mauriciobtsso/precificador-m4`. Após atualizar os arquivos, abrir `chrome://extensions`, clicar em **Recarregar** na extensão M4 Certidões e recarregar a página da certidão do STM. No M4, selecionar o cliente e acionar o preenchimento assistido. Conferir os quatro campos, resolver o CAPTCHA e enviar manualmente somente depois da revisão.
+
+## 01/12/2026 — Correção adicional do STM: execução no iframe
+
+Após a atualização para a versão 1.0.6, o usuário testou a extensão no formulário real do STM. A página mostrou os campos divididos em quatro inputs de CPF e três inputs de data, além de nome e nome da mãe. O popup, porém, informou que nenhum campo compatível foi encontrado.
+
+A causa foi identificada na comunicação da extensão: o popup injetava `portal-fill.js` em todos os frames, mas enviava a mensagem `M4_FILL_NOW` somente ao frame principal. Como o formulário do STM está em um iframe, a mensagem chegava a um documento sem os campos e retornava zero, mesmo quando o script estava presente no frame correto.
+
+A extensão foi atualizada para a versão **1.0.7**. O popup agora executa a função de preenchimento em todos os frames e soma os resultados. O script também considera todos os inputs visíveis, mantendo o fallback do layout legado dividido em partes. A confirmação de preenchimento continua visual e o CAPTCHA e o envio continuam manuais.
+
+### Validação
+
+- `node --test tests/browser_extension/portal-fill.test.js` — **4 testes aprovados**.
+- `node --check browser_extension/m4-certidoes/portal-fill.js` — aprovado.
+- `node --check browser_extension/m4-certidoes/popup.js` — aprovado.
+- Manifesto validado com a versão `1.0.7`.
+- `git diff --check` — aprovado.
+- Não foram usados dados adicionais, resolvido CAPTCHA ou enviado formulário.
+
+### Procedimento para atualizar
+
+Abrir `chrome://extensions`, clicar em **Recarregar** na extensão M4 Certidões e recarregar a página do STM. Depois, clicar em **Preencher esta página** no popup. O resultado esperado é uma mensagem com os campos preenchidos e conferidos. Revisar nome, CPF e data, resolver o CAPTCHA e enviar somente no portal oficial.
