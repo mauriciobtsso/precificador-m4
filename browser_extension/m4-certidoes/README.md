@@ -7,7 +7,7 @@
 3. Depois de atualizar a extensão, recarregue também a página do portal que estava aberta.
 4. No M4, abra o cadastro do cliente e use os botões da central **Preenchimento assistido**.
 
-A versão atual é **1.0.5**. A extensão guarda o cliente selecionado no armazenamento local por até 30 minutos. Após o preenchimento, confira visualmente os campos antes de continuar.
+A versão atual é **1.0.6**. A extensão guarda o cliente selecionado no armazenamento local por até 30 minutos. Após o preenchimento, confira visualmente os campos antes de continuar. No STM, os campos são localizados pelos rótulos do formulário; o fallback legado continua disponível para a versão antiga dividida em partes.
 
 ## Uso e segurança
 

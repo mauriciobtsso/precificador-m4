@@ -192,18 +192,53 @@
 
   const fillStmLegacy = (data) => {
     if (!location.hostname.includes('stm.jus.br')) return 0;
-    const inputs = [...document.querySelectorAll('input[type="text"], input:not([type])')]
-      .filter(visibleEditableField);
-    if (inputs.length < 9) return 0;
     const cpf = String(data.cpf || data.documento || '').replace(/\D/g, '').padStart(11, '0');
     const nascimento = parseDate(data.data_nascimento);
-    const dataFormatada = nascimento ? [nascimento.br.slice(0, 2), nascimento.br.slice(3, 5), nascimento.br.slice(6, 10)] : ['', '', ''];
     let filled = 0;
-    if (setNativeValue(inputs[0], data.nome || data.nome_completo)) filled++;
-    [[1, cpf.slice(0, 3)], [2, cpf.slice(3, 6)], [3, cpf.slice(6, 9)], [4, cpf.slice(9, 11)]]
-      .forEach(([index, value]) => { if (setNativeValue(inputs[index], value)) filled++; });
-    dataFormatada.forEach((value, offset) => { if (value && setNativeValue(inputs[5 + offset], value)) filled++; });
-    if (setNativeValue(inputs[8], data.nome_mae)) filled++;
+    const inputs = [...document.querySelectorAll('input[type="text"], input:not([type])')]
+      .filter(visibleEditableField);
+    const findField = (patterns, excluded = new Set()) => inputs.find((field) => !excluded.has(field)
+      && patterns.some((pattern) => pattern.test(rotuloDoCampo(field))));
+    const used = new Set();
+    const use = (field, value, formatar) => {
+      if (!field || value === undefined || value === null || String(value).trim() === '' || used.has(field)) return false;
+      const result = setNativeValue(field, formatar ? formatar(field, value) : value);
+      if (result) used.add(field);
+      return result;
+    };
+
+    // O formulário atual pode mudar a ordem dos elementos. Os rótulos são a fonte primária.
+    const motherField = findField([/nome\s*(completo\s*)?(da|de)?\s*m[aã]e/, /\bm[aã]e\b/]);
+    if (use(findField([/nome\s*completo/, /nome\s*(do|da)?\s*requerente/, /\brequerente\b/], new Set([motherField])), data.nome || data.nome_completo)) filled++;
+
+    const cpfField = findField([/\bcpf\b/, /documento.*cpf/]);
+    if (cpfField && use(cpfField, cpf)) {
+      filled++;
+    } else {
+      const cpfParts = inputs.filter((field) => /\bcpf\b/.test(rotuloDoCampo(field)) && !used.has(field));
+      if (cpfParts.length >= 2) {
+        [cpf.slice(0, 3), cpf.slice(3, 6), cpf.slice(6, 9), cpf.slice(9, 11)].forEach((value, index) => {
+          if (cpfParts[index] && use(cpfParts[index], value)) filled++;
+        });
+      }
+    }
+
+    const dateField = findField([/data\s*de\s*nascimento/, /nascimento/]);
+    if (nascimento && dateField && use(dateField, data.data_nascimento, dataForDateField)) filled++;
+
+    if (use(motherField, data.nome_mae)) filled++;
+
+    // Compatibilidade com a versão antiga, que não expunha rótulos nos nove inputs.
+    if (filled === 0 && inputs.length >= 9) {
+      if (setNativeValue(inputs[0], data.nome || data.nome_completo)) filled++;
+      [[1, cpf.slice(0, 3)], [2, cpf.slice(3, 6)], [3, cpf.slice(6, 9)], [4, cpf.slice(9, 11)]]
+        .forEach(([index, value]) => { if (setNativeValue(inputs[index], value)) filled++; });
+      if (nascimento) {
+        [nascimento.br.slice(0, 2), nascimento.br.slice(3, 5), nascimento.br.slice(6, 10)]
+          .forEach((value, offset) => { if (setNativeValue(inputs[5 + offset], value)) filled++; });
+      }
+      if (setNativeValue(inputs[8], data.nome_mae)) filled++;
+    }
     return filled;
   };
 

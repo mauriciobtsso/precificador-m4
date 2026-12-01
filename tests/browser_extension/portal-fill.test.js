@@ -178,3 +178,20 @@ test('TSE preserva a data brasileira e não a sobrescreve com ISO no preenchimen
   assert.equal(fields[5].value, client.nome_mae);
   assert.equal(fields[6].value, client.nome_pai);
 });
+
+test('STM preenche campos por rótulo mesmo quando a ordem do formulário muda', async () => {
+  const fields = [
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'nome_mae', label: 'Nome completo da mãe'}),
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'data_nascimento', label: 'Data de nascimento'}),
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'cpf', label: 'CPF'}),
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'nome', label: 'Nome completo'})
+  ];
+
+  const response = await runPortalFill('www.stm.jus.br', fields, client);
+  assert.equal(response.ok, true);
+  assert.equal(response.filled, 4);
+  assert.equal(fields[0].value, client.nome_mae);
+  assert.equal(fields[1].value, '30/10/1978');
+  assert.equal(fields[2].value, client.cpf);
+  assert.equal(fields[3].value, client.nome);
+});
