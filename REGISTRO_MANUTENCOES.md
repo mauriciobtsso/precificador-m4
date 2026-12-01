@@ -2093,3 +2093,9 @@ A extensão foi atualizada para a versão **1.0.7**. O popup agora executa a fun
 ### Procedimento para atualizar
 
 Abrir `chrome://extensions`, clicar em **Recarregar** na extensão M4 Certidões e recarregar a página do STM. Depois, clicar em **Preencher esta página** no popup. O resultado esperado é uma mensagem com os campos preenchidos e conferidos. Revisar nome, CPF e data, resolver o CAPTCHA e enviar somente no portal oficial.
+
+## 01/12/2026 — Confirmação visual da estrutura do formulário STM
+
+A captura enviada pelo usuário confirmou que o formulário real exibe um campo de nome, quatro campos segmentados para CPF, três campos segmentados para a data de nascimento e um campo para nome completo da mãe. O arquivo HTML copiado pelo usuário continha somente o painel de acessibilidade Rybená, e não os elementos do formulário; portanto, não foi usado como fonte de seletores.
+
+A versão 1.0.7 mantém a correção baseada na evidência visual: o popup executa o preenchimento no documento principal e em todos os frames, inclusive no iframe do STM, e consolida o resultado retornado por cada frame. A extensão não resolve CAPTCHA nem envia a certidão.
