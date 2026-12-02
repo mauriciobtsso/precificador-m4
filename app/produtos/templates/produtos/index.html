@@ -1,16 +1,56 @@
 {% extends "base.html" %}
 {% block content %}
 
+<style>
+  .produtos-page { --ink:#172033; --muted:#718096; --line:#e7ebf1; color:var(--ink); font-size:.82rem; }
+  .produtos-page .page-heading { align-items:center; display:flex; gap:1rem; justify-content:space-between; margin-bottom:1rem; }
+  .produtos-page .heading-main { align-items:center; display:flex; gap:.65rem; min-width:0; }
+  .produtos-page .hero-icon { align-items:center; background:#eef4ff; border-radius:.72rem; color:#3568b8; display:grid; flex:0 0 auto; height:2.35rem; place-items:center; width:2.35rem; }
+  .produtos-page .page-title { font-size:1.22rem; font-weight:750; letter-spacing:-.02em; margin:0; }
+  .produtos-page .page-subtitle { color:var(--muted); font-size:.76rem; margin:.2rem 0 0; }
+  .produtos-page .page-heading .btn, .produtos-page .filter-panel .btn { border-radius:.48rem; font-size:.75rem; }
+  .produtos-page .summary-strip { display:grid; gap:.65rem; grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:1rem; }
+  .produtos-page .summary-card { background:#fff; border:1px solid var(--line); border-radius:.72rem; box-shadow:0 3px 12px rgba(23,32,51,.035); padding:.62rem .75rem; }
+  .produtos-page .summary-label { color:var(--muted); font-size:.66rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
+  .produtos-page .summary-value { font-size:1.15rem; font-weight:750; line-height:1.1; margin-top:.18rem; }
+  .produtos-page .products-shell { background:#fff; border:1px solid var(--line); border-radius:.85rem; box-shadow:0 8px 28px rgba(23,32,51,.05); overflow:hidden; }
+  .produtos-page .filters-toolbar { align-items:center; display:flex; justify-content:space-between; gap:.75rem; padding:.75rem 1rem; }
+  .produtos-page .section-title { font-size:.92rem; font-weight:750; margin:0; }
+  .produtos-page .section-hint { color:var(--muted); font-size:.72rem; margin-top:.15rem; }
+  .produtos-page .filter-panel { background:#fbfcfe; border-top:1px solid var(--line); padding:.75rem 1rem 1rem; }
+  .produtos-page .form-control, .produtos-page .form-select { border-color:#dfe5ee; border-radius:.48rem; font-size:.76rem; min-height:2.1rem; }
+  .produtos-page .form-control:focus, .produtos-page .form-select:focus { border-color:#9ebbe8; box-shadow:0 0 0 .16rem rgba(53,104,184,.12); }
+  .produtos-page .result-strip { align-items:center; display:flex; justify-content:space-between; gap:.75rem; margin-bottom:.7rem; }
+  .produtos-page #produtosLista > .card { border:0; box-shadow:none; }
+  .produtos-page .table-clean { font-size:.76rem; margin:0; }
+  .produtos-page .table-clean thead th { background:#fbfcfe; border-bottom:1px solid var(--line); color:#6b778a; font-size:.66rem; font-weight:750; letter-spacing:.035em; padding:.62rem .65rem; text-transform:uppercase; }
+  .produtos-page .table-clean tbody td { border-color:#eef1f5; font-size:.76rem; padding:.52rem .65rem; vertical-align:middle; }
+  .produtos-page .table-clean tbody tr:hover { background:#fafbfd; }
+  .produtos-page .table-clean .acoes-produto { display:flex; gap:.18rem; justify-content:center; }
+  .produtos-page .table-clean .acoes-produto .btn { align-items:center; border-radius:.42rem; display:inline-flex; height:1.8rem; justify-content:center; padding:0; width:1.8rem; }
+  .produtos-page .table-clean .badge, .produtos-page .card-mobile .badge { font-size:.64rem!important; font-weight:600; }
+  .produtos-page .card-mobile { border:1px solid var(--line)!important; border-radius:.72rem; box-shadow:0 3px 12px rgba(23,32,51,.035)!important; }
+  .produtos-page .card-mobile .card-body { padding:.75rem!important; }
+  .produtos-page .card-mobile .btn { border-radius:.42rem; font-size:.72rem; min-height:1.85rem; padding:.25rem .45rem; }
+  .produtos-page .pagination { margin-top:.7rem!important; }
+  .produtos-page .page-link { color:#3568b8; font-size:.72rem; padding:.3rem .52rem; }
+  .produtos-page .page-item.active .page-link { background:#3568b8; color:#fff; }
+  @media (max-width:600px) { .produtos-page .page-heading { align-items:flex-start; flex-direction:column; } .produtos-page .page-heading .btn { width:100%; } .produtos-page .summary-strip { grid-template-columns:1fr; } .produtos-page .filters-toolbar { align-items:flex-start; flex-direction:column; } .produtos-page .filters-toolbar .btn { width:100%; } }
+</style>
+
+<div class="container-fluid py-2 produtos-page">
+
 <!-- =======================
      CABEÇALHO
 ======================= -->
 
-<div class="d-flex justify-content-between align-items-center mb-2">
-  <div>
-    <h2 class="fw-semibold mb-0">
-      <i class="fas fa-box text-dark me-2"></i> Produtos
-    </h2>
-    <small class="text-muted">Gerencie, simule e compartilhe valores rapidamente.</small>
+<div class="page-heading">
+  <div class="heading-main">
+    <div class="hero-icon"><i class="fas fa-boxes-stacked"></i></div>
+    <div>
+      <h1 class="page-title">Produtos</h1>
+      <p class="page-subtitle">Gerencie, simule e compartilhe valores com rapidez.</p>
+    </div>
   </div>
   <div class="d-flex gap-2">
     <a href="{{ url_for('produtos.gerenciar_produto') }}" class="btn btn-sm text-white shadow-sm"
@@ -26,9 +66,15 @@
   </div>
 </div>
 
+<div class="summary-strip">
+  <div class="summary-card"><div class="summary-label"><i class="fas fa-box me-1"></i>Resultados</div><div class="summary-value">{{ pagination.total }}</div></div>
+  <div class="summary-card"><div class="summary-label"><i class="fas fa-filter me-1"></i>Filtros ativos</div><div class="summary-value">{{ (1 if request.args.get('termo') else 0) + (1 if request.args.get('tipo') else 0) + (1 if request.args.get('marca') else 0) + (1 if request.args.get('categoria') else 0) + (1 if request.args.get('calibre') else 0) + (1 if request.args.get('classificacao_legal') else 0) }}</div></div>
+  <div class="summary-card"><div class="summary-label"><i class="fas fa-list-ol me-1"></i>Por página</div><div class="summary-value">{{ per_page }}</div></div>
+</div>
+
 <!-- Contador e controle -->
 
-<div class="d-flex justify-content-between align-items-center mb-3 flex-wrap">
+<div class="result-strip">
   <span class="badge bg-light text-dark border">
     {{ pagination.total }} resultado{{ '' if pagination.total == 1 else 's' }}
   </span>
@@ -50,11 +96,11 @@
      FILTROS
 ======================= -->
 
-<div class="card shadow-sm mb-3 border-0">
-  <div class="card-header bg-white d-flex justify-content-between align-items-center">
+<div class="products-shell mb-3">
+  <div class="filters-toolbar">
     <div class="d-flex align-items-center">
       <i class="fas fa-filter me-2 text-muted"></i>
-      <strong>Filtros</strong>
+      <div><h2 class="section-title">Filtros de produtos</h2><div class="section-hint">Refine por identificação, tipo, catálogo e situação legal.</div></div>
     </div>
     <div class="d-flex align-items-center gap-2">
       {% set tem_filtro = request.args.get('termo')
@@ -75,7 +121,7 @@
     </div>
   </div>
 
-  <div id="filtros" class="collapse show card-body border-top">
+  <div id="filtros" class="collapse show filter-panel">
     <form id="formFiltros" method="GET" class="row g-2">
       <div class="col-md-3">
         <div class="input-group">
@@ -590,4 +636,5 @@ document.getElementById("vp_btn_print").addEventListener("click", async () => {
 });
 </script>
 
+</div>
 {% endblock %}

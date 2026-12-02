@@ -2148,3 +2148,11 @@ A listagem administrativa ganhou filtro por classificação legal e etiquetas so
 Validações executadas: `py_compile` dos modelos, rotas, migração e testes; parsing AST dos arquivos Python; `git diff --check`; e verificação estrutural da migração e da revisão anterior, todos aprovados. A suíte pytest não pôde iniciar neste sandbox porque as dependências completas da aplicação não estão instaladas (`ModuleNotFoundError: No module named 'sqlalchemy'`). O executor pytest foi instalado apenas no ambiente do sandbox; nenhum arquivo de dependência do projeto foi alterado.
 
 Não foram alterados preços, estoque, disponibilidade pública, classificação jurídica de produtos existentes ou integração com atendimento. A etapa de filtros públicos e regras versionadas por combinação técnica permanece separada para a próxima implementação.
+
+## 02/12/2026 — Harmonização visual da página administrativa de produtos
+
+A página `/produtos` foi ajustada visualmente para seguir o padrão compacto e harmonioso já utilizado em `/produtos/categorias`. A alteração ficou restrita à apresentação: foi criada uma camada visual escopada em `.produtos-page`, com tipografia menor, cabeçalho compacto com ícone, cards de resumo, painel de filtros com bordas suaves, tabela mais densa, ações menores e estados responsivos para telas estreitas.
+
+Foram preservados os IDs, rotas, filtros, paginação, atualização AJAX, modal de visualização, exclusão, impressão, compartilhamento e demais ações existentes. Nenhum dado, regra de negócio, preço, estoque ou classificação legal foi alterado.
+
+Validações: `git diff --check` aprovado e verificações estruturais do template Jinja aprovadas.
