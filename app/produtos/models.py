@@ -21,6 +21,15 @@ from app.produtos.configs.models import (
     FuncionamentoProduto,
 )
 
+# Classificação jurídica deve ser informada por revisão humana e fonte normativa;
+# nunca é inferida automaticamente a partir do nome do calibre ou do produto.
+CLASSIFICACOES_LEGAIS = (
+    ("nao_classificado", "Não classificado"),
+    ("permitido", "Permitido"),
+    ("restrito", "Restrito"),
+    ("proibido", "Proibido"),
+)
+
 produto_acessorios = db.Table(
     "produto_acessorios",
     db.Column("produto_id", db.Integer, db.ForeignKey("produtos.id", ondelete="CASCADE"), primary_key=True),
@@ -73,6 +82,16 @@ class Produto(db.Model):
     
     # --- CONTROLE DE VENDA (HÍBRIDO) ---
     requer_documentacao = db.Column(db.Boolean, default=True, index=True) 
+
+    # --- CLASSIFICAÇÃO LEGAL VALIDADA ---
+    classificacao_legal = db.Column(
+        db.String(20), nullable=False, default="nao_classificado",
+        server_default="nao_classificado", index=True,
+    )
+    classificacao_legal_fonte = db.Column(db.String(255), nullable=True)
+    classificacao_legal_referencia = db.Column(db.String(255), nullable=True)
+    classificacao_legal_data_revisao = db.Column(db.Date, nullable=True)
+    classificacao_legal_observacao = db.Column(db.Text, nullable=True)
 
     # --- CAMPOS DE SEO (NOME 3: ABA DO NAVEGADOR / GOOGLE) ---
     meta_title = db.Column(db.String(120), nullable=True) # Aumentado para segurança

@@ -26,6 +26,11 @@ def test_criar_editar_excluir_produto(client, app):
         "nome": "Produto Teste",
         "categoria_id": str(categoria_id),
         "tipo_id": str(tipo_id),
+        "classificacao_legal": "permitido",
+        "classificacao_legal_fonte": "Decreto nº 11.615/2023, art. 12",
+        "classificacao_legal_referencia": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/decreto/d11615.htm",
+        "classificacao_legal_data_revisao": "2026-12-02",
+        "classificacao_legal_observacao": "Revisão administrativa de teste.",
         "preco_fornecedor": "1000",
         "desconto_fornecedor": "0",
         "margem": "20",
@@ -44,6 +49,9 @@ def test_criar_editar_excluir_produto(client, app):
     with app.app_context():
         produto = Produto.query.filter_by(codigo="TEST123").first()
         assert produto is not None
+        assert produto.classificacao_legal == "permitido"
+        assert produto.classificacao_legal_fonte.startswith("Decreto")
+        assert produto.classificacao_legal_data_revisao.isoformat() == "2026-12-02"
         produto_id = produto.id
 
     # Editar
@@ -75,3 +83,38 @@ def test_formulario_oferece_salvar_permanecer_e_salvar_voltar():
     assert 'salvo=1' in route
     assert 'params.get("salvo") === "1"' in form
     assert 'produtoAbaAtiva' in form
+
+
+def test_classificacao_legal_padrao_e_filtro_administrativo(client, app):
+    with app.app_context():
+        categoria = CategoriaProduto(nome="Categoria Classificação")
+        tipo = TipoProduto(nome="Tipo Classificação")
+        db.session.add_all([categoria, tipo])
+        db.session.flush()
+        sem_classificacao = Produto(
+            codigo="SEM-CLASSIFICACAO",
+            nome="Produto sem classificação",
+            categoria_id=categoria.id,
+            tipo_id=tipo.id,
+            preco_fornecedor=100,
+        )
+        restrito = Produto(
+            codigo="RESTRITO-CLASSIFICACAO",
+            nome="Produto restrito",
+            categoria_id=categoria.id,
+            tipo_id=tipo.id,
+            classificacao_legal="restrito",
+            preco_fornecedor=100,
+        )
+        db.session.add_all([sem_classificacao, restrito])
+        db.session.commit()
+
+    resposta = client.get("/produtos/", query_string={"classificacao_legal": "restrito"})
+    assert resposta.status_code == 200
+    pagina = resposta.get_data(as_text=True)
+    assert "Produto restrito" in pagina
+    assert "Produto sem classificação" not in pagina
+
+    with app.app_context():
+        produto = Produto.query.filter_by(codigo="SEM-CLASSIFICACAO").one()
+        assert produto.classificacao_legal == "nao_classificado"

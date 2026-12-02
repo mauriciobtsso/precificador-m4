@@ -19,6 +19,13 @@
             </td>
             <td class="text-start" style="max-width:320px;">
                 <span class="d-block text-truncate">{{ produto.nome }}</span>
+                {% if produto.classificacao_legal == 'permitido' %}
+                  <span class="badge bg-success-subtle text-success-emphasis border border-success-subtle" style="font-size: 0.7rem;">Permitido</span>
+                {% elif produto.classificacao_legal == 'restrito' %}
+                  <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle" style="font-size: 0.7rem;">Restrito</span>
+                {% elif produto.classificacao_legal == 'proibido' %}
+                  <span class="badge bg-dark text-white" style="font-size: 0.7rem;">Proibido</span>
+                {% endif %}
                 
                 {# Lógica de Badge de Promoção #}
                 {% set preco_atual = precos_atuais[produto.id] %}
@@ -88,6 +95,9 @@
                 <h6 class="fw-semibold text-truncate mb-0">
                   <i class="fas fa-box-open me-1 text-dark"></i>{{ produto.nome }}
                 </h6>
+                {% if produto.classificacao_legal == 'permitido' %}<small class="badge bg-success-subtle text-success-emphasis border border-success-subtle mt-1 w-auto align-self-start">Permitido</small>
+                {% elif produto.classificacao_legal == 'restrito' %}<small class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle mt-1 w-auto align-self-start">Restrito</small>
+                {% elif produto.classificacao_legal == 'proibido' %}<small class="badge bg-dark text-white mt-1 w-auto align-self-start">Proibido</small>{% endif %}
                 {# Badge Mobile #}
                 {% set preco_atual = precos_atuais[produto.id] %}
                 {% if preco_atual.em_oferta %}

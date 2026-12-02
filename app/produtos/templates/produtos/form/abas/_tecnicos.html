@@ -141,3 +141,49 @@
     </div>
   </div>
 </div>
+
+<div class="m4-card mb-4 border-warning shadow-sm">
+  <h5 class="text-warning-emphasis"><i class="fas fa-scale-balanced me-2"></i>Classificação legal validada</h5>
+  <div class="alert alert-warning py-2 small mb-3">
+    <i class="fas fa-triangle-exclamation me-1"></i>
+    Não classifique pelo nome do calibre. Selecione uma classificação somente após conferência em fonte normativa apropriada.
+    Produtos sem revisão permanecem como <strong>Não classificado</strong>.
+  </div>
+  <div class="row g-4">
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="form-label small fw-semibold" for="in_classificacao_legal">Classificação</label>
+      <select name="classificacao_legal" id="in_classificacao_legal" class="form-select">
+        {% for valor, rotulo in [
+          ('nao_classificado', 'Não classificado'),
+          ('permitido', 'Permitido'),
+          ('restrito', 'Restrito'),
+          ('proibido', 'Proibido')
+        ] %}
+          <option value="{{ valor }}" {% if (produto.classificacao_legal or 'nao_classificado') == valor %}selected{% endif %}>{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 col-sm-6 col-lg-3">
+      <label class="form-label small fw-semibold" for="in_classificacao_legal_data_revisao">Data da revisão</label>
+      <input type="date" name="classificacao_legal_data_revisao" id="in_classificacao_legal_data_revisao" class="form-control"
+             value="{{ produto.classificacao_legal_data_revisao.strftime('%Y-%m-%d') if produto.classificacao_legal_data_revisao else '' }}">
+    </div>
+    <div class="col-12 col-lg-6">
+      <label class="form-label small fw-semibold" for="in_classificacao_legal_fonte">Fonte normativa</label>
+      <input type="text" name="classificacao_legal_fonte" id="in_classificacao_legal_fonte" class="form-control"
+             value="{{ produto.classificacao_legal_fonte or '' }}" maxlength="255"
+             placeholder="Ex.: Decreto nº 11.615/2023, art. 12">
+    </div>
+    <div class="col-12">
+      <label class="form-label small fw-semibold" for="in_classificacao_legal_referencia">Referência ou link oficial</label>
+      <input type="text" name="classificacao_legal_referencia" id="in_classificacao_legal_referencia" class="form-control"
+             value="{{ produto.classificacao_legal_referencia or '' }}" maxlength="255"
+             placeholder="URL oficial, portaria, anexo ou item consultado">
+    </div>
+    <div class="col-12">
+      <label class="form-label small fw-semibold" for="in_classificacao_legal_observacao">Observação da validação</label>
+      <textarea name="classificacao_legal_observacao" id="in_classificacao_legal_observacao" class="form-control" rows="3"
+                placeholder="Contexto técnico considerado e ressalvas da revisão">{{ produto.classificacao_legal_observacao or '' }}</textarea>
+    </div>
+  </div>
+</div>

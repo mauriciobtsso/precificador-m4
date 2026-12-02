@@ -11,7 +11,7 @@ import json
 
 from app import db
 from .. import produtos_bp
-from app.produtos.models import Produto, ProdutoFoto, ProdutoVideo, ProdutoTour360, ProdutoHistorico
+from app.produtos.models import Produto, ProdutoFoto, ProdutoVideo, ProdutoTour360, ProdutoHistorico, CLASSIFICACOES_LEGAIS
 from app.produtos.categorias.models import CategoriaProduto
 from app.produtos.configs.models import (
     MarcaProduto, CalibreProduto, TipoProduto, FuncionamentoProduto
@@ -86,6 +86,10 @@ def index():
     categoria = _to_int("categoria")
     marca = _to_int("marca")
     calibre = _to_int("calibre")
+    classificacao_legal = (request.args.get("classificacao_legal") or "").strip().lower()
+    classificacoes_validas = {valor for valor, _ in CLASSIFICACOES_LEGAIS}
+    if classificacao_legal not in classificacoes_validas:
+        classificacao_legal = None
 
     ordenar = request.args.get("ordenar", "nome_asc")
     ordem_map = {
@@ -113,6 +117,7 @@ def index():
     if categoria: query = query.filter(Produto.categoria_id == categoria)
     if marca: query = query.filter(Produto.marca_id == marca)
     if calibre: query = query.filter(Produto.calibre_id == calibre)
+    if classificacao_legal: query = query.filter(Produto.classificacao_legal == classificacao_legal)
 
     query = query.order_by(ordem)
     pagination = query.paginate(page=page, per_page=per_page, error_out=False)
@@ -124,7 +129,7 @@ def index():
     calibres = CalibreProduto.query.order_by(CalibreProduto.nome.asc()).all()
 
     wants_fragment = request.args.get("ajax") == "1" or request.headers.get("X-Requested-With") == "XMLHttpRequest"
-    has_any_filter = any([bool(termo), bool(tipo), bool(categoria), bool(marca), bool(calibre)])
+    has_any_filter = any([bool(termo), bool(tipo), bool(categoria), bool(marca), bool(calibre), bool(classificacao_legal)])
 
     agora = now_local()
     precos_atuais = {produto.id: produto.calcular_precos() for produto in produtos}
@@ -144,6 +149,7 @@ def index():
     return render_template(
         "produtos/index.html", produtos=produtos, pagination=pagination,
         tipos=tipos, categorias=categorias, marcas=marcas, calibres=calibres,
+        classificacoes_legais=CLASSIFICACOES_LEGAIS,
         per_page=per_page, agora=agora, precos_atuais=precos_atuais,
         loja_canonical_url=canonical_store_url,
     )
@@ -174,6 +180,11 @@ def gerenciar_produto(produto_id=None):
                 marca_id=produto_ref.marca_id,
                 calibre_id=produto_ref.calibre_id,
                 funcionamento_id=produto_ref.funcionamento_id,
+                classificacao_legal=produto_ref.classificacao_legal,
+                classificacao_legal_fonte=produto_ref.classificacao_legal_fonte,
+                classificacao_legal_referencia=produto_ref.classificacao_legal_referencia,
+                classificacao_legal_data_revisao=produto_ref.classificacao_legal_data_revisao,
+                classificacao_legal_observacao=produto_ref.classificacao_legal_observacao,
                 preco_fornecedor=produto_ref.preco_fornecedor,
                 desconto_fornecedor=produto_ref.desconto_fornecedor,
                 frete=produto_ref.frete,
@@ -218,6 +229,8 @@ def gerenciar_produto(produto_id=None):
         campos_auditados = [
             "codigo", "id_municao", "nome", "nome_comercial", "slug", "descricao", "descricao_comercial", "descricao_longa",
             "categoria_id", "marca_id", "calibre_id", "tipo_id", "funcionamento_id",
+            "classificacao_legal", "classificacao_legal_fonte", "classificacao_legal_referencia",
+            "classificacao_legal_data_revisao", "classificacao_legal_observacao",
             "preco_fornecedor", "desconto_fornecedor", "frete", "margem", "lucro_alvo", "preco_final",
             "ipi", "ipi_tipo", "difal", "imposto_venda", "meta_title", "meta_description",
             "visivel_loja", "requer_documentacao", "destaque_home", "eh_lancamento", "eh_outdoor",
@@ -293,6 +306,20 @@ def gerenciar_produto(produto_id=None):
             produto.id_municao = ((data.get("id_municao") or "").strip() or None) if eh_municao else None
 
             produto.funcionamento_id = to_int(data.get("funcionamento_id"))
+
+            classificacao_legal = (data.get("classificacao_legal") or "nao_classificado").strip().lower()
+            classificacoes_validas = {valor for valor, _ in CLASSIFICACOES_LEGAIS}
+            if classificacao_legal not in classificacoes_validas:
+                raise ValueError("Classificação legal inválida.")
+            produto.classificacao_legal = classificacao_legal
+            produto.classificacao_legal_fonte = (data.get("classificacao_legal_fonte") or "").strip() or None
+            produto.classificacao_legal_referencia = (data.get("classificacao_legal_referencia") or "").strip() or None
+            data_revisao = (data.get("classificacao_legal_data_revisao") or "").strip()
+            try:
+                produto.classificacao_legal_data_revisao = datetime.strptime(data_revisao, "%Y-%m-%d").date() if data_revisao else None
+            except ValueError:
+                raise ValueError("A data de revisão da classificação legal é inválida.")
+            produto.classificacao_legal_observacao = (data.get("classificacao_legal_observacao") or "").strip() or None
 
             # Validação: Preço do fornecedor deve ser positivo
             preco_fornecedor = to_decimal(data.get("preco_fornecedor"))

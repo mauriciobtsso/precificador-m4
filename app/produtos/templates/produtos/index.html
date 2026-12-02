@@ -62,6 +62,7 @@
                           or request.args.get('marca')
                           or request.args.get('categoria')
                           or request.args.get('calibre')
+                          or request.args.get('classificacao_legal')
                           or request.args.get('ordenar') %}
       {% if tem_filtro %}
         <a href="{{ url_for('produtos.index') }}" class="btn btn-sm btn-outline-secondary">
@@ -118,6 +119,15 @@
           <option value="">— Calibre —</option>
           {% for cal in calibres %}
             <option value="{{ cal.id }}" {% if request.args.get('calibre')|int == cal.id %}selected{% endif %}>{{ cal.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="col-md-2">
+        <select name="classificacao_legal" class="form-select">
+          <option value="">— Classificação —</option>
+          {% for valor, rotulo in classificacoes_legais %}
+            <option value="{{ valor }}" {% if request.args.get('classificacao_legal') == valor %}selected{% endif %}>{{ rotulo }}</option>
           {% endfor %}
         </select>
       </div>
