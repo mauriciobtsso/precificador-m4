@@ -2116,3 +2116,21 @@ A extensão foi atualizada para a versão **1.0.8**. Foi adicionado teste espec�
 - Manifesto validado com a versão `1.0.8`.
 - `git diff --check` — aprovado.
 - Nenhum CAPTCHA foi resolvido e nenhum formulário foi enviado.
+
+## 02/12/2026 — Investigação de pesquisa por tipo de arma e classificação legal
+
+Foi analisada a necessidade de permitir pesquisas como “revólver de calibre permitido”, “rifle de calibre permitido” e “rifle de calibre restrito”. O catálogo atual já possui entidades separadas para tipo de produto, calibre, categoria, marca e funcionamento, além de filtro público por calibre e busca textual. Não existe, porém, campo ou entidade para classificação jurídica vigente, fonte normativa, vigência ou histórico de alterações.
+
+A classificação não deve ser gravada apenas como texto fixo no nome do calibre. A Polícia Federal informa que as definições estão nos arts. 11 e 12 do Decreto nº 11.615/2023 e nas Portarias Conjuntas C Ex/DG-PF nº 2/2023 e nº 3/2024, que estabelecem parâmetros e listagens de calibres nominais. O Decreto considera, entre outros elementos, o tipo de arma, funcionamento, energia e características técnicas. Portanto, o mesmo calibre nominal não deve ser presumido como universalmente permitido ou restrito em todos os tipos de arma.
+
+A solução recomendada é criar uma classificação legal versionada, com status `permitido`, `restrito`, `proibido` ou `não classificado`, vinculada ao produto e/ou a uma regra por combinação de tipo de arma, calibre, funcionamento e parâmetros técnicos. Cada regra deve guardar fonte normativa, data de início de vigência, eventual data de fim, observação e responsável pela validação. O produto deve manter a classificação aplicada como dado conferido, sem que a IA faça inferência jurídica a partir do nome.
+
+Na interface pública, a primeira etapa deve adicionar filtros separados para tipo de produto, calibre e classificação legal, com combinações como `tipo=revólver&classificacao=permitido` e `tipo=rifle&classificacao=restrito`. A classificação deve aparecer como etiqueta somente quando estiver validada; itens não classificados devem continuar pesquisáveis, mas sem receber selo permitido ou restrito. No cadastro administrativo, a classificação deve ser obrigatória apenas para produtos sujeitos a controle e deve exigir seleção de fonte normativa e data de revisão.
+
+Não foram alterados produtos, preços, estoque, disponibilidade, legislação, atendimento público ou integração com WhatsApp nesta investigação. Antes da implementação, é necessária a conferência da lista oficial vigente e a definição interna de quais produtos serão classificados como arma de fogo, munição, acessório ou outro item.
+
+Fontes consultadas:
+
+- Polícia Federal — definições e atos aplicáveis: `https://www.gov.br/pf/pt-br/assuntos/armas/duvidas-frequentes/onde-se-encontra-a-definicao-de-armas-de-uso-restrito-e-permitido`.
+- Decreto nº 11.615/2023, arts. 11 a 14: `https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2023/decreto/d11615.htm`.
+- Portaria Conjunta C Ex/DG-PF nº 3/2024, que altera os Anexos A e C das listagens: `https://www.in.gov.br/en/web/dou/-/portaria-conjunta-c-ex/dg-pf-n-3-de-29-de-agosto-de-2024-582340725`.
