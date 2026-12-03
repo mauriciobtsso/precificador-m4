@@ -2277,3 +2277,14 @@ Foi identificado que a implementação anterior atendia corretamente `/catalogo/
 A rota raiz da loja e o endpoint `/api/buscar-fuzzy` passaram a reutilizar o parser semântico do catálogo. As variações masculinas, femininas e plurais de `permitido` e `restrito` são interpretadas como filtros exatos de `Produto.classificacao_legal`; a parte textual restante continua sendo pesquisada nos campos públicos, incluindo o tipo de produto. O filtro é aplicado no banco, antes da paginação ou do limite do autocomplete. O cache da página raiz recebeu nova versão para evitar servir respostas antigas da mesma URL.
 
 A alteração não modifica a classificação dos produtos nem cria inferência jurídica. Foi adicionado teste regressivo para a busca raiz com `pistola permitida`, garantindo o retorno do produto permitido e a exclusão do produto restrito. Validações: `python3 -m py_compile app/loja/routes.py app/catalogo/routes.py tests/test_loja_seo.py tests/test_catalogo_busca.py` — aprovado; `git diff --check` — aprovado. A suíte pytest e a execução direta da aplicação não puderam ser realizadas neste Sandbox porque `pytest`/`SQLAlchemy` não estão instalados.
+
+
+## 03/12/2026 — Ordenação da busca com filtro de classificação legal
+
+A busca principal da loja pública passou a permitir ordenação por **Novidades**, **Menor Preço** e **Maior Preço** mesmo quando a consulta ativa contém classificação legal implícita, como `pistola permitida`, ou outros termos reconhecidos pelo parser. O filtro `Produto.classificacao_legal` continua sendo aplicado antes da ordenação, portanto produtos com classificação divergente não entram no resultado.
+
+Foi adicionado o seletor `Ordenar por` à tela de resultados da busca principal (`/`). As opções preservam a consulta e a ordenação selecionada nos links de paginação. A ordenação padrão continua sendo por novidades; valores inválidos de `sort` também retornam ao padrão. O cache da página recebeu nova versão para evitar reaproveitamento de respostas antigas sem o seletor.
+
+A ordenação já existente nas páginas de categoria continua preservando classificação, marca, calibre, faixa de preço e paginação. Foi adicionado teste regressivo para confirmar que `pistola permitida` ordenada por menor preço mantém somente produtos permitidos e altera a ordem corretamente.
+
+Validações: `python3 -m py_compile app/loja/routes.py tests/test_loja_seo.py` — aprovado; `git diff --check` — aprovado. A suíte `pytest` não foi executada porque o executável não está instalado neste Sandbox.

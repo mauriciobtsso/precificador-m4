@@ -106,6 +106,61 @@ def test_store_home_search_interprets_legal_classification_variation(app, client
             cache.clear()
 
 
+def test_store_home_search_keeps_legal_filter_when_sorting_by_price(app, client):
+    token = uuid4().hex[:10]
+    mais_barata = Produto(
+        codigo=f"LOJA-SORT-BARATA-{token}",
+        nome=f"Pistola Permitida Barata {token}",
+        slug=f"loja-sort-barata-{token}",
+        visivel_loja=True,
+        classificacao_legal="permitido",
+        preco_a_vista=100,
+    )
+    mais_cara = Produto(
+        codigo=f"LOJA-SORT-CARA-{token}",
+        nome=f"Pistola Permitida Cara {token}",
+        slug=f"loja-sort-cara-{token}",
+        visivel_loja=True,
+        classificacao_legal="permitido",
+        preco_a_vista=900,
+    )
+    divergente = Produto(
+        codigo=f"LOJA-SORT-RESTRITA-{token}",
+        nome=f"Pistola Restrita {token}",
+        slug=f"loja-sort-restrita-{token}",
+        visivel_loja=True,
+        classificacao_legal="restrito",
+        preco_a_vista=10,
+    )
+    with app.app_context():
+        db.session.add_all([mais_barata, mais_cara, divergente])
+        db.session.commit()
+        cache.clear()
+
+    try:
+        response = client.get(
+            "/",
+            query_string={
+                "q": f"pistola permitida {token}",
+                "sort": "menor_preco",
+            },
+        )
+        html = response.get_data(as_text=True)
+
+        assert response.status_code == 200
+        assert 'id="search-sort-select"' in html
+        assert 'sort=menor_preco' in html
+        assert html.index(mais_barata.slug) < html.index(mais_cara.slug)
+        assert divergente.slug not in html
+    finally:
+        with app.app_context():
+            db.session.delete(mais_barata)
+            db.session.delete(mais_cara)
+            db.session.delete(divergente)
+            db.session.commit()
+            cache.clear()
+
+
 def test_unknown_store_url_returns_custom_noindex_404(client):
     response = client.get("/loja/rota-seo-inexistente-404")
     html = response.get_data(as_text=True)

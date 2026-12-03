@@ -270,11 +270,23 @@
         {# VIEW DE BUSCA / FILTRADO #}
         <div class="row mt-2">
             <div class="col-12">
-                 <h1 class="h5 fw-bold text-uppercase mb-4 border-bottom pb-2">
-                    {% if termo_busca %}Resultados para: <span class="text-gold">"{{ termo_busca }}"</span>
-                    {% elif categoria_ativa %}Categoria: <span class="text-gold">{{ categoria_ativa.nome }}</span>
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 border-bottom pb-2 gap-3">
+                    <h1 class="h5 fw-bold text-uppercase mb-0">
+                        {% if termo_busca %}Resultados para: <span class="text-gold">"{{ termo_busca }}"</span>
+                        {% elif categoria_ativa %}Categoria: <span class="text-gold">{{ categoria_ativa.nome }}</span>
+                        {% endif %}
+                    </h1>
+                    {% if termo_busca and sort_atual is defined %}
+                    <div class="d-flex align-items-center gap-2">
+                        <label for="search-sort-select" class="small text-muted text-nowrap">Ordenar por:</label>
+                        <select id="search-sort-select" class="form-select form-select-sm border-0 shadow-sm" style="width: 170px;" onchange="location = this.value;">
+                            <option value="{{ url_for('loja.index', q=termo_busca, sort='novidades') }}" {{ 'selected' if sort_atual == 'novidades' }}>Novidades</option>
+                            <option value="{{ url_for('loja.index', q=termo_busca, sort='menor_preco') }}" {{ 'selected' if sort_atual == 'menor_preco' }}>Menor Preço</option>
+                            <option value="{{ url_for('loja.index', q=termo_busca, sort='maior_preco') }}" {{ 'selected' if sort_atual == 'maior_preco' }}>Maior Preço</option>
+                        </select>
+                    </div>
                     {% endif %}
-                </h1>
+                </div>
                 <div class="row row-cols-2 row-cols-md-4 g-4">
                     {% for produto in produtos %}
                         {% include 'loja/_card_produto.html' %}
@@ -286,7 +298,7 @@
                         {% for num in pagination.iter_pages() %}
                             {% if num %}
                             <li class="page-item">
-                                <a class="page-link {{ 'active' if num == pagination.page else '' }}" href="{{ url_for('loja.index', q=termo_busca, page=num) }}" {% if num == pagination.page %}aria-current="page"{% endif %}>{{ num }}</a>
+                                <a class="page-link {{ 'active' if num == pagination.page else '' }}" href="{{ url_for('loja.index', q=termo_busca, page=num, sort=sort_atual) }}" {% if num == pagination.page %}aria-current="page"{% endif %}>{{ num }}</a>
                             </li>
                             {% else %}
                             <li class="page-item disabled"><span class="page-link">…</span></li>

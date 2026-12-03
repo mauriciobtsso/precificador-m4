@@ -321,13 +321,16 @@ def _index_cache_key():
     """
     caminho = request.full_path.rstrip('?')
     cliente_id = session.get('loja_cliente_id') or 'anon'
-    return f"loja:index:v12:taxas:{_taxas_loja_cache_version()}:{caminho}:cliente:{cliente_id}"
+    return f"loja:index:v13:taxas:{_taxas_loja_cache_version()}:{caminho}:cliente:{cliente_id}"
 
 
 @loja_bp.route('/')
 @cache.cached(timeout=60, make_cache_key=_index_cache_key)
 def index():
     termo_busca = request.args.get('q', '').strip()
+    sort = request.args.get('sort', 'novidades')
+    if sort not in {'novidades', 'menor_preco', 'maior_preco'}:
+        sort = 'novidades'
     from app.produtos.configs.models import MarcaProduto
     
     gerador_limpo = lambda path: gerar_link_r2(limpar_caminho_r2(path))
@@ -357,8 +360,14 @@ def index():
             if classificacao_implicita:
                 query = query.filter(Produto.classificacao_legal == classificacao_implicita)
             query = query.options(joinedload(Produto.marca_rel), joinedload(Produto.categoria))
+            if sort == 'menor_preco':
+                query = query.order_by(Produto.preco_a_vista.asc(), Produto.criado_em.desc())
+            elif sort == 'maior_preco':
+                query = query.order_by(Produto.preco_a_vista.desc(), Produto.criado_em.desc())
+            else:
+                query = query.order_by(max_sim.desc(), Produto.criado_em.desc())
 
-            pagination = query.order_by(max_sim.desc(), Produto.criado_em.desc()).paginate(
+            pagination = query.paginate(
                 page=request.args.get('page', 1, type=int),
                 per_page=12
             )
@@ -378,8 +387,14 @@ def index():
             if classificacao_implicita:
                 query = query.filter(Produto.classificacao_legal == classificacao_implicita)
             query = query.options(joinedload(Produto.marca_rel), joinedload(Produto.categoria))
+            if sort == 'menor_preco':
+                query = query.order_by(Produto.preco_a_vista.asc(), Produto.criado_em.desc())
+            elif sort == 'maior_preco':
+                query = query.order_by(Produto.preco_a_vista.desc(), Produto.criado_em.desc())
+            else:
+                query = query.order_by(Produto.criado_em.desc())
 
-            pagination = query.order_by(Produto.criado_em.desc()).paginate(
+            pagination = query.paginate(
                 page=request.args.get('page', 1, type=int),
                 per_page=12
             )
@@ -388,7 +403,8 @@ def index():
                                produtos=pagination.items, 
                                pagination=pagination, 
                                gerar_link=gerador_limpo, 
-                               termo_busca=termo_busca)
+                               termo_busca=termo_busca,
+                               sort_atual=sort)
 
     lancamentos = cache.get('lancamentos_home_v5')
     if lancamentos is None:
