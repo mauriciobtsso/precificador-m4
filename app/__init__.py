@@ -1,10 +1,11 @@
-from flask import Flask, jsonify, request, send_from_directory, redirect, url_for
+from flask import Flask, jsonify, request, send_from_directory, redirect, url_for, g
 from jinja2.runtime import Undefined
 from sqlalchemy import inspect
 from config import Config
 from dotenv import load_dotenv
 import os
 import logging
+import time
 from logging.handlers import RotatingFileHandler
 from flask_ckeditor import CKEditor
 from flask_compress import Compress
@@ -166,6 +167,15 @@ def create_app():
     # 🚀 CONFIGURAÇÃO DE CACHE DE ATIVOS (SEO & PERFORMANCE)
     @app.after_request
     def add_header(response):
+        inicio = getattr(g, "_m4_request_started", None)
+        if inicio is not None:
+            duracao_ms = (time.perf_counter() - inicio) * 1000
+            limite_ms = float(os.getenv("M4_SLOW_REQUEST_MS", "1500"))
+            if duracao_ms >= limite_ms:
+                app.logger.warning(
+                    "[PERF] requisição lenta: método=%s caminho=%s status=%s duração_ms=%.1f",
+                    request.method, request.path, response.status_code, duracao_ms,
+                )
         # Cache de 1 ano para ativos estáticos (Imagens, Fontes, CSS, JS)
         # Resolve o problema de "Ciclos de cache ineficientes" do PageSpeed
         if request.path.startswith('/static/'):
@@ -178,6 +188,10 @@ def create_app():
         if request.endpoint == 'carrinho.sucesso':
             response.headers.setdefault('X-Robots-Tag', 'noindex, follow')
         return response
+
+    @app.before_request
+    def mark_request_start():
+        g._m4_request_started = time.perf_counter()
 
     # =========================================================
     # INICIALIZAÇÃO DO CACHE (Ajuste para Render)

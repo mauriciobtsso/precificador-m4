@@ -108,7 +108,12 @@ def index():
     if per_page < 10: per_page = 10
     if per_page > 100: per_page = 100
 
-    query = Produto.query
+    query = Produto.query.options(
+        joinedload(Produto.categoria),
+        joinedload(Produto.marca_rel),
+        joinedload(Produto.calibre_rel),
+        joinedload(Produto.tipo_rel),
+    )
     if termo:
         like = f"%{termo}%"
         query = query.filter(or_(Produto.nome.ilike(like), Produto.codigo.ilike(like)))

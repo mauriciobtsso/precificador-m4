@@ -2156,3 +2156,35 @@ A página `/produtos` foi ajustada visualmente para seguir o padrão compacto e 
 Foram preservados os IDs, rotas, filtros, paginação, atualização AJAX, modal de visualização, exclusão, impressão, compartilhamento e demais ações existentes. Nenhum dado, regra de negócio, preço, estoque ou classificação legal foi alterado.
 
 Validações: `git diff --check` aprovado e verificações estruturais do template Jinja aprovadas.
+
+
+## 03/12/2026 — Diagnóstico e correções de performance da aplicação
+
+### Evidências coletadas
+
+Foi consultado o serviço Render `Loja-M4` (`srv-d8unjq8g4nts73835850`), conectado ao repositório `mauriciobtsso/precificador-m4`. O serviço está no plano Free, na região Oregon, com uma única instância e deploy automático pela branch `main`.
+
+Nas métricas disponíveis das últimas 24 horas, a CPU permaneceu baixa, sem sinal de saturação. A memória variou aproximadamente de 365 MB para 409 MB. O Render não retornou séries de métricas HTTP nem logs de requisições para o período consultado, portanto não foi possível obter do painel o p95 da latência por rota. Os logs de aplicação retornaram apenas um aviso não relacionado à lentidão de páginas: uma chamada Groq usando o modelo inexistente `llama-3.1-8b-instant`.
+
+A inspeção do código confirmou que o gargalo é predominantemente de acesso ao PostgreSQL remoto e quantidade/complexidade de consultas por requisição, não de CPU do Render. A configuração anterior não definia `pool_pre_ping`, reciclagem, timeout de aquisição, timeout de conexão ou limites explícitos do pool. A listagem administrativa fazia paginação e quatro consultas auxiliares a cada carregamento; a busca pública combinava vários `ILIKE '%termo%'` em produtos e tabelas relacionadas, embora somente parte dos campos tivesse índices trigram.
+
+### Correções implementadas
+
+- `app/config.py`: adicionado pool PostgreSQL ajustável por ambiente, com `pool_pre_ping=True`, `pool_recycle`, `pool_timeout`, `pool_size`, `max_overflow`, `pool_use_lifo` e `connect_timeout`. Os valores padrão são conservadores para o plano Free e podem ser ajustados pelas variáveis `DB_POOL_SIZE`, `DB_MAX_OVERFLOW`, `DB_POOL_RECYCLE`, `DB_POOL_TIMEOUT` e `DB_CONNECT_TIMEOUT`.
+- `app/produtos/routes/main.py`: adicionados `joinedload` para categoria, marca, calibre e tipo na consulta paginada da listagem administrativa, evitando consultas N+1 quando esses relacionamentos são acessados durante os fluxos da página.
+- `migrations/versions/20261203_indices_busca_catalogo.py`: criada migração reversível que garante `pg_trgm` e adiciona índices GIN trigram em descrição, tags, descrição comercial e nomes de categoria, marca e calibre, campos usados pela busca textual do catálogo.
+- `app/__init__.py`: adicionada instrumentação de requisições lentas. Requisições acima de 1.500 ms geram log `[PERF]` com método, caminho, status e duração; o limite pode ser alterado por `M4_SLOW_REQUEST_MS`. Isso permite medir as rotas reais no Render após o deploy, já que as métricas HTTP históricas estavam indisponíveis.
+
+Nenhuma regra comercial, filtro, ordenação, cálculo de preço ou contrato de API foi alterado.
+
+### Validações
+
+- Compilação Python dos arquivos alterados e da nova migração — aprovada.
+- `git diff --check` — aprovado.
+- A verificação dos nomes físicos das tabelas confirmou `produtos`, `categoria_produto`, `marca_produto` e `calibre_produto`.
+- `pytest -q tests/test_catalogo_busca.py tests/test_produtos.py tests/test_promocoes.py tests/test_pagespeed_regressions.py` — **37 testes aprovados**.
+- `pytest -q` — **148 testes aprovados**; permaneceu somente o aviso esperado do Flask-Limiter sobre armazenamento em memória no ambiente de teste.
+
+### Limitações e próximos passos
+
+O Render não disponibilizou métricas HTTP/logs de requisição no intervalo consultado e não há credencial do banco Aiven no Sandbox para executar `EXPLAIN (ANALYZE, BUFFERS)` em produção. A migração de índices deverá ser aplicada pelo deploy do Render; a eficácia pode ser confirmada posteriormente nos logs `[PERF]` e, idealmente, com `pg_stat_statements`/`EXPLAIN` no Aiven. O plano Free continua sujeito a cold starts e a uma única instância; aumentar o plano não substitui as otimizações de consulta.
