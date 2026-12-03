@@ -16,7 +16,7 @@ from app.catalogo import catalogo_bp
 from app import db
 from app.produtos.models import Produto, CLASSIFICACOES_LEGAIS
 from app.produtos.categorias.models import CategoriaProduto
-from app.produtos.configs.models import MarcaProduto, CalibreProduto
+from app.produtos.configs.models import MarcaProduto, CalibreProduto, TipoProduto
 from app.utils.r2_helpers import gerar_link_r2
 # from app.utils.thumbnail_utils import get_thumb_url  # Substituído pelo proxy
 from app.utils.image_proxy import serve_image_with_fallback
@@ -58,6 +58,52 @@ def _normalizar_termo(termo: str) -> str:
     return re.sub(r'[\s\-_\.]+', ' ', termo.lower().strip())
 
 
+_CLASSIFICACAO_POR_TERMO = {
+    'permitido': 'permitido',
+    'permitida': 'permitido',
+    'permitidos': 'permitido',
+    'permitidas': 'permitido',
+    'restrito': 'restrito',
+    'restrita': 'restrito',
+    'restritos': 'restrito',
+    'restritas': 'restrito',
+}
+
+_VARIANTES_BUSCA = {
+    'revolver': {'revolver', 'revólver'},
+}
+
+
+def _interpretar_busca(termo: str):
+    """Extrai classificação legal implícita sem inferir ou alterar dados.
+
+    A classificação só é aplicada quando o usuário usa um dos termos
+    inequívocos de Permitido/Restrito. Palavras estruturais como ``calibre``
+    e ``ou`` são removidas apenas da parte textual, permitindo consultas como
+    ``pistola calibre permitida`` sem exigir que esses termos estejam no
+    cadastro do produto.
+    """
+    normalizado = _normalizar_termo(termo or '')
+    tokens = normalizado.split()[:12]
+    classificacao = next(
+        (_CLASSIFICACAO_POR_TERMO[token] for token in tokens if token in _CLASSIFICACAO_POR_TERMO),
+        None,
+    )
+
+    if not classificacao:
+        return normalizado, None
+
+    estruturais = {'ou', 'e', 'de', 'da', 'do', 'das', 'dos', 'a', 'o', 'as', 'os', 'calibre'}
+    tokens_textuais = [
+        token for token in tokens
+        if token not in _CLASSIFICACAO_POR_TERMO and token not in estruturais
+    ]
+
+    # Evita transformar uma consulta composta apenas por termos jurídicos em
+    # uma listagem sem texto; nesse caso o filtro legal continua válido.
+    return ' '.join(tokens_textuais), classificacao
+
+
 def _build_search_filter(termo: str):
     """Exige cada palavra da busca, permitindo que esteja em campos distintos."""
     campos = (
@@ -70,6 +116,7 @@ def _build_search_filter(termo: str):
         CalibreProduto.nome,
         MarcaProduto.nome,
         CategoriaProduto.nome,
+        TipoProduto.nome,
     )
     condicoes_por_termo = []
     tokens_brutos = re.findall(r'\S+', (termo or '').strip())[:8]
@@ -78,7 +125,7 @@ def _build_search_filter(termo: str):
         token_normalizado = _normalizar_termo(token_bruto)
         partes = token_normalizado.split()
         for parte in partes:
-            variantes = {parte}
+            variantes = set(_VARIANTES_BUSCA.get(parte, {parte}))
             token_original = token_bruto.strip('.,;:()[]{}"\'')
             if token_original:
                 variantes.add(token_original)
@@ -188,6 +235,10 @@ def index():
     if classificacao_legal not in {'permitido', 'restrito'}:
         classificacao_legal = None
 
+    termo_filtro, classificacao_implicita = _interpretar_busca(termo_busca)
+    if not classificacao_legal:
+        classificacao_legal = classificacao_implicita
+
     calibres = CalibreProduto.query.join(
         Produto, Produto.calibre_id == CalibreProduto.id
     ).filter(
@@ -199,10 +250,11 @@ def index():
         consulta = Produto.query.outerjoin(Produto.calibre_rel)\
             .outerjoin(Produto.marca_rel)\
             .outerjoin(Produto.categoria)\
+            .outerjoin(Produto.tipo_rel)\
             .filter(Produto.visivel_loja == True)
 
-        if termo_busca:
-            consulta = consulta.filter(_build_search_filter(termo_busca))
+        if termo_filtro:
+            consulta = consulta.filter(_build_search_filter(termo_filtro))
         if calibre_id:
             consulta = consulta.filter(Produto.calibre_id == calibre_id)
         if classificacao_legal:
@@ -364,7 +416,8 @@ def api_buscar():
     Endpoint de busca instantânea para o campo de pesquisa.
     Retorna JSON com até 20 produtos.
     Busca tolerante: normaliza acentuação, maiúsculas, separadores.
-    Busca em: nome, nome_comercial, codigo, descricao, tags, calibre, marca, categoria.
+    Busca em: nome, nome_comercial, codigo, descricao, tags, calibre, marca,
+    categoria e tipo de produto; também interpreta classificação legal implícita.
     """
     termo = request.args.get('q', '').strip()[:120]
 
@@ -372,18 +425,24 @@ def api_buscar():
         return jsonify({'produtos': [], 'total': 0})
 
     try:
-        filtro_busca = _build_search_filter(termo)
+        termo_filtro, classificacao_implicita = _interpretar_busca(termo)
+        filtro_busca = _build_search_filter(termo_filtro)
 
         produtos = Produto.query.outerjoin(Produto.calibre_rel)\
             .outerjoin(Produto.marca_rel)\
             .outerjoin(Produto.categoria)\
-            .filter(
-                Produto.visivel_loja == True,
-                filtro_busca,
-            ).options(
+            .outerjoin(Produto.tipo_rel)\
+            .filter(Produto.visivel_loja == True)
+        if filtro_busca is not None:
+            produtos = produtos.filter(filtro_busca)
+        if classificacao_implicita:
+            produtos = produtos.filter(Produto.classificacao_legal == classificacao_implicita)
+
+        produtos = produtos.options(
                 joinedload(Produto.marca_rel),
                 joinedload(Produto.categoria),
                 joinedload(Produto.calibre_rel),
+                joinedload(Produto.tipo_rel),
             ).order_by(
                 Produto.destaque_home.desc(),
                 Produto.criado_em.desc()

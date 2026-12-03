@@ -2257,3 +2257,14 @@ Disponibilizar no site público filtros para produtos classificados manualmente 
 ### Limitações
 
 A classificação continua sendo exclusivamente manual e revisada pela equipe. Esta alteração não classifica automaticamente nenhum produto e não substitui análise jurídica ou orientação das autoridades competentes.
+
+
+## 03/12/2026 — Busca pública por classificação legal com variações de gênero
+
+Foi implementada a interpretação semântica da busca pública do catálogo para reconhecer, sem alteração dos dados cadastrados, as variações `permitido`, `permitida`, `permitidos` e `permitidas` como a classificação validada `permitido`, e `restrito`, `restrita`, `restritos` e `restritas` como `restrito`. A expressão `calibre` e conectores como `ou` são tratados como termos estruturais quando aparecem junto de uma intenção jurídica, permitindo consultas como `pistola calibre permitido`, `pistola calibre permitida`, `pistola permitido`, `pistola permitida`, `revolver restrito` e `revolver restrita`.
+
+A lógica foi centralizada em helper reutilizável pela página `/catalogo/` e pela API `/catalogo/api/buscar`. Os termos jurídicos são removidos somente da busca textual após a intenção inequívoca ser identificada, e o resultado é filtrado por igualdade em `Produto.classificacao_legal`. A busca textual também passou a considerar `TipoProduto.nome`, com equivalência de `revolver` para `revólver`, para localizar corretamente o tipo da arma. Filtros explícitos existentes (`classificacao=permitido` ou `classificacao=restrito`), filtro de calibre, paginação e sugestões foram preservados; quando há filtro explícito, ele prevalece sobre a intenção implícita da consulta.
+
+A implementação não classifica produtos por nome, calibre, categoria, descrição ou tipo, não altera nenhum valor de `Produto.classificacao_legal` e continua excluindo produtos não classificados ou com classificação divergente quando a consulta jurídica é usada. Foram adicionados testes regressivos para gênero masculino/feminino, expressão `calibre`, revólver sem acento, exclusão de classificações divergentes e aplicação do filtro na API antes do limite de resultados.
+
+Validações executadas: `python3 -m py_compile app/catalogo/routes.py tests/test_catalogo_busca.py` — aprovado; `git diff --check` — aprovado. A suíte `pytest -q tests/test_catalogo_busca.py` não pôde ser iniciada neste Sandbox porque o executável `pytest` não está instalado (`bash: pytest: command not found`); nenhuma dependência do projeto foi alterada.
