@@ -2268,3 +2268,12 @@ A lógica foi centralizada em helper reutilizável pela página `/catalogo/` e p
 A implementação não classifica produtos por nome, calibre, categoria, descrição ou tipo, não altera nenhum valor de `Produto.classificacao_legal` e continua excluindo produtos não classificados ou com classificação divergente quando a consulta jurídica é usada. Foram adicionados testes regressivos para gênero masculino/feminino, expressão `calibre`, revólver sem acento, exclusão de classificações divergentes e aplicação do filtro na API antes do limite de resultados.
 
 Validações executadas: `python3 -m py_compile app/catalogo/routes.py tests/test_catalogo_busca.py` — aprovado; `git diff --check` — aprovado. A suíte `pytest -q tests/test_catalogo_busca.py` não pôde ser iniciada neste Sandbox porque o executável `pytest` não está instalado (`bash: pytest: command not found`); nenhuma dependência do projeto foi alterada.
+
+
+## 03/12/2026 — Correção da busca principal da loja pública
+
+Foi identificado que a implementação anterior atendia corretamente `/catalogo/`, mas o campo de busca do cabeçalho em `https://loja.m4tatica.com.br/` envia a consulta para a rota raiz `/`. Essa rota ainda utilizava o parser fuzzy antigo, que não reconhecia `permitida` como classificação `permitido` e não aplicava classificação legal à consulta. Por isso o catálogo podia funcionar enquanto a busca principal apresentava a frase de resultado sem retornar os itens esperados.
+
+A rota raiz da loja e o endpoint `/api/buscar-fuzzy` passaram a reutilizar o parser semântico do catálogo. As variações masculinas, femininas e plurais de `permitido` e `restrito` são interpretadas como filtros exatos de `Produto.classificacao_legal`; a parte textual restante continua sendo pesquisada nos campos públicos, incluindo o tipo de produto. O filtro é aplicado no banco, antes da paginação ou do limite do autocomplete. O cache da página raiz recebeu nova versão para evitar servir respostas antigas da mesma URL.
+
+A alteração não modifica a classificação dos produtos nem cria inferência jurídica. Foi adicionado teste regressivo para a busca raiz com `pistola permitida`, garantindo o retorno do produto permitido e a exclusão do produto restrito. Validações: `python3 -m py_compile app/loja/routes.py app/catalogo/routes.py tests/test_loja_seo.py tests/test_catalogo_busca.py` — aprovado; `git diff --check` — aprovado. A suíte pytest e a execução direta da aplicação não puderam ser realizadas neste Sandbox porque `pytest`/`SQLAlchemy` não estão instalados.

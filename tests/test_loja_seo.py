@@ -11,6 +11,7 @@ from app.loja.models_admin import PaginaInstitucional, PerguntaFrequente
 from app.loja.routes import cache
 from app.loja.seo import SITEMAP_NAMESPACE, build_sitemap_xml, canonical_store_url
 from app.produtos.categorias.models import CategoriaProduto
+from app.produtos.configs.models import TipoProduto
 from app.produtos.models import Produto
 
 
@@ -62,6 +63,47 @@ def test_store_home_exposes_primary_catalog_cta_and_public_canonical(client):
     assert 'id="catalogo"' in html
     assert '<link rel="canonical" href="https://loja.m4tatica.com.br/">' in html
     assert "precificador-m4.onrender.com" not in html
+
+
+def test_store_home_search_interprets_legal_classification_variation(app, client):
+    token = uuid4().hex[:10]
+    tipo = TipoProduto(nome=f"Pistola {token}")
+    permitida = Produto(
+        codigo=f"LOJA-BUSCA-PERMITIDA-{token}",
+        nome=f"Pistola Permitida {token}",
+        slug=f"loja-pistola-permitida-{token}",
+        visivel_loja=True,
+        tipo_rel=tipo,
+        classificacao_legal="permitido",
+    )
+    restrita = Produto(
+        codigo=f"LOJA-BUSCA-RESTRITA-{token}",
+        nome=f"Pistola Restrita {token}",
+        slug=f"loja-pistola-restrita-{token}",
+        visivel_loja=True,
+        tipo_rel=tipo,
+        classificacao_legal="restrito",
+    )
+    with app.app_context():
+        db.session.add_all([permitida, restrita])
+        db.session.commit()
+        cache.clear()
+
+    try:
+        response = client.get("/", query_string={"q": f"pistola permitida {token}"})
+        html = response.get_data(as_text=True)
+
+        assert response.status_code == 200
+        assert permitida.slug in html
+        assert restrita.slug not in html
+        assert "A classificação legal permitido está aplicada" in html
+    finally:
+        with app.app_context():
+            db.session.delete(permitida)
+            db.session.delete(restrita)
+            db.session.delete(tipo)
+            db.session.commit()
+            cache.clear()
 
 
 def test_unknown_store_url_returns_custom_noindex_404(client):

@@ -12,6 +12,7 @@ from app.utils.r2_helpers import gerar_link_r2
 from app.utils.youtube import youtube_embed_url, youtube_video_id
 from app.utils.thumbnail_utils import get_thumb_url
 from app.catalogo.image_url_helper import convert_resized_url
+from app.catalogo.routes import _build_search_filter, _interpretar_busca
 from app.loja.seo import build_sitemap_xml, canonical_store_url
 import app.utils.parcelamento as parcelamento_logic
 from sqlalchemy import or_, func
@@ -243,6 +244,8 @@ def buscar_fuzzy():
     if not termo or len(termo) < 2:
         return jsonify([])
 
+    termo_filtro, classificacao_implicita = _interpretar_busca(termo)
+
     def serializar(produtos):
         resultados = []
         for p in produtos:
@@ -261,21 +264,25 @@ def buscar_fuzzy():
     try:
         # Usamos similarity() do PostgreSQL via func
         # Nota: pg_trgm deve estar ativo no banco (ver migration 20260802_fuzzy_search_trgm)
-        sim_nome = func.similarity(Produto.nome, termo)
-        sim_comercial = func.similarity(Produto.nome_comercial, termo)
-        sim_codigo = func.similarity(Produto.codigo, termo)
+        termo_similaridade = termo_filtro or termo
+        sim_nome = func.similarity(Produto.nome, termo_similaridade)
+        sim_comercial = func.similarity(Produto.nome_comercial, termo_similaridade)
+        sim_codigo = func.similarity(Produto.codigo, termo_similaridade)
 
         # Maior similaridade entre os campos
         max_sim = func.greatest(sim_nome, sim_comercial, sim_codigo)
 
-        produtos = Produto.query.filter(
-            Produto.visivel_loja == True,
-            or_(
-                Produto.nome.op('%')(termo), # Operador de similaridade trigrama
-                Produto.nome_comercial.op('%')(termo),
-                Produto.codigo.op('%')(termo)
-            )
-        ).order_by(max_sim.desc()).limit(10).all()
+        produtos = Produto.query.outerjoin(Produto.marca_rel)\
+            .outerjoin(Produto.calibre_rel)\
+            .outerjoin(Produto.categoria)\
+            .outerjoin(Produto.tipo_rel)\
+            .filter(Produto.visivel_loja == True)
+        filtro_busca = _build_search_filter(termo_filtro)
+        if filtro_busca is not None:
+            produtos = produtos.filter(filtro_busca)
+        if classificacao_implicita:
+            produtos = produtos.filter(Produto.classificacao_legal == classificacao_implicita)
+        produtos = produtos.order_by(max_sim.desc()).limit(10).all()
 
         return jsonify(serializar(produtos))
     except Exception as e:
@@ -287,16 +294,19 @@ def buscar_fuzzy():
         db.session.rollback()
 
         # Fallback para busca simples se o pg_trgm falhar ou não estiver disponível
-        busca_like = f"%{termo}%"
+        busca_like = f"%{termo_filtro or termo}%"
         try:
-            produtos = Produto.query.filter(
-                Produto.visivel_loja == True,
-                or_(
-                    Produto.nome.ilike(busca_like),
-                    Produto.nome_comercial.ilike(busca_like),
-                    Produto.codigo.ilike(busca_like)
-                )
-            ).limit(10).all()
+            produtos = Produto.query.outerjoin(Produto.marca_rel)\
+                .outerjoin(Produto.calibre_rel)\
+                .outerjoin(Produto.categoria)\
+                .outerjoin(Produto.tipo_rel)\
+                .filter(Produto.visivel_loja == True)
+            filtro_busca = _build_search_filter(termo_filtro)
+            if filtro_busca is not None:
+                produtos = produtos.filter(filtro_busca)
+            if classificacao_implicita:
+                produtos = produtos.filter(Produto.classificacao_legal == classificacao_implicita)
+            produtos = produtos.limit(10).all()
             return jsonify(serializar(produtos))
         except Exception as e2:
             current_app.logger.error(f"Erro no fallback da busca: {e2}")
@@ -311,7 +321,7 @@ def _index_cache_key():
     """
     caminho = request.full_path.rstrip('?')
     cliente_id = session.get('loja_cliente_id') or 'anon'
-    return f"loja:index:v11:taxas:{_taxas_loja_cache_version()}:{caminho}:cliente:{cliente_id}"
+    return f"loja:index:v12:taxas:{_taxas_loja_cache_version()}:{caminho}:cliente:{cliente_id}"
 
 
 @loja_bp.route('/')
@@ -323,27 +333,30 @@ def index():
     gerador_limpo = lambda path: gerar_link_r2(limpar_caminho_r2(path))
 
     if termo_busca:
-        busca_like = f"%{termo_busca}%"
+        termo_filtro, classificacao_implicita = _interpretar_busca(termo_busca)
+        busca_like = f"%{termo_filtro or termo_busca}%"
 
         try:
             # Mesma lógica de similaridade usada no /api/buscar-fuzzy: sem isso,
             # esta página (resultado final da busca) nunca "perdoa" erros de
             # digitação, mesmo que o dropdown de sugestões funcione.
-            sim_nome = func.similarity(Produto.nome, termo_busca)
-            sim_marca = func.similarity(MarcaProduto.nome, termo_busca)
+            termo_similaridade = termo_filtro or termo_busca
+            sim_nome = func.similarity(Produto.nome, termo_similaridade)
+            sim_marca = func.similarity(MarcaProduto.nome, termo_similaridade)
             max_sim = func.greatest(sim_nome, sim_marca)
 
-            query = Produto.query.join(Produto.marca_rel).filter(
+            query = Produto.query.outerjoin(Produto.marca_rel)\
+                .outerjoin(Produto.calibre_rel)\
+                .outerjoin(Produto.categoria)\
+                .outerjoin(Produto.tipo_rel).filter(
                 Produto.visivel_loja == True
-            ).filter(
-                or_(
-                    Produto.nome.ilike(busca_like),
-                    Produto.codigo.ilike(busca_like),
-                    MarcaProduto.nome.ilike(busca_like),
-                    Produto.nome.op('%')(termo_busca),
-                    MarcaProduto.nome.op('%')(termo_busca)
-                )
-            ).options(joinedload(Produto.marca_rel), joinedload(Produto.categoria))
+            )
+            filtro_busca = _build_search_filter(termo_filtro)
+            if filtro_busca is not None:
+                query = query.filter(filtro_busca)
+            if classificacao_implicita:
+                query = query.filter(Produto.classificacao_legal == classificacao_implicita)
+            query = query.options(joinedload(Produto.marca_rel), joinedload(Produto.categoria))
 
             pagination = query.order_by(max_sim.desc(), Produto.criado_em.desc()).paginate(
                 page=request.args.get('page', 1, type=int),
@@ -353,15 +366,18 @@ def index():
             current_app.logger.error(f"Erro na busca com pg_trgm na vitrine (fallback p/ ilike): {e}")
             db.session.rollback()
 
-            query = Produto.query.join(Produto.marca_rel).filter(
+            query = Produto.query.outerjoin(Produto.marca_rel)\
+                .outerjoin(Produto.calibre_rel)\
+                .outerjoin(Produto.categoria)\
+                .outerjoin(Produto.tipo_rel).filter(
                 Produto.visivel_loja == True
-            ).filter(
-                or_(
-                    Produto.nome.ilike(busca_like),
-                    Produto.codigo.ilike(busca_like),
-                    MarcaProduto.nome.ilike(busca_like)
-                )
-            ).options(joinedload(Produto.marca_rel), joinedload(Produto.categoria))
+            )
+            filtro_busca = _build_search_filter(termo_filtro)
+            if filtro_busca is not None:
+                query = query.filter(filtro_busca)
+            if classificacao_implicita:
+                query = query.filter(Produto.classificacao_legal == classificacao_implicita)
+            query = query.options(joinedload(Produto.marca_rel), joinedload(Produto.categoria))
 
             pagination = query.order_by(Produto.criado_em.desc()).paginate(
                 page=request.args.get('page', 1, type=int),
