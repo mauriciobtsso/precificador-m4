@@ -70,6 +70,42 @@ def test_filtro_por_calibre_limita_os_resultados(client):
     assert f'value="{calibre_9mm.id}" selected' in pagina
 
 
+def test_filtro_por_classificacao_legal_limita_os_resultados(client):
+    tag, _, produto_permitido, produto_restrito = _criar_produtos_de_teste()
+    produto_permitido.classificacao_legal = "permitido"
+    produto_restrito.classificacao_legal = "restrito"
+    db.session.commit()
+
+    resposta = client.get(
+        "/catalogo/",
+        query_string={"q": f"Busca {tag}", "classificacao": "permitido"},
+    )
+
+    assert resposta.status_code == 200
+    pagina = resposta.get_data(as_text=True)
+    assert produto_permitido.slug in pagina
+    assert produto_restrito.slug not in pagina
+    assert 'name="classificacao"' in pagina
+    assert 'value="permitido" selected' in pagina
+
+
+def test_classificacao_invalida_nao_filtra_catalogo(client):
+    tag, _, produto_permitido, produto_restrito = _criar_produtos_de_teste()
+    produto_permitido.classificacao_legal = "permitido"
+    produto_restrito.classificacao_legal = "restrito"
+    db.session.commit()
+
+    resposta = client.get(
+        "/catalogo/",
+        query_string={"q": f"Busca {tag}", "classificacao": "nao_classificado"},
+    )
+
+    assert resposta.status_code == 200
+    pagina = resposta.get_data(as_text=True)
+    assert produto_permitido.slug in pagina
+    assert produto_restrito.slug in pagina
+
+
 def test_busca_por_categoria_pode_ser_combinada_com_calibre(client):
     tag, calibre_9mm, produto_9mm, produto_380 = _criar_produtos_de_teste()
 

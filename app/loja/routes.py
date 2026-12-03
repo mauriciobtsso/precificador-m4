@@ -5,7 +5,7 @@ from flask_login import login_required
 from app.loja import loja_bp
 from app import db
 from app.loja.models_admin import Banner, PaginaInstitucional, LinkUtil, TaxaLojaLink, PerguntaFrequente
-from app.produtos.models import Produto
+from app.produtos.models import Produto, CLASSIFICACOES_LEGAIS
 from app.produtos.categorias.models import CategoriaProduto
 from app.models import Configuracao
 from app.utils.r2_helpers import gerar_link_r2
@@ -502,6 +502,9 @@ def categoria(slug_categoria):
     marca_id = request.args.get('marca', type=int)
     calibre_id = request.args.get('calibre', type=int)
     preco_max = request.args.get('preco_max', type=float)
+    classificacao_legal = (request.args.get('classificacao') or '').strip().lower()
+    if classificacao_legal not in {'permitido', 'restrito'}:
+        classificacao_legal = None
     sort = request.args.get('sort', 'novidades') 
     page = request.args.get('page', 1, type=int)
     
@@ -513,6 +516,7 @@ def categoria(slug_categoria):
     if marca_id: query = query.filter(Produto.marca_id == marca_id)
     if calibre_id: query = query.filter(Produto.calibre_id == calibre_id)
     if preco_max: query = query.filter(Produto.preco_a_vista <= preco_max)
+    if classificacao_legal: query = query.filter(Produto.classificacao_legal == classificacao_legal)
 
     if sort == 'menor_preco':
         query = query.order_by(Produto.preco_a_vista.asc())
@@ -556,7 +560,9 @@ def categoria(slug_categoria):
                            produtos=pagination.items, pagination=pagination,
                            categoria_ativa=categoria_obj, marcas=marcas_vivas, 
                            calibres=calibres_vivos, sort_atual=sort,
-                           filtros={'marca': marca_id, 'calibre': calibre_id, 'preco_max': preco_max},
+                           filtros={'marca': marca_id, 'calibre': calibre_id, 'preco_max': preco_max,
+                                    'classificacao': classificacao_legal},
+                           classificacoes_legais=CLASSIFICACOES_LEGAIS,
                            gerar_link=gerador_limpo,
                            imagem_social=imagem_social_absoluta(imagem_categoria))
 

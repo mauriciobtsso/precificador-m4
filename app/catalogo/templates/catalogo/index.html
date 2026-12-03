@@ -435,19 +435,29 @@
         {% if calibre_selecionado %}
         <input type="hidden" name="calibre" value="{{ calibre_selecionado }}">
         {% endif %}
+        {% if classificacao_selecionada %}
+        <input type="hidden" name="classificacao" value="{{ classificacao_selecionada }}">
+        {% endif %}
         <button type="submit" class="cat-hero-search-submit" aria-label="Pesquisar">
             <i class="bi bi-search" aria-hidden="true"></i>
         </button>
     </form>
 </section>
 
-<form class="cat-filter-form" method="get" action="{{ url_for('catalogo.index') }}" aria-label="Filtrar produtos por calibre">
+<form class="cat-filter-form" method="get" action="{{ url_for('catalogo.index') }}" aria-label="Filtrar produtos">
     {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
     <label class="cat-filter-label" for="catCalibreFilter">Filtrar por calibre</label>
     <select class="cat-filter-select" id="catCalibreFilter" name="calibre">
         <option value="">Todos os calibres</option>
         {% for calibre in catalogo_calibres %}
         <option value="{{ calibre.id }}"{% if calibre_selecionado == calibre.id|string %} selected{% endif %}>{{ calibre.nome }}</option>
+        {% endfor %}
+    </select>
+    <label class="cat-filter-label" for="catClassificacaoFilter">Classificação legal</label>
+    <select class="cat-filter-select" id="catClassificacaoFilter" name="classificacao">
+        <option value="">Todas</option>
+        {% for valor, rotulo in classificacoes_legais if valor in ('permitido', 'restrito') %}
+        <option value="{{ valor }}"{% if classificacao_selecionada == valor %} selected{% endif %}>{{ rotulo }}</option>
         {% endfor %}
     </select>
     <button class="cat-filter-submit" type="submit">Filtrar</button>
@@ -461,6 +471,7 @@
         {{ search_pagination.total }} produto{% if search_pagination.total != 1 %}s{% endif %}
         {% if search_query %} para “{{ search_query }}”{% endif %}.
         {% if calibre_selecionado %} O filtro por calibre está aplicado.{% endif %}
+        {% if classificacao_selecionada %} A classificação legal {{ classificacao_selecionada }} está aplicada.{% endif %}
     </p>
     {% if search_pagination.items %}
     <ul class="cat-grid" role="list">
@@ -480,6 +491,7 @@
                     {% elif p.categoria %}
                     <span class="cat-product-meta">{{ p.categoria.nome }}</span>
                     {% endif %}
+                    {% if p.classificacao_legal == 'permitido' %}<span class="badge bg-success-subtle text-success-emphasis mt-1">Permitido</span>{% elif p.classificacao_legal == 'restrito' %}<span class="badge bg-danger-subtle text-danger-emphasis mt-1">Restrito</span>{% endif %}
                     {% if p.preco_a_vista %}
                     <span class="cat-product-preco">R$ {{ "{:,.2f}".format(p.preco_a_vista | float).replace(',','X').replace('.',',').replace('X','.') }}</span>
                     {% endif %}
@@ -498,11 +510,11 @@
     {% if search_pagination.pages > 1 %}
     <nav class="cat-search-pagination" aria-label="Páginas dos resultados">
         {% if search_pagination.has_prev %}
-        <a class="cat-chip" href="{{ url_for('catalogo.index', q=search_query or None, calibre=calibre_selecionado or None, page=search_pagination.prev_num) }}">Anterior</a>
+        <a class="cat-chip" href="{{ url_for('catalogo.index', q=search_query or None, calibre=calibre_selecionado or None, classificacao=classificacao_selecionada or None, page=search_pagination.prev_num) }}">Anterior</a>
         {% endif %}
         <span class="cat-search-page-summary">Página {{ search_pagination.page }} de {{ search_pagination.pages }}</span>
         {% if search_pagination.has_next %}
-        <a class="cat-chip" href="{{ url_for('catalogo.index', q=search_query or None, calibre=calibre_selecionado or None, page=search_pagination.next_num) }}">Próxima</a>
+        <a class="cat-chip" href="{{ url_for('catalogo.index', q=search_query or None, calibre=calibre_selecionado or None, classificacao=classificacao_selecionada or None, page=search_pagination.next_num) }}">Próxima</a>
         {% endif %}
     </nav>
     {% endif %}

@@ -2229,3 +2229,31 @@ O usuário informou que concluiu a revisão manual dos produtos classificados co
 A classificação foi realizada no cadastro administrativo e deve ser tratada como dado revisado pela equipe, não como inferência automática pelo nome do calibre, tipo ou descrição do produto. Permanecem inalterados os produtos que não sejam armas de fogo, incluindo munições, acessórios e demais categorias, salvo classificação específica posteriormente validada.
 
 A listagem administrativa já possui filtro e etiquetas para `permitido` e `restrito`. A próxima etapa técnica possível é disponibilizar esses filtros também no catálogo público, preservando a exibição somente dos produtos com classificação validada e mantendo `não classificado` sem selo jurídico.
+
+
+## 03/12/2026 — Filtro público por classificação legal
+
+### Solicitação e escopo
+
+Disponibilizar no site público filtros para produtos classificados manualmente como **Permitido** ou **Restrito**, sem inferir classificação por calibre, nome, categoria ou descrição e sem alterar produtos não classificados, munições, acessórios ou demais itens.
+
+### Implementação
+
+- O catálogo público (`/catalogo/`) passou a aceitar `classificacao=permitido` ou `classificacao=restrito`.
+- O filtro pode ser combinado com busca textual e calibre; produtos somente entram no resultado quando o valor persistido em `Produto.classificacao_legal` corresponde exatamente ao filtro validado.
+- Valores inválidos ou não permitidos são ignorados, preservando a consulta sem filtro jurídico.
+- O seletor de classificação legal, o estado selecionado, os parâmetros de busca e calibre e a paginação são preservados no HTML do catálogo.
+- Os resultados filtrados exibem selo visual **Permitido** ou **Restrito**. Produtos `nao_classificado` não recebem selo.
+- As páginas públicas de categoria da loja também aceitam o mesmo parâmetro e preservam a classificação ao aplicar preço, marca, calibre, ordenação e paginação. A chave de cache já baseada em `request.full_path` diferencia as combinações do novo filtro.
+- As opções exibidas ao público são derivadas de `CLASSIFICACOES_LEGAIS`, mas a validação das rotas permite somente `permitido` e `restrito`; `proibido` e `nao_classificado` não são opções públicas.
+
+### Testes e validações
+
+- `pytest -q tests/test_catalogo_busca.py tests/test_pagespeed_regressions.py tests/test_loja_seo.py` — **45 testes aprovados**; permaneceu apenas o aviso conhecido do Flask-Limiter sobre armazenamento em memória nos testes.
+- Os testes cobrem retorno exclusivo de Permitido, retorno exclusivo de Restrito, combinação do filtro legal com busca, rejeição de valor inválido como filtro e presença do seletor/estado selecionado no HTML.
+- `python3 -m py_compile app/catalogo/routes.py app/loja/routes.py` — aprovado.
+- `git diff --check` — aprovado após remoção de espaços finais do template.
+
+### Limitações
+
+A classificação continua sendo exclusivamente manual e revisada pela equipe. Esta alteração não classifica automaticamente nenhum produto e não substitui análise jurídica ou orientação das autoridades competentes.

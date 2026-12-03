@@ -14,7 +14,7 @@ from sqlalchemy.orm import joinedload, subqueryload
 
 from app.catalogo import catalogo_bp
 from app import db
-from app.produtos.models import Produto
+from app.produtos.models import Produto, CLASSIFICACOES_LEGAIS
 from app.produtos.categorias.models import CategoriaProduto
 from app.produtos.configs.models import MarcaProduto, CalibreProduto
 from app.utils.r2_helpers import gerar_link_r2
@@ -184,13 +184,17 @@ def index():
     except (TypeError, ValueError):
         calibre_id = None
 
+    classificacao_legal = (request.args.get('classificacao') or '').strip().lower()
+    if classificacao_legal not in {'permitido', 'restrito'}:
+        classificacao_legal = None
+
     calibres = CalibreProduto.query.join(
         Produto, Produto.calibre_id == CalibreProduto.id
     ).filter(
         Produto.visivel_loja == True
     ).distinct().order_by(CalibreProduto.nome.asc()).all()
 
-    busca_ativa = bool(termo_busca or calibre_id)
+    busca_ativa = bool(termo_busca or calibre_id or classificacao_legal)
     if busca_ativa:
         consulta = Produto.query.outerjoin(Produto.calibre_rel)\
             .outerjoin(Produto.marca_rel)\
@@ -201,6 +205,8 @@ def index():
             consulta = consulta.filter(_build_search_filter(termo_busca))
         if calibre_id:
             consulta = consulta.filter(Produto.calibre_id == calibre_id)
+        if classificacao_legal:
+            consulta = consulta.filter(Produto.classificacao_legal == classificacao_legal)
 
         pagina = request.args.get('page', 1, type=int)
         resultados = consulta.options(
@@ -222,6 +228,8 @@ def index():
             search_active=True,
             search_query=termo_busca,
             calibre_selecionado=str(calibre_id or ''),
+            classificacao_selecionada=classificacao_legal or '',
+            classificacoes_legais=CLASSIFICACOES_LEGAIS,
             search_pagination=resultados,
         )
 
@@ -269,6 +277,8 @@ def index():
         search_active=False,
         search_query='',
         calibre_selecionado='',
+        classificacao_selecionada='',
+        classificacoes_legais=CLASSIFICACOES_LEGAIS,
         search_pagination=None,
     )
 
