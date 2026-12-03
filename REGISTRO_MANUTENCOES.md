@@ -2221,3 +2221,11 @@ Para medir em produção, após a confirmação da migração no Aiven, devem se
 ### Resultado operacional
 
 O serviço Render `Loja-M4` permanece no plano Free, com uma instância, e o deploy automático pela `main` está habilitado. A medição de produção deve ser repetida após o primeiro tráfego real, consultando os logs `[PERF]` adicionados na correção anterior.
+
+## 03/12/2026 — Classificação manual das armas de fogo concluída
+
+O usuário informou que concluiu a revisão manual dos produtos classificados como armas de fogo, atribuindo a cada item o status legal validado **Restrito** ou **Permitido**.
+
+A classificação foi realizada no cadastro administrativo e deve ser tratada como dado revisado pela equipe, não como inferência automática pelo nome do calibre, tipo ou descrição do produto. Permanecem inalterados os produtos que não sejam armas de fogo, incluindo munições, acessórios e demais categorias, salvo classificação específica posteriormente validada.
+
+A listagem administrativa já possui filtro e etiquetas para `permitido` e `restrito`. A próxima etapa técnica possível é disponibilizar esses filtros também no catálogo público, preservando a exibição somente dos produtos com classificação validada e mantendo `não classificado` sem selo jurídico.
