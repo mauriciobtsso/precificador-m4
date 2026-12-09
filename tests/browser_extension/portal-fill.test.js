@@ -65,7 +65,7 @@ function makeDocument(fields) {
   };
 }
 
-async function runPortalFill(hostname, fields, payload) {
+async function runPortalFill(hostname, fields, payload, extras) {
   const listeners = [];
   const now = Date.now();
   const context = {
@@ -76,6 +76,9 @@ async function runPortalFill(hostname, fields, payload) {
     HTMLTextAreaElement: FakeTextarea,
     Event: class FakeEvent { constructor(type, options) { this.type = type; this.bubbles = options?.bubbles ?? false; } },
     Date,
+    atob,
+    File: class FakeFile { constructor(parts, name, options) { this.parts = parts; this.name = name; this.type = options?.type; } },
+    DataTransfer: class FakeDataTransfer { constructor() { const list = []; this.items = {add: (file) => list.push(file)}; this.files = list; } },
     setTimeout() { return 1; },
     chrome: {
       storage: {local: {
@@ -89,7 +92,7 @@ async function runPortalFill(hostname, fields, payload) {
   await new Promise((resolve) => setImmediate(resolve));
   assert.equal(listeners.length, 1, 'content script registers its message listener');
   return new Promise((resolve) => {
-    const keepsChannelOpen = listeners[0]({type: 'M4_FILL_NOW'}, {}, resolve);
+    const keepsChannelOpen = listeners[0]({type: 'M4_FILL_NOW', extras}, {}, resolve);
     assert.equal(keepsChannelOpen, true);
   });
 }
@@ -136,7 +139,7 @@ test('PCPI preenche controles visíveis e não conta metadados ocultos como suce
   assert.equal(response.filled, 10);
   assert.equal(fields[0].value, '', 'hidden form id remains untouched');
   assert.equal(fields[1].value, '', 'hidden token remains untouched');
-  assert.equal(fields[2].value, 'antecedentes');
+  assert.equal(fields[2].value, 'inquerito', 'padrão: Certidão de Inquérito Policial');
   assert.equal(fields[3].value, client.nome);
   assert.equal(fields[4].value, client.email);
   assert.equal(fields[5].value, client.nome_pai);
@@ -231,4 +234,34 @@ test('STM preenche o formulário atual do ceneg (CPF único e data nativa)', asy
   assert.deepEqual(fields.map((field) => field.value), [
     client.nome, '12345678900', '1978-10-30', client.nome_mae
   ]);
+});
+
+test('PCPI (Contact Form 7) preenche naturalidade, tipo escolhido e anexa o documento', async () => {
+  const cf7 = (props) => {
+    const field = props.tagName === 'SELECT' ? new FakeSelect(props) : new FakeInput(props);
+    field.closest = () => ({textContent: props.wrapLabel || ''});
+    return field;
+  };
+  const tipo = cf7({tagName: 'SELECT', name: 'tipo_de_certidao', wrapLabel: 'Tipo de Certidão', options: [
+    {value: '', textContent: '—Please choose an option—'},
+    {value: 'Antecedentes Criminais', textContent: 'Antecedentes Criminais'},
+    {value: 'Certidão de Inquérito Policial', textContent: 'Certidão de Inquérito Policial'},
+    {value: 'Profissão Declarada', textContent: 'Profissão Declarada'}
+  ]});
+  const naturalidade = cf7({tagName: 'INPUT', name: 'naturalidade'});
+  const nascimento = cf7({tagName: 'INPUT', type: 'date', name: 'data_de_nascimento'});
+  const arquivo = cf7({tagName: 'INPUT', type: 'file', name: 'envio_de_documento_de_identificacao'});
+  const fields = [tipo, cf7({tagName: 'INPUT', name: 'nome_completo'}), naturalidade, nascimento, arquivo];
+
+  const response = await runPortalFill('portal.pi.gov.br', fields, {...client, naturalidade: 'Teresina/PI'}, {
+    tipoCertidao: 'Profissão Declarada',
+    arquivo: {name: 'rg.pdf', type: 'application/pdf', base64: Buffer.from('%PDF').toString('base64')}
+  });
+  assert.equal(response.ok, true);
+  assert.equal(response.filled, 5);
+  assert.equal(tipo.value, 'Profissão Declarada');
+  assert.equal(naturalidade.value, 'Teresina/PI');
+  assert.equal(nascimento.value, '1978-10-30');
+  assert.equal(arquivo.files.length, 1);
+  assert.equal(arquivo.files[0].name, 'rg.pdf');
 });

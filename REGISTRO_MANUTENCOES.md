@@ -2131,6 +2131,27 @@ Correções:
 
 Para atualizar: abrir `chrome://extensions`, clicar em **Recarregar** e aceitar a nova permissão, se o Chrome pedir. Depois, recarregar a página do STM.
 
+## 09/12/2026 — PC-PI: tipo de certidão, naturalidade, anexo do documento e novos campos do cliente (extensão 1.1.0)
+
+O formulário `https://portal.pi.gov.br/pc/formulario-solicitacao-certidao/` é feito em Contact Form 7. Cada campo fica dentro de um `<label>` sem `for`/`id`, então `field.labels` vinha vazio. Por isso o `select[name=tipo_de_certidao]` não era encontrado, e a extensão também fixava "Antecedentes Criminais". A naturalidade não estava no payload, e o input `file` `envio_de_documento_de_identificacao` era ignorado.
+
+Cadastro de clientes:
+
+- Nova coluna `clientes.rg_data_emissao`, criada pela migração reversível `20261209_cliente_rg_data_emissao` (anterior: `20261203_indices_busca_catalogo`).
+- **Naturalidade** (a coluna já existia) e **Data de emissão do RG** foram incluídas nos formulários de cadastro e de edição. A data de emissão também aparece na visão geral do cliente.
+- O payload da extensão ganhou `naturalidade`, `nacionalidade`, `rg_data_emissao` e `documento_identificacao_url`. Se `rg_data_emissao` estiver vazio, usa a data de emissão do documento RG mais recente.
+- Nova rota autenticada `GET /clientes/<id>/documento-identificacao/arquivo`. Ela entrega o binário do RG mais recente com arquivo, ou da CNH quando não houver RG, lido do bucket privado do R2.
+
+Extensão 1.1.0:
+
+- A PC-PI passou a localizar os campos pelo `name` real, usando o rótulo como alternativa; o rótulo agora considera o `<label>` ancestral. Também preenche a naturalidade.
+- Se não houver nome do pai, a mãe é informada em Filiação 01, que é obrigatória.
+- O popup mostra o seletor de Tipo de Certidão com as cinco opções exatas do site; o padrão é **Certidão de Inquérito Policial** e a escolha fica salva.
+- O popup baixa o documento de identificação com a sessão do M4 e o anexa via `DataTransfer`. Se o download falhar, o popup avisa para anexar manualmente.
+- Testes Node: **7 aprovados**, com um teste novo para o formulário Contact Form 7 (tipo escolhido, naturalidade, data e anexo).
+
+O CAPTCHA e o envio continuam manuais. Após o deploy (com a migração), recarregar a extensão em `chrome://extensions`, abrir o cliente no M4 e só então abrir o portal da PC-PI.
+
 ## 02/12/2026 — Investigação de pesquisa por tipo de arma e classificação legal
 
 Foi analisada a necessidade de permitir pesquisas como “revólver de calibre permitido”, “rifle de calibre permitido” e “rifle de calibre restrito”. O catálogo atual já possui entidades separadas para tipo de produto, calibre, categoria, marca e funcionamento, além de filtro público por calibre e busca textual. Não existe, porém, campo ou entidade para classificação jurídica vigente, fonte normativa, vigência ou histórico de alterações.
