@@ -2117,6 +2117,20 @@ A extensão foi atualizada para a versão **1.0.8**. Foi adicionado teste espec�
 - `git diff --check` — aprovado.
 - Nenhum CAPTCHA foi resolvido e nenhum formulário foi enviado.
 
+## 09/12/2026 — STM: iframe em outro subdomínio e formulário novo (versão 1.0.9)
+
+Mesmo na versão 1.0.8, o preenchimento do STM continuava falhando. A página `https://www.stm.jus.br/servicos-ao-cidadao/atendimentoaocidadao/certidao-negativa?view=default` carrega o formulário em um iframe de `https://ceneg.stm.jus.br/emitir`. O manifesto liberava somente `https://www.stm.jus.br/*`, então o `portal-fill.js` nunca rodava no iframe e o relay via `postMessage` não tinha quem respondesse.
+
+O formulário atual também mudou. Agora ele tem só quatro inputs: `txt_nome`, `txt_cpf` (campo único com máscara), `txt_dt_nasc` (`type="date"`, valor ISO) e `txt_nome_mae`. Os rótulos genéricos não reconheciam `txt_cpf` nem `txt_nome_mae`, porque `\b` não separa `_` de letras.
+
+Correções:
+
+- `manifest.json`: `host_permissions` e `content_scripts` passaram a usar `https://*.stm.jus.br/*`, que cobre `ceneg` e `www2`. A versão foi para **1.0.9**.
+- `portal-fill.js`: incluído um preenchimento direto pelos nomes do formulário novo, antes do fallback legado de nove inputs, que foi mantido.
+- `tests/browser_extension/portal-fill.test.js`: novo teste para o formulário do ceneg. Resultado: **6 testes aprovados**.
+
+Para atualizar: abrir `chrome://extensions`, clicar em **Recarregar** e aceitar a nova permissão, se o Chrome pedir. Depois, recarregar a página do STM.
+
 ## 02/12/2026 — Investigação de pesquisa por tipo de arma e classificação legal
 
 Foi analisada a necessidade de permitir pesquisas como “revólver de calibre permitido”, “rifle de calibre permitido” e “rifle de calibre restrito”. O catálogo atual já possui entidades separadas para tipo de produto, calibre, categoria, marca e funcionamento, além de filtro público por calibre e busca textual. Não existe, porém, campo ou entidade para classificação jurídica vigente, fonte normativa, vigência ou histórico de alterações.

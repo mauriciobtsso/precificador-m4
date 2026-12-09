@@ -216,3 +216,19 @@ test('STM preenche os inputs nomeados do frame legado', async () => {
     client.nome, '123', '456', '789', '00', '30', '10', '1978', client.nome_mae
   ]);
 });
+
+test('STM preenche o formulário atual do ceneg (CPF único e data nativa)', async () => {
+  const fields = [
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'txt_nome'}),
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'txt_cpf'}),
+    new FakeInput({tagName: 'INPUT', type: 'date', name: 'txt_dt_nasc'}),
+    new FakeInput({tagName: 'INPUT', type: 'text', name: 'txt_nome_mae'})
+  ];
+
+  const response = await runPortalFill('ceneg.stm.jus.br', fields, client);
+  assert.equal(response.ok, true);
+  assert.equal(response.filled, 4);
+  assert.deepEqual(fields.map((field) => field.value), [
+    client.nome, '12345678900', '1978-10-30', client.nome_mae
+  ]);
+});

@@ -198,6 +198,18 @@
     const inputs = [...document.querySelectorAll('input')]
       .filter(visibleEditableField);
     const byName = (name) => inputs.find((field) => field.name === name || field.id === name);
+    // Formulário atual (ceneg.stm.jus.br/emitir): CPF único e data em input type="date".
+    const novoCpf = byName('txt_cpf');
+    const novoNasc = byName('txt_dt_nasc');
+    if (novoCpf || novoNasc) {
+      [
+        [byName('txt_nome'), data.nome || data.nome_completo],
+        [novoCpf, cpf],
+        [novoNasc, data.data_nascimento ? dataForDateField(novoNasc || {getAttribute: () => ''}, data.data_nascimento) : ''],
+        [byName('txt_nome_mae'), data.nome_mae]
+      ].forEach(([field, value]) => { if (field && setNativeValue(field, value)) filled++; });
+      return filled;
+    }
     const stmFields = [
       [byName('txt_nome'), data.nome || data.nome_completo],
       [byName('txt_cpf1'), cpf.slice(0, 3)],
