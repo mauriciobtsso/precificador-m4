@@ -74,6 +74,7 @@
                 <p><strong>Bairro:</strong> {{ cliente.bairro or '-' }}</p>
                 <p><strong>Cidade/UF:</strong> {{ cliente.cidade or '-' }} / {{ cliente.estado or '-' }}</p>
                 <p><strong>Naturalidade:</strong> {{ cliente.naturalidade or '-' }}</p>
+                <p><strong>Emissão do RG:</strong> {{ cliente.rg_data_emissao.strftime('%d/%m/%Y') if cliente.rg_data_emissao else '-' }}</p>
             </div>
         </div>
     </div>

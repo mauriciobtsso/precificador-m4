@@ -186,6 +186,8 @@ def novo_cliente():
                 documento=documento,
                 rg=request.form.get("rg") or None,
                 rg_emissor=request.form.get("rg_emissor") or None,
+                rg_data_emissao=parse_date(request.form.get("rg_data_emissao")),
+                naturalidade=request.form.get("naturalidade") or None,
                 cac=bool(request.form.get("cac")),
                 filiado=bool(request.form.get("filiado")),
                 policial=bool(request.form.get("policial")),
@@ -350,6 +352,10 @@ def editar_cliente(cliente_id):
             cliente.documento = request.form.get("documento") or None
             cliente.rg = request.form.get("rg") or None
             cliente.rg_emissor = request.form.get("rg_emissor") or None
+            if "naturalidade" in request.form:
+                cliente.naturalidade = request.form.get("naturalidade") or None
+            if "rg_data_emissao" in request.form:
+                cliente.rg_data_emissao = parse_date(request.form.get("rg_data_emissao"))
             cliente.cr = request.form.get("cr") or None
             cliente.cr_emissor = request.form.get("cr_emissor") or None
             cliente.sigma = request.form.get("sigma") or None

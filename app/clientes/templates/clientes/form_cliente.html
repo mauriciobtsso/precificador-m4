@@ -84,6 +84,18 @@
       </div>
     </div>
     <div class="row mb-3">
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="rg_data_emissao">Data de emissão do RG</label>
+        <input type="date" id="rg_data_emissao" name="rg_data_emissao" class="form-control"
+               value="{{ cliente.rg_data_emissao.isoformat() if cliente.rg_data_emissao else '' }}">
+      </div>
+      <div class="col-md-8 mb-3">
+        <label class="form-label" for="naturalidade">Naturalidade</label>
+        <input type="text" id="naturalidade" name="naturalidade" class="form-control" maxlength="100"
+               placeholder="Ex.: Teresina/PI" value="{{ cliente.naturalidade or '' }}">
+      </div>
+    </div>
+    <div class="row mb-3">
       <div class="col-md-6 mb-3">
         <label class="form-label">CR</label>
         <input type="text" name="cr" class="form-control"

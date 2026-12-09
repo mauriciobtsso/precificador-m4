@@ -55,6 +55,7 @@ class Cliente(db.Model):
     codigo_estado_civil = db.Column(db.String(20), nullable=True)
     rg = db.Column(db.String(30))
     rg_emissor = db.Column(db.String(100))
+    rg_data_emissao = db.Column(db.Date)
     cnh = db.Column(db.String(30))
 
     # Registros (CR, SIGMA, SINARM)

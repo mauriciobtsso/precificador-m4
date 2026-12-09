@@ -46,4 +46,33 @@ def cliente_payload(cliente) -> dict[str, Any]:
         "cidade": getattr(endereco, "cidade", "") or "",
         "estado": getattr(endereco, "estado", "") or "",
         "uf": getattr(endereco, "estado", "") or "",
+        "naturalidade": getattr(cliente, "naturalidade", None) or "",
+        "nacionalidade": _nacionalidade(getattr(cliente, "nacionalidade", None)),
+        "rg_data_emissao": _rg_data_emissao(cliente),
+        "documento_identificacao_url": _documento_identificacao_url(cliente),
     }
+
+
+def _nacionalidade(valor) -> str:
+    texto = str(valor or "").strip()
+    return "Brasileira" if texto.upper() in {"", "BRA", "BR", "BRASIL", "BRASILEIRO", "BRASILEIRA"} else texto
+
+
+def _rg_data_emissao(cliente) -> str:
+    data = getattr(cliente, "rg_data_emissao", None)
+    if not data:
+        rgs = [d for d in (getattr(cliente, "documentos", None) or [])
+               if "RG" in (d.categoria or d.tipo or "").strip().upper() and d.data_emissao]
+        data = max((d.data_emissao for d in rgs), default=None)
+    return data.isoformat() if data else ""
+
+
+def _documento_identificacao_url(cliente) -> str:
+    try:
+        from flask import url_for
+        from app.clientes.routes.documentos import documento_identificacao
+        if not documento_identificacao(cliente):
+            return ""
+        return url_for("clientes.documento_identificacao_arquivo", cliente_id=cliente.id, _external=True)
+    except Exception:
+        return ""

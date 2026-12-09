@@ -1,9 +1,12 @@
 # app/clientes/routes/documentos.py
 
+from datetime import datetime
+
 from flask import (
     render_template, request, redirect, url_for,
-    flash, current_app
+    flash, current_app, abort, Response
 )
+from flask_login import login_required
 
 from werkzeug.utils import secure_filename
 
@@ -187,3 +190,40 @@ def abrir_documento(doc_id):
     except Exception as e:
         flash(f"Erro ao gerar link do arquivo: {e}", "danger")
         return redirect(request.referrer or url_for("clientes.index"))
+
+
+# =================================================
+# DOCUMENTO DE IDENTIFICAÇÃO PARA A EXTENSÃO (RG → CNH)
+# =================================================
+def documento_identificacao(cliente):
+    """Retorna o RG mais recente com arquivo; senão, a CNH mais recente."""
+    docs = [d for d in (cliente.documentos or []) if d.caminho_arquivo]
+    for alvo in ("RG", "CNH"):
+        candidatos = [d for d in docs if alvo in (d.categoria or d.tipo or "").strip().upper()]
+        if candidatos:
+            return max(candidatos, key=lambda d: (d.data_upload or datetime.min, d.id))
+    return None
+
+
+@clientes_bp.route("/<int:cliente_id>/documento-identificacao/arquivo")
+@login_required
+def documento_identificacao_arquivo(cliente_id):
+    cliente = Cliente.query.get_or_404(cliente_id)
+    documento = documento_identificacao(cliente)
+    if not documento:
+        abort(404)
+    from app.utils.r2_helpers import BUCKET_PRIVADO, _limpar_path_r2
+    from app.utils.storage import get_s3
+    try:
+        obj = get_s3().get_object(Bucket=BUCKET_PRIVADO, Key=_limpar_path_r2(documento.caminho_arquivo))
+        conteudo = obj["Body"].read()
+    except Exception as e:
+        current_app.logger.error(f"Erro ao baixar documento de identificação {documento.id}: {e}")
+        abort(502)
+    nome = secure_filename(documento.nome_original or documento.caminho_arquivo.rsplit("/", 1)[-1]) or "documento"
+    mime = documento.mime_type or obj.get("ContentType") or "application/octet-stream"
+    resposta = Response(conteudo, mimetype=mime)
+    resposta.headers["Content-Disposition"] = f'inline; filename="{nome}"'
+    resposta.headers["X-M4-Filename"] = nome
+    resposta.headers["Cache-Control"] = "no-store"
+    return resposta

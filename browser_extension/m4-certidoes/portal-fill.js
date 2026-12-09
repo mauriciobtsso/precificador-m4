@@ -32,7 +32,8 @@
     field.id,
     field.getAttribute('aria-label'),
     field.getAttribute('placeholder'),
-    ...(field.labels ? [...field.labels].map((label) => label.textContent) : [])
+    ...(field.labels ? [...field.labels].map((label) => label.textContent) : []),
+    (!field.labels || !field.labels.length) && field.closest ? field.closest('label')?.textContent : ''
   ].filter(Boolean).join(' '));
 
   const parseDate = (value) => {
@@ -120,33 +121,73 @@
     pai: data.nome_pai || data.pai
   }[key] ?? data[key]);
 
-  const preencherPcPi = (data) => {
+  const TIPOS_CERTIDAO_PCPI = ['Antecedentes Criminais', 'Certidão de Inquérito Policial', 'Documento de Identidade', 'Cútis Declarada', 'Profissão Declarada'];
+  const TIPO_PADRAO_PCPI = 'Certidão de Inquérito Policial';
+
+  const base64ToBytes = (base64) => {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  };
+
+  const anexarArquivo = (field, arquivo) => {
+    if (!field || !arquivo?.base64 || field.disabled) return false;
+    try {
+      const file = new File([base64ToBytes(arquivo.base64)], arquivo.name || 'documento', {type: arquivo.type || 'application/octet-stream'});
+      const transfer = new DataTransfer();
+      transfer.items.add(file);
+      field.files = transfer.files;
+      field.dispatchEvent(new Event('input', {bubbles: true}));
+      field.dispatchEvent(new Event('change', {bubbles: true}));
+      return Boolean(field.files && field.files.length);
+    } catch (_) {
+      return false;
+    }
+  };
+
+  const preencherPcPi = (data, extras = {}) => {
     if (location.hostname !== 'portal.pi.gov.br') return 0;
     let filled = 0;
+    const controles = [...document.querySelectorAll('input, select, textarea')];
+    const visiveis = controles.filter(visibleEditableField);
+    const porNome = (name) => visiveis.find((field) => field.name === name);
+    const porRotulo = (padroes) => visiveis.find((field) => padroes.some((padrao) => padrao.test(rotuloDoCampo(field))));
+    const campo = (name, padroes) => porNome(name) || porRotulo(padroes);
+    const nacionalidade = !data.nacionalidade || /^brasileir[oa]$/i.test(data.nacionalidade) ? 'Brasileiro' : data.nacionalidade;
+    const pai = data.nome_pai;
+    const mae = data.nome_mae;
     const campos = [
-      [[/nome completo/], data.nome || data.nome_completo],
-      [[/endereco de e-mail/], data.email],
-      [[/filia[cç][aã]o 01/], data.nome_pai],
-      [[/filia[cç][aã]o 02/], data.nome_mae],
-      [[/nacionalidade/], 'Brasileiro'],
-      [[/documento de identifica[cç][aã]o/], data.rg],
-      [[/org[aã]o emissor/], data.rg_emissor],
-      [[/\bcpf\b/], data.cpf],
-      [[/data de nascimento/], data.data_nascimento]
+      ['nome_completo', [/nome completo/], data.nome || data.nome_completo],
+      ['endereco_de_e_mail', [/endereco de e-mail/], data.email],
+      ['filiacao_01', [/filia[cç][aã]o 01/], pai || mae],
+      ['filiacao_02', [/filia[cç][aã]o 02/], pai ? mae : ''],
+      ['nacionalidade', [/nacionalidade/], nacionalidade],
+      ['documento_de_identificacao', [/documento de identifica[cç][aã]o/], data.rg],
+      ['orgao_emissor', [/org[aã]o emissor/], data.rg_emissor],
+      ['naturalidade', [/naturalidade/], data.naturalidade],
+      ['cpf', [/\bcpf\b/], data.cpf],
+      ['data_de_nascimento', [/data de nascimento/], data.data_nascimento, dataForDateField]
     ];
-    campos.forEach(([padroes, valor]) => {
-      const formatar = padroes[0].source === 'data de nascimento'
-        ? dataForDateField
-        : (field, input) => input;
-      if (setPorRotulo(padroes, valor, formatar)) filled++;
+    campos.forEach(([name, padroes, valor, formatar]) => {
+      if (valor === undefined || valor === null || String(valor).trim() === '') return;
+      const field = campo(name, padroes);
+      if (!field || field.tagName?.toUpperCase() === 'SELECT') return;
+      if (setNativeValue(field, formatar ? formatar(field, valor) : valor)) filled++;
     });
 
-    const tipo = [...document.querySelectorAll('select')]
-      .filter(visibleEditableField)
-      .find((field) => /tipo de certidao/.test(rotuloDoCampo(field)));
+    const tipo = visiveis.find((field) => field.tagName?.toUpperCase() === 'SELECT'
+      && (field.name === 'tipo_de_certidao' || /tipo de certidao/.test(rotuloDoCampo(field))));
     if (tipo) {
-      const option = [...tipo.options].find((item) => /antecedentes criminais/i.test(norm(item.textContent)));
+      const desejado = norm(TIPOS_CERTIDAO_PCPI.includes(extras.tipoCertidao) ? extras.tipoCertidao : TIPO_PADRAO_PCPI);
+      const option = [...tipo.options].find((item) => norm(item.textContent).trim() === desejado || norm(item.value).trim() === desejado);
       if (option && setNativeValue(tipo, option.value)) filled++;
+    }
+
+    if (extras.arquivo) {
+      const fileField = controles.find((field) => field.tagName?.toUpperCase() === 'INPUT' && field.type === 'file'
+        && (field.name === 'envio_de_documento_de_identificacao' || /documento de identifica/.test(rotuloDoCampo(field))));
+      if (anexarArquivo(fileField, extras.arquivo)) filled++;
     }
     return filled;
   };
@@ -287,9 +328,9 @@
     return 0;
   };
 
-  const fill = async (data, clear = true) => {
+  const fill = async (data, clear = true, extras = {}) => {
     if (!data) return 0;
-    let filled = fillStmLegacy(data) + preencherPcPi(data) + preencherTse(data);
+    let filled = fillStmLegacy(data) + preencherPcPi(data, extras) + preencherTse(data);
     filled += await selecionarTjpi('tipoParte', 'PESSOA FÍSICA');
     filled += await selecionarTjpi('grauJuridicao', 'AMBAS');
     filled += await selecionarTjpi('tipoCertidao', 'Negativa Criminal e Auditoria Militar');
@@ -323,16 +364,16 @@
     return filled;
   };
 
-  const fillFromStorage = () => chrome.storage.local.get(['m4ClienteSelecionado', 'm4ClienteSelecionadoEm']).then(({m4ClienteSelecionado: data, m4ClienteSelecionadoEm: savedAt}) => {
+  const fillFromStorage = (extras = {}) => chrome.storage.local.get(['m4ClienteSelecionado', 'm4ClienteSelecionadoEm', 'm4PcpiTipoCertidao']).then(({m4ClienteSelecionado: data, m4ClienteSelecionadoEm: savedAt, m4PcpiTipoCertidao}) => {
     if (!data || !savedAt || (Date.now() - savedAt) > 30 * 60 * 1000) {
       return chrome.storage.local.remove(['m4ClienteSelecionado', 'm4ClienteSelecionadoEm']).then(() => 0);
     }
-    return fill(data, false);
+    return fill(data, false, {...extras, tipoCertidao: extras.tipoCertidao || m4PcpiTipoCertidao});
   });
 
-  const fillAcrossFrames = async () => {
-    if (typeof window === 'undefined' || !window.frames) return fillFromStorage();
-    const ownFilled = await fillFromStorage();
+  const fillAcrossFrames = async (extras = {}) => {
+    if (typeof window === 'undefined' || !window.frames) return fillFromStorage(extras);
+    const ownFilled = await fillFromStorage(extras);
     const token = `${Date.now()}-${Math.random()}`;
     const childFrames = [...document.querySelectorAll('iframe')].filter((frame) => frame.contentWindow);
     if (!childFrames.length) return ownFilled;
@@ -387,7 +428,7 @@
 
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type === 'M4_FILL_NOW') {
-      fillAcrossFrames().then((filled) => sendResponse({ok: filled > 0, filled})).catch(() => sendResponse({ok: false, filled: 0}));
+      fillAcrossFrames(message.extras || {}).then((filled) => sendResponse({ok: filled > 0, filled})).catch(() => sendResponse({ok: false, filled: 0}));
       return true;
     }
   });
