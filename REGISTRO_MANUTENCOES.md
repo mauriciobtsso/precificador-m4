@@ -2323,3 +2323,14 @@ Foi adicionado o seletor `Ordenar por` à tela de resultados da busca principal 
 A ordenação já existente nas páginas de categoria continua preservando classificação, marca, calibre, faixa de preço e paginação. Foi adicionado teste regressivo para confirmar que `pistola permitida` ordenada por menor preço mantém somente produtos permitidos e altera a ordem corretamente.
 
 Validações: `python3 -m py_compile app/loja/routes.py tests/test_loja_seo.py` — aprovado; `git diff --check` — aprovado. A suíte `pytest` não foi executada porque o executável não está instalado neste Sandbox.
+
+
+## 09/12/2026 — Ícone oficial na extensão M4 Certidões
+
+O repositório foi atualizado com `git pull --ff-only origin main`, trazendo o commit `b1976f2`, que inclui a última etapa da certidão da Polícia Civil e as atualizações da extensão para PC-PI.
+
+A extensão `browser_extension/m4-certidoes` recebeu o ícone oficial da M4 Tática, derivado de `app/static/img/favicon-loja.png`. Foram gerados os tamanhos PNG de 16, 32, 48 e 128 pixels em `browser_extension/m4-certidoes/icons/`. O `manifest.json` passou a declarar esses arquivos tanto no nível da extensão quanto na ação do navegador, permitindo que o ícone apareça na barra, no gerenciador de extensões e nos atalhos compatíveis. O popup também exibe o ícone ao lado do título `M4 Certidões`.
+
+A versão da extensão foi incrementada de `1.1.0` para `1.1.1`, e o README foi atualizado. Nenhuma regra de preenchimento de certidões, permissão, seletor de portal ou fluxo de segurança foi alterado.
+
+Validações previstas: JSON do manifesto, dimensões e formatos dos quatro ícones, `git diff --check` e testes existentes da extensão com Node.js.
