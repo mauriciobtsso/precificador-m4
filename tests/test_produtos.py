@@ -3,6 +3,9 @@ from app.produtos.categorias.models import CategoriaProduto
 from app.produtos.configs.models import TipoProduto
 from app import db
 from pathlib import Path
+import re
+
+from app.produtos.codigos import gerar_codigo_interno, gerar_sku
 
 
 def test_listar_produtos_vazio(client):
@@ -52,6 +55,10 @@ def test_criar_editar_excluir_produto(client, app):
         assert produto.classificacao_legal == "permitido"
         assert produto.classificacao_legal_fonte.startswith("Decreto")
         assert produto.classificacao_legal_data_revisao.isoformat() == "2026-12-02"
+        assert re.fullmatch(r"\d{6}", produto.sku)
+        assert re.fullmatch(r"[0-9A-F]\.(?:[0-9A-F]{3}\.){4}[0-9A-F]{3}", produto.codigo_interno)
+        sku_original = produto.sku
+        codigo_interno_original = produto.codigo_interno
         produto_id = produto.id
 
     # Editar
@@ -63,6 +70,11 @@ def test_criar_editar_excluir_produto(client, app):
     resp = client.post(f"/produtos/{produto_id}/editar", data=payload, follow_redirects=True)
     assert resp.status_code == 200
     assert "Produto salvo com sucesso" in resp.get_data(as_text=True)
+
+    with app.app_context():
+        produto = db.session.get(Produto, produto_id)
+        assert produto.sku == sku_original
+        assert produto.codigo_interno == codigo_interno_original
 
     # Excluir — a rota atual aceita POST, como o formulário administrativo.
     resp = client.post(f"/produtos/{produto_id}/excluir", follow_redirects=True)
@@ -83,6 +95,19 @@ def test_formulario_oferece_salvar_permanecer_e_salvar_voltar():
     assert 'salvo=1' in route
     assert 'params.get("salvo") === "1"' in form
     assert 'produtoAbaAtiva' in form
+
+
+def test_geradores_preservam_formatos():
+    assert re.fullmatch(r"\d{6}", gerar_sku())
+    assert re.fullmatch(r"[0-9A-F]\.(?:[0-9A-F]{3}\.){4}[0-9A-F]{3}", gerar_codigo_interno())
+
+
+def test_endpoint_gerar_codigos(client):
+    resposta = client.get("/produtos/gerar-codigos")
+    assert resposta.status_code == 200
+    dados = resposta.get_json()
+    assert re.fullmatch(r"\d{6}", dados["sku"])
+    assert re.fullmatch(r"[0-9A-F]\.(?:[0-9A-F]{3}\.){4}[0-9A-F]{3}", dados["codigo_interno"])
 
 
 def test_classificacao_legal_padrao_e_filtro_administrativo(client, app):

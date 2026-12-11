@@ -2334,3 +2334,28 @@ A extensão `browser_extension/m4-certidoes` recebeu o ícone oficial da M4 Tát
 A versão da extensão foi incrementada de `1.1.0` para `1.1.1`, e o README foi atualizado. Nenhuma regra de preenchimento de certidões, permissão, seletor de portal ou fluxo de segurança foi alterado.
 
 Validações previstas: JSON do manifesto, dimensões e formatos dos quatro ícones, `git diff --check` e testes existentes da extensão com Node.js.
+
+## 11/12/2026 — Gerador automático de SKU e Código Interno no cadastro de produtos
+
+### Solicitação e escopo
+
+Adicionar ao cadastro administrativo de produtos um local reservado para gerar automaticamente dois códigos: SKU de seis dígitos e Código Interno hexadecimal segmentado por pontos.
+
+### Implementação
+
+- Mantido `Produto.codigo` como identificador legado, usado por importações, vendas e integrações existentes; foram adicionados os campos independentes `sku` e `codigo_interno`.
+- Criada a migração Alembic `20261211_codigos_produto`, com índices únicos e campos nullable para não quebrar produtos já cadastrados.
+- Criado `app/produtos/codigos.py`, que gera SKU no formato `000000` a `999999` com zeros à esquerda e Código Interno no formato hexadecimal maiúsculo `1.3.3.3.3.3`, totalizando 16 dígitos hexadecimais. A unicidade é conferida antes da persistência.
+- O formulário de produto recebeu os campos SKU e Código Interno e o botão **Gerar códigos automaticamente**. O botão consulta a rota autenticada `/produtos/gerar-codigos`, preenche a prévia no navegador e só persiste quando o usuário salva o produto.
+- O backend valida novamente os formatos, gera os campos automaticamente quando o cadastro novo deixa algum deles vazio, preserva os códigos existentes na edição quando os inputs não são reenviados e registra alterações no histórico do produto.
+- Códigos já informados manualmente continuam sendo aceitos quando respeitam os formatos; não há substituição automática sem ação explícita do usuário.
+
+### Limitação documentada
+
+Os exemplos do sistema externo não revelam a regra matemática que relaciona os códigos a produto, categoria ou outros dados. Portanto, esta implementação reproduz rigorosamente os formatos e a unicidade observados, usando geração criptograficamente segura, mas não afirma compatibilidade algorítmica com o sistema externo. Para reproduzir a mesma sequência/regra será necessário receber a especificação ou exemplos suficientes da fórmula original.
+
+### Validações
+
+- `python3 -m py_compile app/produtos/codigos.py app/produtos/models.py app/produtos/routes/main.py migrations/versions/20261211_codigos_produto.py tests/test_produtos.py` — aprovado.
+- `git diff --check` — aprovado.
+- Os testes específicos de produtos foram preparados em `tests/test_produtos.py`, cobrindo formato, endpoint, geração no cadastro e preservação na edição. A execução automatizada não foi possível neste ambiente porque o executável `pytest` não está instalado.

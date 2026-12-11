@@ -119,11 +119,36 @@
   <div class="col-12 col-md-8 order-md-1">
     <div class="row g-3">
       <div class="col-12 col-sm-6 col-lg-4">
-        <label class="form-label fw-semibold small">Código / SKU</label>
+        <label class="form-label fw-semibold small">Código do produto</label>
         <input type="text" id="codigo" name="codigo"
                class="form-control text-uppercase"
                placeholder="Ex: ABC123"
                value="{{ produto.codigo or '' }}" required>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-4">
+        <label class="form-label fw-semibold small" for="sku">SKU</label>
+        <input type="text" id="sku" name="sku" class="form-control"
+               inputmode="numeric" pattern="[0-9]{6}" maxlength="6"
+               placeholder="Ex: 070903" value="{{ produto.sku or '' }}">
+        <div class="form-text">6 dígitos numéricos.</div>
+      </div>
+
+      <div class="col-12 col-sm-6 col-lg-4">
+        <label class="form-label fw-semibold small" for="codigo_interno">Código Interno</label>
+        <input type="text" id="codigo_interno" name="codigo_interno"
+               class="form-control text-uppercase" maxlength="40"
+               placeholder="Ex: 4.6C5.852.314.693.C5A"
+               value="{{ produto.codigo_interno or '' }}">
+        <div class="form-text">Hexadecimal em grupos separados por pontos.</div>
+      </div>
+
+      <div class="col-12 d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-outline-primary btn-sm" id="btnGerarCodigos"
+                data-produto-id="{{ produto.id or '' }}">
+          <i class="fas fa-wand-magic-sparkles me-1"></i> Gerar códigos automaticamente
+        </button>
+        <span id="statusGerarCodigos" class="small text-muted" aria-live="polite"></span>
       </div>
 
       <div class="col-12 col-sm-6 col-lg-8">
@@ -245,6 +270,30 @@
     var tipo = document.getElementById('tipo_id');
     if (tipo) tipo.addEventListener('change', atualizarCampoIdMunicao);
     atualizarCampoIdMunicao();
+
+    var botao = document.getElementById('btnGerarCodigos');
+    var status = document.getElementById('statusGerarCodigos');
+    if (botao) botao.addEventListener('click', function () {
+      botao.disabled = true;
+      if (status) status.textContent = 'Gerando...';
+      var produtoId = botao.dataset.produtoId;
+      var url = {{ url_for('produtos.gerar_codigos')|tojson }};
+      if (produtoId) url += '?produto_id=' + encodeURIComponent(produtoId);
+      fetch(url, {headers: {'Accept': 'application/json'}})
+        .then(function (res) {
+          if (!res.ok) throw new Error('Falha ao gerar');
+          return res.json();
+        })
+        .then(function (dados) {
+          document.getElementById('sku').value = dados.sku;
+          document.getElementById('codigo_interno').value = dados.codigo_interno;
+          if (status) status.textContent = 'Códigos preenchidos. Salve o produto para confirmar.';
+        })
+        .catch(function () {
+          if (status) status.textContent = 'Não foi possível gerar agora. Tente novamente.';
+        })
+        .finally(function () { botao.disabled = false; });
+    });
   });
 })();
 </script>

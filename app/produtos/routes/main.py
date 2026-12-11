@@ -25,6 +25,11 @@ from app.utils.youtube import normalizar_video_publico
 
 from urllib.parse import urlparse
 from app.produtos.routes.utils import _key_from_url
+from app.produtos.codigos import (
+    gerar_codigos_unicos,
+    validar_sku,
+    validar_codigo_interno,
+)
 
 from app.utils.r2_helpers import gerar_link_r2
 from app.loja.seo import canonical_store_url
@@ -64,6 +69,18 @@ def utility_processor():
         return gerar_link_r2(path)
     
     return dict(gerar_link=gerar_link)
+
+
+@produtos_bp.route("/gerar-codigos", methods=["GET"])
+@login_required
+def gerar_codigos():
+    """Pré-visualiza um par livre sem persistir ou substituir o produto."""
+    try:
+        sku, codigo_interno = gerar_codigos_unicos(request.args.get("produto_id", type=int))
+        return {"sku": sku, "codigo_interno": codigo_interno}
+    except RuntimeError as exc:
+        current_app.logger.error("Falha ao gerar códigos de produto: %s", exc)
+        return {"erro": "Não foi possível gerar códigos únicos agora."}, 503
 
 
 # ============================================================
@@ -232,7 +249,7 @@ def gerenciar_produto(produto_id=None):
             return parse_decimal(value) or Decimal(0)
 
         campos_auditados = [
-            "codigo", "id_municao", "nome", "nome_comercial", "slug", "descricao", "descricao_comercial", "descricao_longa",
+            "codigo", "sku", "codigo_interno", "id_municao", "nome", "nome_comercial", "slug", "descricao", "descricao_comercial", "descricao_longa",
             "categoria_id", "marca_id", "calibre_id", "tipo_id", "funcionamento_id",
             "classificacao_legal", "classificacao_legal_fonte", "classificacao_legal_referencia",
             "classificacao_legal_data_revisao", "classificacao_legal_observacao",
@@ -255,6 +272,26 @@ def gerenciar_produto(produto_id=None):
                     categorias=categorias, marcas=marcas, calibres=calibres, tipos=tipos, funcionamentos=funcionamentos, produtos_para_acessorios=produtos_para_acessorios,
                 )
             produto.codigo = codigo
+
+            # SKU e código interno são independentes do código legado. Em um
+            # produto novo, o preenchimento vazio dispara a geração automática;
+            # na edição, campos já existentes nunca são apagados por acidente.
+            sku_informado = (data.get("sku") or "").strip()
+            interno_informado = (data.get("codigo_interno") or "").strip().upper()
+            if not produto_id and (not sku_informado or not interno_informado):
+                sku_gerado, interno_gerado = gerar_codigos_unicos()
+                sku_informado = sku_informado or sku_gerado
+                interno_informado = interno_informado or interno_gerado
+            if produto_id and not sku_informado and produto.sku:
+                sku_informado = produto.sku
+            if produto_id and not interno_informado and produto.codigo_interno:
+                interno_informado = produto.codigo_interno
+            if sku_informado and not validar_sku(sku_informado):
+                raise ValueError("O SKU deve conter exatamente 6 dígitos numéricos.")
+            if interno_informado and not validar_codigo_interno(interno_informado):
+                raise ValueError("O Código Interno deve seguir o formato hexadecimal 1.3.3.3.3.3.")
+            produto.sku = sku_informado or None
+            produto.codigo_interno = interno_informado or None
 
             # Validação: Nome é obrigatório
             nome = (data.get("nome") or "").strip()

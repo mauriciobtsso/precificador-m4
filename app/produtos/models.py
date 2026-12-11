@@ -56,6 +56,9 @@ class Produto(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     foto_url = db.Column(db.String(512), nullable=True)
     codigo = db.Column(db.String(50), unique=True, nullable=False, index=True)
+    # Códigos auxiliares gerados pelo cadastro; o campo codigo permanece legado.
+    sku = db.Column(db.String(6), unique=True, nullable=True, index=True)
+    codigo_interno = db.Column(db.String(40), unique=True, nullable=True, index=True)
     # Identificador externo da munição nos sistemas SisgCorp/SICOVEM.
     # O campo é opcional e é utilizado somente para produtos do tipo munição.
     id_municao = db.Column(db.String(80), nullable=True, index=True)
