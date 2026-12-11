@@ -2359,3 +2359,9 @@ Os exemplos do sistema externo não revelam a regra matemática que relaciona os
 - `python3 -m py_compile app/produtos/codigos.py app/produtos/models.py app/produtos/routes/main.py migrations/versions/20261211_codigos_produto.py tests/test_produtos.py` — aprovado.
 - `git diff --check` — aprovado.
 - Os testes específicos de produtos foram preparados em `tests/test_produtos.py`, cobrindo formato, endpoint, geração no cadastro e preservação na edição. A execução automatizada não foi possível neste ambiente porque o executável `pytest` não está instalado.
+
+## 11/12/2026 — Correção do encadeamento da migração dos códigos de produto
+
+O primeiro deploy do gerador de SKU falhou antes de aplicar a migração porque `20261211_codigos_produto` havia sido criado como uma ramificação paralela ao head mais recente `20261209_cliente_rg_data_emissao`. O Render registrou `Multiple head revisions are present for given argument 'head'` ao executar `flask db upgrade`.
+
+A migração foi corrigida para ser descendente de `20261209_cliente_rg_data_emissao`, mantendo o merge anterior de declarações e inventário no histórico e deixando um único head Alembic. Nenhuma alteração de dados ou de regra dos códigos foi feita; a correção apenas permite que o deploy aplique as colunas `sku` e `codigo_interno` no PostgreSQL.

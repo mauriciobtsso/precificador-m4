@@ -1,13 +1,13 @@
 """Adiciona SKU e Código Interno aos produtos.
 
 Revision ID: 20261211_codigos_produto
-Revises: 20261117_merge_decl_mun
+Revises: 20261209_cliente_rg_data_emissao
 """
 from alembic import op
 import sqlalchemy as sa
 
 revision = "20261211_codigos_produto"
-down_revision = "20261117_merge_decl_mun"
+down_revision = "20261209_cliente_rg_data_emissao"
 branch_labels = None
 depends_on = None
 
