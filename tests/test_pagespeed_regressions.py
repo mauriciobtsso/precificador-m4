@@ -310,6 +310,53 @@ def test_new_customer_form_preserves_labels_and_uses_semantic_input_attributes()
     assert 'inputmode="tel"' in form
 
 
+def test_customer_documents_and_detail_forms_have_accessible_controls():
+    documents_new = (ROOT / "app/clientes/templates/clientes/abas/documentos_novo.html").read_text(encoding="utf-8")
+    documents_edit = (ROOT / "app/clientes/templates/clientes/abas/documentos_editar.html").read_text(encoding="utf-8")
+    cnh = (ROOT / "app/clientes/templates/clientes/abas/cnh.html").read_text(encoding="utf-8")
+    cr = (ROOT / "app/clientes/templates/clientes/abas/cr.html").read_text(encoding="utf-8")
+    rg = (ROOT / "app/clientes/templates/clientes/abas/rg.html").read_text(encoding="utf-8")
+    detail = (ROOT / "app/clientes/templates/clientes/detalhe.html").read_text(encoding="utf-8")
+
+    for field_id in (
+        "categoria",
+        "emissor",
+        "numero_documento",
+        "data_emissao",
+        "data_validade",
+        "validade_indeterminada",
+        "observacoes",
+        "arquivoNovoDoc",
+    ):
+        assert f'for="{field_id}"' in documents_new
+        assert f'id="{field_id}"' in documents_new
+    for marker in (
+        "editar_categoria_{{ doc.id }}",
+        "editar_emissor_{{ doc.id }}",
+        "editar_numero_documento_{{ doc.id }}",
+        "editar_data_emissao_{{ doc.id }}",
+        "editar_data_validade_{{ doc.id }}",
+        "editar_validade_indeterminada_{{ doc.id }}",
+        "editar_observacoes_{{ doc.id }}",
+    ):
+        assert f'for="{marker}"' in documents_edit
+        assert f'id="{marker}"' in documents_edit
+    assert 'for="arquivoEditar{{ doc.id }}"' in documents_edit
+
+    for source, field_ids in (
+        (cnh, ("uploadCnh", "cnhNome", "cnhCpf", "cnhRegistro", "cnhCategoria", "cnhValidade")),
+        (cr, ("uploadCr", "crNumero", "crNome", "crCpf", "crValidade")),
+        (rg, ("uploadRg", "rgNome", "rgCpf", "rgNumero", "rgOrgao")),
+    ):
+        for field_id in field_ids:
+            assert f'for="{field_id}"' in source
+            assert f'id="{field_id}"' in source
+    assert 'for="email_login_cliente"' in detail
+    assert 'autocomplete="email"' in detail
+    assert 'for="senhaTemp"' in detail and 'for="senhaTempTroca"' in detail
+    assert detail.count('autocomplete="new-password"') >= 2
+
+
 def test_detail_page_gallery_phase_three_has_tour360_and_accessories():
     detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
     for marker in (

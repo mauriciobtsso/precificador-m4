@@ -4,7 +4,8 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
   <div class="mb-3">
-    <input type="file" name="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+    <label for="uploadRg" class="form-label">Arquivo do RG</label>
+    <input type="file" id="uploadRg" name="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
   </div>
   <button type="submit" class="btn btn-primary">Enviar e Processar RG</button>
 </form>
@@ -17,13 +18,13 @@
 
         <div class="modal-header">
           <h5 class="modal-title">Pré-visualizar RG</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
         </div>
         <div class="modal-body">
-          <div class="mb-3"><label>Nome</label><input type="text" name="nome" id="rgNome" class="form-control"></div>
-          <div class="mb-3"><label>CPF</label><input type="text" name="cpf" id="rgCpf" class="form-control"></div>
-          <div class="mb-3"><label>Nº RG</label><input type="text" name="rg_numero" id="rgNumero" class="form-control"></div>
-          <div class="mb-3"><label>Órgão Emissor</label><input type="text" name="orgao_emissor" id="rgOrgao" class="form-control"></div>
+          <div class="mb-3"><label for="rgNome">Nome</label><input type="text" name="nome" id="rgNome" class="form-control"></div>
+          <div class="mb-3"><label for="rgCpf">CPF</label><input type="text" name="cpf" id="rgCpf" class="form-control" inputmode="numeric"></div>
+          <div class="mb-3"><label for="rgNumero">Nº RG</label><input type="text" name="rg_numero" id="rgNumero" class="form-control"></div>
+          <div class="mb-3"><label for="rgOrgao">Órgão Emissor</label><input type="text" name="orgao_emissor" id="rgOrgao" class="form-control"></div>
           <input type="hidden" name="caminho" id="rgCaminho">
         </div>
         <div class="modal-footer">

@@ -5,7 +5,8 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
   <div class="mb-3">
-    <input type="file" name="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+    <label for="uploadCnh" class="form-label">Arquivo da CNH</label>
+    <input type="file" id="uploadCnh" name="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
   </div>
   <button type="submit" class="btn btn-primary">Enviar e Processar CNH</button>
 </form>
@@ -19,14 +20,14 @@
 
         <div class="modal-header">
           <h5 class="modal-title">Pré-visualizar CNH</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
         </div>
         <div class="modal-body">
-          <div class="mb-3"><label>Nome</label><input type="text" name="nome" id="cnhNome" class="form-control"></div>
-          <div class="mb-3"><label>CPF</label><input type="text" name="cpf" id="cnhCpf" class="form-control"></div>
-          <div class="mb-3"><label>Registro</label><input type="text" name="registro" id="cnhRegistro" class="form-control"></div>
-          <div class="mb-3"><label>Categoria</label><input type="text" name="categoria" id="cnhCategoria" class="form-control"></div>
-          <div class="mb-3"><label>Validade</label><input type="date" name="validade" id="cnhValidade" class="form-control"></div>
+          <div class="mb-3"><label for="cnhNome">Nome</label><input type="text" name="nome" id="cnhNome" class="form-control"></div>
+          <div class="mb-3"><label for="cnhCpf">CPF</label><input type="text" name="cpf" id="cnhCpf" class="form-control" inputmode="numeric"></div>
+          <div class="mb-3"><label for="cnhRegistro">Registro</label><input type="text" name="registro" id="cnhRegistro" class="form-control"></div>
+          <div class="mb-3"><label for="cnhCategoria">Categoria</label><input type="text" name="categoria" id="cnhCategoria" class="form-control"></div>
+          <div class="mb-3"><label for="cnhValidade">Validade</label><input type="date" name="validade" id="cnhValidade" class="form-control"></div>
           <input type="hidden" name="caminho" id="cnhCaminho">
         </div>
         <div class="modal-footer">

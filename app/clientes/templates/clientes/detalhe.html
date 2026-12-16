@@ -274,19 +274,20 @@
                         </p>
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold">E-mail de Login</label>
-                            <input type="email" name="email_login" class="form-control"
+                            <label for="email_login_cliente" class="form-label fw-bold">E-mail de Login</label>
+                            <input type="email" id="email_login_cliente" name="email_login" class="form-control"
                                    placeholder="email@cliente.com"
                                    value="{{ cliente.email or '' }}"
+                                   autocomplete="email" inputmode="email"
                                    required>
                             <div class="form-text">Sugerimos o e-mail já cadastrado para o cliente.</div>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Senha Temporária</label>
+                            <label for="senhaTemp" class="form-label fw-bold">Senha Temporária</label>
                             <div class="input-group">
                                 <input type="text" name="senha_temp" id="senhaTemp"
-                                       class="form-control" placeholder="Mín. 6 caracteres"
+                                       class="form-control" placeholder="Mín. 6 caracteres" autocomplete="new-password" enterkeyhint="go"
                                        required minlength="6">
                                 <button type="button" class="btn btn-outline-secondary"
                                         onclick="gerarSenha()">
@@ -328,10 +329,10 @@
                         <input type="hidden" name="email_login" value="{{ cliente.email_login }}">
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Nova Senha Temporária</label>
+                            <label for="senhaTempTroca" class="form-label fw-bold">Nova Senha Temporária</label>
                             <div class="input-group">
                                 <input type="text" name="senha_temp" id="senhaTempTroca"
-                                       class="form-control" placeholder="Mín. 6 caracteres"
+                                       class="form-control" placeholder="Mín. 6 caracteres" autocomplete="new-password" enterkeyhint="go"
                                        required minlength="6">
                                 <button type="button" class="btn btn-outline-secondary"
                                         onclick="gerarSenhaTroca()">

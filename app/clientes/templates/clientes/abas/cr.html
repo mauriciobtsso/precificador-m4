@@ -4,7 +4,8 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
   <div class="mb-3">
-    <input type="file" name="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
+    <label for="uploadCr" class="form-label">Arquivo do CR</label>
+    <input type="file" id="uploadCr" name="file" class="form-control" accept=".pdf,.jpg,.jpeg,.png" required>
   </div>
   <button type="submit" class="btn btn-primary">Enviar e Processar CR</button>
 </form>
@@ -17,13 +18,13 @@
 
         <div class="modal-header">
           <h5 class="modal-title">Pré-visualizar CR</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
         </div>
         <div class="modal-body">
-          <div class="mb-3"><label>Número CR</label><input type="text" name="numero_cr" id="crNumero" class="form-control"></div>
-          <div class="mb-3"><label>Nome</label><input type="text" name="nome" id="crNome" class="form-control"></div>
-          <div class="mb-3"><label>CPF</label><input type="text" name="cpf" id="crCpf" class="form-control"></div>
-          <div class="mb-3"><label>Validade</label><input type="date" name="validade" id="crValidade" class="form-control"></div>
+          <div class="mb-3"><label for="crNumero">Número CR</label><input type="text" name="numero_cr" id="crNumero" class="form-control"></div>
+          <div class="mb-3"><label for="crNome">Nome</label><input type="text" name="nome" id="crNome" class="form-control"></div>
+          <div class="mb-3"><label for="crCpf">CPF</label><input type="text" name="cpf" id="crCpf" class="form-control" inputmode="numeric"></div>
+          <div class="mb-3"><label for="crValidade">Validade</label><input type="date" name="validade" id="crValidade" class="form-control"></div>
           <input type="hidden" name="caminho" id="crCaminho">
         </div>
         <div class="modal-footer">

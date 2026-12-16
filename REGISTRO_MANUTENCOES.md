@@ -2606,3 +2606,12 @@ No formulário principal de novo cliente, foram preservadas as associações de 
 A aparência, as máscaras JavaScript e o contrato de criação de clientes permaneceram inalterados. Foi adicionado teste regressivo para os campos principais, labels e atributos semânticos.
 
 Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'new_customer_form'` — **1 passed**; `pytest -q tests/test_clientes.py` — **4 passed**, 1 aviso esperado; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, sexta entrega: documentos e detalhe do cliente
+
+Os formulários de documentos foram revisados nos fluxos de edição, CNH, CR e RG. Os campos de pré-visualização agora possuem labels associados aos IDs, os uploads receberam rótulos próprios e os campos de CPF preservam `type="text"` com `inputmode="numeric"`. No detalhe do cliente, os campos de liberação e troca de acesso receberam labels, IDs estáveis, `autocomplete="email"`/`autocomplete="new-password"` e orientação de teclado.
+
+Também foram adicionados rótulos acessíveis aos botões de fechamento dos modais alterados quando aplicável. Nomes de campos, endpoints, uploads, serialização OCR e contratos existentes foram preservados. Foi adicionado teste regressivo cobrindo os documentos e os modais de acesso.
+
+Validação isolada: `pytest -q tests/test_pagespeed_regressions.py -k 'customer_documents_and_detail'` — **1 passed**; `git diff --check` — aprovado.
