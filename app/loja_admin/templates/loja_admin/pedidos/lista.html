@@ -10,8 +10,8 @@
         <form method="GET" class="row g-3">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="col-md-4">
-                <label class="form-label small fw-bold">Filtrar por Status</label>
-                <select name="status" class="form-select" onchange="this.form.submit()">
+                <label for="filtro_status_pedido" class="form-label small fw-bold">Filtrar por Status</label>
+                <select id="filtro_status_pedido" name="status" class="form-select" onchange="this.form.submit()">
                     <option value="">Todos os Status</option>
                     <option value="pendente" {% if status_filtro == 'pendente' %}selected{% endif %}>Pendente</option>
                     <option value="pago" {% if status_filtro == 'pago' %}selected{% endif %}>Pago</option>

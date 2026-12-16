@@ -24,6 +24,22 @@ def test_formulario_de_valores_usa_quatro_casas_decimais():
     assert "maximumFractionDigits:4" in conteudo
 
 
+def test_formulario_de_pedido_nomeia_campos_dinamicos_e_status():
+    conteudo = TEMPLATE.read_text(encoding="utf-8")
+    assert 'for="status_inicial"' in conteudo
+    assert 'id="status_inicial"' in conteudo
+    for label in (
+        "Código do item",
+        "Descrição do item",
+        "Quantidade do item",
+        "Valor unitário do item",
+        "Total do item",
+        "Remover item",
+    ):
+        assert f'aria-label="{label}"' in conteudo
+    assert 'inputmode="decimal"' in conteudo
+
+
 def test_formatacao_monetaria_preserva_quatro_casas():
     assert format_brl(1.1111) == "R$ 1,1111"
 

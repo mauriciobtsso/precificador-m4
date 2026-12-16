@@ -2615,3 +2615,12 @@ Os formulários de documentos foram revisados nos fluxos de edição, CNH, CR e 
 Também foram adicionados rótulos acessíveis aos botões de fechamento dos modais alterados quando aplicável. Nomes de campos, endpoints, uploads, serialização OCR e contratos existentes foram preservados. Foi adicionado teste regressivo cobrindo os documentos e os modais de acesso.
 
 Validação isolada: `pytest -q tests/test_pagespeed_regressions.py -k 'customer_documents_and_detail'` — **1 passed**; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, sétima entrega: formulários e filtros de pedidos
+
+No formulário administrativo de pedidos, o campo de status inicial recebeu um `id` e label correspondentes. Os campos repetíveis de itens passaram a ter nomes acessíveis por `aria-label` para código, descrição, quantidade, valor unitário e total; o valor unitário também declara `inputmode="decimal"`. O botão de remoção recebeu nome acessível tanto nas linhas renderizadas quanto nas linhas criadas dinamicamente por JavaScript.
+
+No painel administrativo de pedidos da loja, o filtro de status passou a ter associação explícita entre label e select. Nomes de campos, valores monetários, rotas e lógica de descontos foram preservados. Foram adicionados testes regressivos específicos para o formulário e o filtro.
+
+Validações: `pytest -q tests/test_pedidos_ui.py` — **6 passed**; teste do filtro de pedidos — **1 passed**; `git diff --check` — aprovado.

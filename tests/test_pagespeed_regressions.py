@@ -357,6 +357,12 @@ def test_customer_documents_and_detail_forms_have_accessible_controls():
     assert detail.count('autocomplete="new-password"') >= 2
 
 
+def test_store_admin_orders_filter_has_associated_label():
+    template = (ROOT / "app/loja_admin/templates/loja_admin/pedidos/lista.html").read_text(encoding="utf-8")
+    assert 'for="filtro_status_pedido"' in template
+    assert 'id="filtro_status_pedido"' in template
+
+
 def test_detail_page_gallery_phase_three_has_tour360_and_accessories():
     detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
     for marker in (
