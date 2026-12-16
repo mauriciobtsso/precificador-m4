@@ -2955,3 +2955,11 @@ A execução sobre `logs/precificador.log` encontrou **2 eventos CSP estruturado
 - `git diff --check` — aprovado.
 - `python3 scripts/relatorio_csp.py logs/precificador.log --json` — executado.
 - `pytest -q` — **188 testes aprovados**, com o aviso esperado do Flask-Limiter.
+
+## 16/12/2026 — Fase P4, pausa planejada para observação em ambiente real
+
+A conclusão da Fase P4 foi deliberadamente pausada após a implementação da observabilidade CSP. A aplicação permanecerá com a CSP enforcement atual, a política `Content-Security-Policy-Report-Only`, o endpoint `/csp-report`, os logs JSON estruturados e o utilitário `scripts/relatorio_csp.py` ativos.
+
+A decisão evita estreitar prematuramente `img-src`, `connect-src`, `frame-src` ou remover `'unsafe-inline'` sem evidência suficiente. Os logs atuais contêm somente eventos sintéticos dos testes e nenhum bloqueio real do Google Tag Manager. A retomada da fase ocorrerá após um período de tráfego real em homologação ou produção, quando será possível classificar as origens efetivamente utilizadas e concluir o refinamento da CSP com segurança.
+
+A Fase P4 permanece aberta e em estado de observação; nenhum comportamento funcional adicional foi alterado nesta pausa.
