@@ -11,18 +11,18 @@
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
       <div class="row g-3 align-items-end">
         <div class="col-md-4">
-          <label class="form-label">Valor à vista (R$)</label>
-          <input type="number" step="0.01" class="form-control" name="preco_base" value="{{ preco_base or '' }}" required>
+          <label class="form-label" for="preco_base">Valor à vista (R$)</label>
+          <input type="number" step="0.01" id="preco_base" class="form-control" name="preco_base" value="{{ preco_base or '' }}" required>
         </div>
         <div class="col-md-3">
           <button type="submit" class="btn btn-primary">
-            <i class="fas fa-calculator me-1"></i> Calcular
+            <i class="fas fa-calculator me-1" aria-hidden="true"></i> Calcular
           </button>
         </div>
         {% if resultado %}
         <div class="col-md-5 text-end">
           <button id="btnCopy" type="button" class="btn btn-success">
-            <i class="fas fa-copy me-1"></i> Copiar para WhatsApp
+            <i class="fas fa-copy me-1" aria-hidden="true"></i> Copiar para WhatsApp
           </button>
         </div>
         {% endif %}

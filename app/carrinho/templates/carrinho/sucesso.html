@@ -12,9 +12,9 @@
         <div class="col-md-8 col-lg-6">
             <div class="mb-4">
                 {% if pedido.status == 'pago' %}
-                <i class="fas fa-check-circle text-success fa-5x"></i>
+                <i class="fas fa-check-circle text-success fa-5x" aria-hidden="true"></i>
                 {% else %}
-                <i class="fas fa-receipt text-primary fa-5x"></i>
+                <i class="fas fa-receipt text-primary fa-5x" aria-hidden="true"></i>
                 {% endif %}
             </div>
 
@@ -44,7 +44,7 @@
             {% if pedido.forma_pagamento == 'pix' and pedido.status != 'pago' %}
             <div class="card shadow border-primary mb-4">
                 <div class="card-body p-4">
-                    <h5 class="fw-bold mb-3"><i class="fas fa-qrcode me-2 text-primary"></i>Pague com PIX</h5>
+                    <h5 class="fw-bold mb-3"><i class="fas fa-qrcode me-2 text-primary" aria-hidden="true"></i>Pague com PIX</h5>
                     {% if pedido.pagarme_pix_qr_code_url %}
                     <div class="bg-white p-3 d-inline-block border mb-3">
                         <img src="{{ pedido.pagarme_pix_qr_code_url }}" alt="QR Code PIX do pedido" class="img-fluid" style="max-width: 220px;">
@@ -53,8 +53,9 @@
                     {% if pedido.pagarme_pix_qr_code %}
                     <p class="small text-muted mb-2">Escaneie o QR Code ou copie o código abaixo:</p>
                     <div class="input-group mb-3">
+                        <label class="visually-hidden" for="pix_copy">Código PIX para copiar</label>
                         <textarea class="form-control form-control-sm" id="pix_copy" rows="3" readonly>{{ pedido.pagarme_pix_qr_code }}</textarea>
-                        <button class="btn btn-primary btn-sm" type="button" onclick="copyPix()">Copiar código</button>
+                        <button class="btn btn-primary btn-sm" type="button" onclick="copyPix()" aria-label="Copiar código PIX">Copiar código</button>
                     </div>
                     {% else %}
                     <div class="alert alert-info mb-0" role="status">A solicitação do PIX está sendo confirmada pelo gateway. Atualize esta página em instantes. Não tente gerar ou pagar outro pedido enquanto este estiver pendente.</div>
@@ -65,14 +66,14 @@
                 </div>
             </div>
             {% elif pedido.status == 'pago' %}
-            <div class="alert alert-success border-0 shadow-sm">Pagamento confirmado. Você receberá as atualizações do pedido por e-mail.</div>
+            <div class="alert alert-success border-0 shadow-sm" role="status">Pagamento confirmado. Você receberá as atualizações do pedido por e-mail.</div>
             {% elif pedido.status == 'cancelado' %}
-            <div class="alert alert-warning border-0 shadow-sm">Este pedido foi cancelado. Entre em contato com a loja para receber orientação.</div>
+            <div class="alert alert-warning border-0 shadow-sm" role="status">Este pedido foi cancelado. Entre em contato com a loja para receber orientação.</div>
             {% endif %}
 
             <div class="d-grid gap-2">
                 <a href="{{ url_for('loja.index') }}" class="btn btn-warning text-dark btn-lg fw-bold">Voltar para a Loja</a>
-                <button class="btn btn-outline-dark" type="button" onclick="window.print()"><i class="fas fa-print me-2"></i>Imprimir resumo</button>
+                <button class="btn btn-outline-dark" type="button" onclick="window.print()"><i class="fas fa-print me-2" aria-hidden="true"></i>Imprimir resumo</button>
             </div>
         </div>
     </div>

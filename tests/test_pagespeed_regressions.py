@@ -713,3 +713,27 @@ def test_integration_candidate_fields_have_associated_labels_and_contract_names(
         assert f'for="{field_id}"' in integrations
         assert f'name="{field_id}"' in integrations
     assert integrations.count('type="button"') >= 5
+
+
+def test_cart_and_order_success_controls_have_accessible_states_and_labels():
+    cart = (ROOT / "app/carrinho/templates/carrinho/index.html").read_text(encoding="utf-8")
+    success = (ROOT / "app/carrinho/templates/carrinho/sucesso.html").read_text(encoding="utf-8")
+    assert 'autocomplete="postal-code"' in cart
+    assert 'id="frete_loading"' in cart and 'role="status"' in cart
+    assert 'id="frete_erro"' in cart and 'role="alert"' in cart
+    assert 'aria-hidden="true"' in cart
+    assert 'for="pix_copy"' in success
+    assert 'aria-label="Copiar código PIX"' in success
+    assert 'onclick="window.print()"' in success
+
+
+def test_public_registration_terms_and_residual_admin_fields_are_associated():
+    signup = (ROOT / "app/loja/templates/loja/auth/cadastro.html").read_text(encoding="utf-8")
+    quick = (ROOT / "app/templates/parcelamento_rapido.html").read_text(encoding="utf-8")
+    rates = (ROOT / "app/templates/taxa_form.html").read_text(encoding="utf-8")
+    assert 'for="terms"' in signup and 'id="terms"' in signup
+    assert 'aria-describedby="terms-ajuda"' in signup and 'id="terms-ajuda"' in signup
+    assert 'for="preco_base"' in quick and 'id="preco_base"' in quick
+    for field_id in ("numero_parcelas", "juros"):
+        assert f'for="{field_id}"' in rates
+        assert f'id="{field_id}"' in rates

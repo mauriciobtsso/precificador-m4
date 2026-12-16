@@ -14,9 +14,10 @@
       <div class="row g-3">
         <!-- Número de parcelas -->
         <div class="col-md-4">
-          <label class="form-label">Número de parcelas</label>
+          <label class="form-label" for="numero_parcelas">Número de parcelas</label>
           <input type="number"
                  name="numero_parcelas"
+                 id="numero_parcelas"
                  class="form-control"
                  min="0"
                  required
@@ -25,10 +26,11 @@
 
         <!-- Juros -->
         <div class="col-md-4">
-          <label class="form-label">Juros (%)</label>
+          <label class="form-label" for="juros">Juros (%)</label>
           <input type="number"
                  step="0.01"
                  name="juros"
+                 id="juros"
                  class="form-control"
                  min="0"
                  required
@@ -41,10 +43,10 @@
   <!-- Ações -->
   <div class="d-flex gap-2">
     <button type="submit" class="btn btn-success">
-      <i class="fas fa-check"></i> Salvar
+      <i class="fas fa-check" aria-hidden="true"></i> Salvar
     </button>
     <a href="{{ url_for('taxas.listar') }}" class="btn btn-outline-secondary">
-      <i class="fas fa-arrow-left"></i> Cancelar
+      <i class="fas fa-arrow-left" aria-hidden="true"></i> Cancelar
     </a>
   </div>
 </form>

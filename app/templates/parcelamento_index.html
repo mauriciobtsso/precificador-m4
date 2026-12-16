@@ -10,7 +10,7 @@
     <div class="col-md-6 mb-4">
         <div class="card shadow-sm">
             <div class="card-header bg-light fw-semibold">
-                <i class="fas fa-box"></i> Produto Cadastrado
+                <i class="fas fa-box" aria-hidden="true"></i> Produto Cadastrado
             </div>
             <div class="card-body">
                 {% if produtos %}
@@ -23,7 +23,7 @@
                         {% endfor %}
                     </select>
                     <button type="button" class="btn btn-primary mt-3" onclick="verParcelamento()">
-                        <i class="fas fa-search"></i> Ver Parcelamento
+                        <i class="fas fa-search" aria-hidden="true"></i> Ver Parcelamento
                     </button>
                 </form>
                 <script>
@@ -47,12 +47,12 @@
     <div class="col-md-6 mb-4">
         <div class="card shadow-sm">
             <div class="card-header bg-light fw-semibold">
-                <i class="fas fa-bolt"></i> Simulação Rápida
+                <i class="fas fa-bolt" aria-hidden="true"></i> Simulação Rápida
             </div>
             <div class="card-body">
                 <p>Sem precisar cadastrar o produto.</p>
                 <a href="{{ url_for('main.parcelamento_rapido') }}" class="btn btn-success">
-                    <i class="fas fa-play"></i> Iniciar Simulação Rápida
+                    <i class="fas fa-play" aria-hidden="true"></i> Iniciar Simulação Rápida
                 </a>
             </div>
         </div>
