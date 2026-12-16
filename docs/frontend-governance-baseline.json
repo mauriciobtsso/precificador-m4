@@ -473,12 +473,6 @@
   "semantic:app/certidoes/templates/certidoes/index.html": {
     "form-control-label": 4
   },
-  "semantic:app/clientes/templates/clientes/abas/armas.html": {
-    "form-control-label": 11
-  },
-  "semantic:app/clientes/templates/clientes/abas/armas_editar.html": {
-    "form-control-label": 11
-  },
   "semantic:app/clientes/templates/clientes/abas/comunicacoes.html": {
     "form-control-label": 2
   },
@@ -533,12 +527,6 @@
   },
   "semantic:app/importacoes/templates/importacoes/listar.html": {
     "form-control-label": 3
-  },
-  "semantic:app/loja/templates/loja/cliente/documentos.html": {
-    "form-control-label": 16
-  },
-  "semantic:app/loja/templates/loja/cliente/enderecos.html": {
-    "form-control-label": 7
   },
   "semantic:app/loja/templates/loja/cliente/pedido_detalhe.html": {
     "img-dimensions": 1
@@ -630,9 +618,6 @@
   },
   "semantic:app/vendas/templates/vendas/detalhe.html": {
     "form-control-label": 1
-  },
-  "semantic:app/vendas/templates/vendas/form.html": {
-    "form-control-label": 14
   },
   "semantic:app/vendas/templates/vendas/index.html": {
     "form-control-label": 5

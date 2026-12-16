@@ -25,6 +25,7 @@
                         <div id="area_busca_cliente" class="position-relative mb-0" style="{% if edicao and venda.cliente_id %}display:none !important{% endif %}">
                              <div class="input-group input-group-lg">
                                 <span class="input-group-text bg-light border-end-0"><i class="fas fa-search text-muted"></i></span>
+                                <label class="visually-hidden" for="busca_cliente">Buscar cliente por nome, CPF ou CNPJ</label>
                                 <input type="text" id="busca_cliente" class="form-control border-start-0 bg-light" placeholder="Pesquisar cliente por Nome, CPF ou CNPJ..." autocomplete="off">
                                 <button class="btn btn-primary" type="button" id="btnNovoCliente"><i class="fas fa-plus me-1"></i> Novo</button>
                             </div>
@@ -59,7 +60,7 @@
                     <div class="card-body pt-0">
                         
                         <div class="position-relative mb-3">
-                             <label class="form-label small text-muted text-uppercase fw-bold" style="font-size: 0.7rem;">Buscar Produto</label>
+                             <label class="form-label small text-muted text-uppercase fw-bold" for="busca_produto" style="font-size: 0.7rem;">Buscar Produto</label>
                              <div class="input-group">
                                 <span class="input-group-text bg-white"><i class="fas fa-search"></i></span>
                                 <input type="text" id="busca_produto" class="form-control" placeholder="Digite nome, código ou SKU..." autocomplete="off">
@@ -77,14 +78,14 @@
                                 </div>
 
                                 <div id="div_serial_wrapper" style="display:none;">
-                                    <label class="form-label small fw-bold text-dark mb-1">Serial / Nº Estoque</label>
+                                    <label class="form-label small fw-bold text-dark mb-1" for="temp_serial_id">Serial / Nº Estoque</label>
                                     <select id="temp_serial_id" class="form-select form-select-sm bg-white"></select>
                                     <small class="form-text text-muted">Apenas para itens em pronta entrega.</small>
                                 </div>
 
                                 <div id="div_municao_wrapper" style="display:none;" class="mt-2">
                                     <div class="mb-2">
-                                         <label class="form-label small fw-bold text-primary mb-1"><i class="fas fa-barcode me-1"></i>Lote (Scanner)</label>
+                                         <label class="form-label small fw-bold text-primary mb-1" for="scan_lote"><i class="fas fa-barcode me-1"></i>Lote (Scanner)</label>
                                          <div class="input-group input-group-sm">
                                             <input type="text" id="scan_lote" class="form-control" placeholder="Bipe a caixa aqui..." aria-describedby="feedback_lote">
                                             <input type="hidden" id="temp_lote_estoque_id">
@@ -92,7 +93,7 @@
                                          <div id="feedback_lote" class="form-text text-primary lh-1 mt-1" style="font-size: 0.75rem;"></div>
                                     </div>
                                     <div>
-                                        <label class="form-label small fw-bold text-danger mb-1">Vincular CRAF</label>
+                                        <label class="form-label small fw-bold text-danger mb-1" for="temp_craf_id">Vincular CRAF</label>
                                         <select id="temp_craf_id" class="form-select form-select-sm bg-white"></select>
                                     </div>
                                     <button type="button" class="btn btn-sm btn-link text-danger p-0 mt-1" onclick="abrirModalNovaArma()">
@@ -105,11 +106,11 @@
                                 <label class="form-label small fw-bold text-dark text-uppercase mb-1">Detalhes da Quantidade e Preço</label>
                                 <div class="row g-2">
                                     <div class="col-5">
-                                        <label class="form-label small fw-bold">Qtd</label>
+                                        <label class="form-label small fw-bold" for="temp_quantidade">Qtd</label>
                                         <input type="number" id="temp_quantidade" class="form-control text-center" value="1" min="1">
                                     </div>
                                     <div class="col-7">
-                                        <label class="form-label small fw-bold">Valor Unit. (R$)</label>
+                                        <label class="form-label small fw-bold" for="temp_preco">Valor Unit. (R$)</label>
                                         <input type="number" id="temp_preco" class="form-control text-end" step="0.01">
                                     </div>
                                 </div>
@@ -159,7 +160,7 @@
                             <span class="fw-bold text-dark" id="resumo_subtotal">R$ 0,00</span>
                         </div>
                          <div class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="text-muted">Desconto</span>
+                            <label class="text-muted mb-0" for="venda_desconto">Desconto</label>
                             <div class="input-group input-group-sm" style="width: 130px;">
                                 <span class="input-group-text bg-white border-end-0">R$</span>
                                 <input type="number" id="venda_desconto" class="form-control text-end border-start-0" value="0.00">
@@ -204,7 +205,7 @@
             <input type="hidden" id="new_arma_cliente_id"> 
             
             <div class="mb-3">
-                <label class="small fw-bold">Espécie/Tipo</label>
+                <label class="small fw-bold" for="new_arma_especie">Espécie/Tipo</label>
                 <select class="form-select form-select-sm" id="new_arma_especie" required>
                     <option value="Pistola">Pistola</option>
                     <option value="Revolver">Revólver</option>
@@ -215,26 +216,26 @@
             </div>
             <div class="row g-2 mb-3">
                 <div class="col-6">
-                    <label class="small fw-bold">Marca</label>
+                    <label class="small fw-bold" for="new_arma_marca">Marca</label>
                     <input type="text" class="form-control form-control-sm" id="new_arma_marca" required>
                 </div>
                 <div class="col-6">
-                    <label class="small fw-bold">Modelo</label>
+                    <label class="small fw-bold" for="new_arma_modelo">Modelo</label>
                     <input type="text" class="form-control form-control-sm" id="new_arma_modelo" required>
                 </div>
             </div>
             <div class="row g-2 mb-3">
                 <div class="col-6">
-                    <label class="small fw-bold">Calibre</label>
+                    <label class="small fw-bold" for="new_arma_calibre">Calibre</label>
                     <input type="text" class="form-control form-control-sm" id="new_arma_calibre" placeholder="Ex: 9mm" required>
                 </div>
                 <div class="col-6">
-                    <label class="small fw-bold">Nº Série</label>
+                    <label class="small fw-bold" for="new_arma_serial">Nº Série</label>
                     <input type="text" class="form-control form-control-sm" id="new_arma_serial" required>
                 </div>
             </div>
             <div class="mb-3">
-                <label class="small fw-bold">Registro (SINARM/SIGMA)</label>
+                <label class="small fw-bold" for="new_arma_registro">Registro (SINARM/SIGMA)</label>
                 <input type="text" class="form-control form-control-sm" id="new_arma_registro">
             </div>
             

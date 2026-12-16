@@ -1,6 +1,6 @@
 # Plano detalhado — Fase P8: redução incremental da dívida de frontend
 
-**Status:** P8.0 enviada em `c46c39b`; P8.1 concluída localmente, sem commit/push; P8.2–P8.5 permanecem planejadas.
+**Status:** P8.0 enviada em `c46c39b`; P8.1 enviada em `a0c34b1`; P8.2 implementada e validada localmente, aguardando autorização para commit/push; P8.3–P8.5 permanecem planejadas.
 **Base:** governança P7 enviada no commit `eb3ca8d` e baseline registrada em `docs/frontend-governance-baseline.json`.
 
 ## Objetivo
@@ -58,6 +58,12 @@ O baseline não aponta labels ausentes nos templates atuais de login, checkout n
 **Ações:** associar cada `input`, `select` e `textarea` a `<label for>`/`id` ou a um `<label>` aninhado; usar `aria-label` apenas quando um rótulo visível não couber; conferir IDs em loops; associar erros e instruções com `aria-describedby`; testar radio, checkbox, upload e componentes Bootstrap por teclado.
 
 **Aceite:** zero controles sem nome acessível nas telas incluídas em cada PR; nomes acessíveis corretos no HTML renderizado; navegação por teclado, foco visível e mensagens de erro verificados. Atualizar a baseline somente para reduzir as contagens corrigidas.
+
+**Implementação P8.2:** foram associados rótulos aos controles de documentos e endereços da conta da loja, do formulário de vendas e dos dois formulários ativos de edição de armas de clientes. A busca de cliente recebeu rótulo visualmente oculto. Os campos de número e complemento do endereço receberam IDs, e os controles em loop de edição de arma usam IDs derivados de `arma.id`; os nomes dos campos e os contratos foram mantidos. O formulário de armas do estoque ficou fora desta entrega porque seu uso operacional ainda não foi confirmado.
+
+A baseline caiu em 59 achados `form-control-label`, de 226 para 167 achados semânticos totais. DjLint permaneceu em 307 e ESLint em 40. Os testes verificam os cinco templates, renderizam a aba de armas com dois registros e o formulário individual para validar unicidade de IDs, referências de labels e preservação dos nomes. Não houve ensaio manual de teclado/foco visual nesta entrega.
+
+**Situação de entrega:** as alterações da P8.2 estão locais e validadas; commit e push dependem de autorização específica.
 
 ### P8.3 — Estabilizar imagens nas páginas de catálogo e produto
 

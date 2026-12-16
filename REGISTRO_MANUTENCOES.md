@@ -3160,4 +3160,20 @@ O ratchet removeu da baseline somente os dois registros `parse-error`. O total E
 - `python3 -m pytest --noconftest -q tests/test_frontend_governance.py` — **7 testes aprovados**.
 - `git diff --check` — aprovado.
 
-A P8.1 permanece local, sem commit ou push. A P8.2 continua planejada.
+A P8.1 foi commitada e enviada em `a0c34b1`. A P8.2 foi iniciada na entrega seguinte.
+
+
+## 16/12/2026 — Fase P8.2: acessibilidade dos formulários prioritários
+
+Foram associados rótulos visíveis aos controles dos formulários ativos de documentos e endereços da conta da loja, do formulário de vendas e dos formulários de edição de armas em clientes. A busca de cliente recebeu um rótulo visualmente oculto. Os campos de número e complemento do endereço receberam IDs. Nos modais repetidos de armas, os IDs agora incluem o identificador da arma para evitar duplicidade. Os nomes de campo, rotas, handlers e regras comerciais foram mantidos. O formulário de armas do estoque não foi alterado porque seu uso operacional segue sem confirmação.
+
+O ratchet reduziu em 59 os achados `form-control-label`, de 226 para 167 achados semânticos totais. Os totais de DjLint e ESLint permaneceram em 307 e 40. A baseline só foi atualizada após testes e lint aprovados.
+
+### Validações
+
+- `python3 -m pytest --noconftest -q tests/test_frontend_governance.py` — **9 testes aprovados**, incluindo auditoria dos cinco templates e renderização de duas armas para verificar IDs únicos, labels apontando para controles e nomes de campo preservados.
+- `npm run lint:frontend` — aprovado sem regressões: DjLint 307, ESLint 40 e auditoria semântica 167.
+- `npm run lint:frontend:ratchet` — aprovado; baseline reduzida de forma monotônica.
+- `git diff --check` — aprovado.
+
+Não foi realizado ensaio manual de teclado e foco visual. As alterações da P8.2 estão locais; commit e push aguardam autorização específica.

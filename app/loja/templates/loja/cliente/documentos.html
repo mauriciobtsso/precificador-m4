@@ -180,7 +180,7 @@
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold small">ARQUIVO (PDF, JPG, PNG)</label>
+                                    <label class="form-label fw-bold small" for="fileDoc">ARQUIVO (PDF, JPG, PNG)</label>
                                     <div class="input-group input-group-sm">
                                         <input type="file" name="arquivo" class="form-control" id="fileDoc" required>
                                         <button type="button" class="btn btn-gold text-dark fw-bold" onclick="lerDocumento('fileDoc', 'doc')">
@@ -189,7 +189,7 @@
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold small">TIPO DE DOCUMENTO</label>
+                                    <label class="form-label fw-bold small" for="doc_tipo">TIPO DE DOCUMENTO</label>
                                     <select name="tipo" id="doc_tipo" class="form-select form-select-sm" required>
                                         <option value="CR">Certificado de Registro (CR)</option>
                                         <option value="RG">RG / Identidade</option>
@@ -200,11 +200,11 @@
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold small">NÚMERO DO REGISTRO</label>
+                                    <label class="form-label fw-bold small" for="doc_numero">NÚMERO DO REGISTRO</label>
                                     <input type="text" name="numero_documento" id="doc_numero" class="form-control form-control-sm">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold small">VALIDADE</label>
+                                    <label class="form-label fw-bold small" for="doc_validade">VALIDADE</label>
                                     <div class="input-group input-group-sm">
                                         <input type="date" name="data_validade" id="doc_validade" class="form-control">
                                         <div class="input-group-text">
@@ -214,11 +214,11 @@
                                     </div>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold small">ÓRGÃO EMISSOR</label>
+                                    <label class="form-label fw-bold small" for="doc_emissor">ÓRGÃO EMISSOR</label>
                                     <input type="text" name="emissor" id="doc_emissor" class="form-control form-control-sm" placeholder="Ex: SSP, DETRAN">
                                 </div>
                                 <div class="col-md-2">
-                                    <label class="form-label fw-bold small">UF</label>
+                                    <label class="form-label fw-bold small" for="doc_uf">UF</label>
                                     <input type="text" name="uf" id="doc_uf" class="form-control form-control-sm" placeholder="Ex: PI">
                                 </div>
                                 <div class="col-12 text-end mt-4">
@@ -235,7 +235,7 @@
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <div class="row g-3">
                                 <div class="col-md-12 mb-2">
-                                    <label class="form-label fw-bold small">FOTO DO CRAF (OPCIONAL)</label>
+                                    <label class="form-label fw-bold small" for="fileCraf">FOTO DO CRAF (OPCIONAL)</label>
                                     <div class="input-group input-group-sm">
                                         <input type="file" name="arquivo_craf" class="form-control" id="fileCraf">
                                         <button type="button" class="btn btn-gold text-dark fw-bold" onclick="lerDocumento('fileCraf', 'craf')">
@@ -245,7 +245,7 @@
                                     <div id="ocr_status" class="small mt-1 d-none"></div>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold small">ESPÉCIE</label>
+                                    <label class="form-label fw-bold small" for="arma_tipo">ESPÉCIE</label>
                                     <select name="tipo" id="arma_tipo" class="form-select form-select-sm" required>
                                         <option value="Pistola">Pistola</option>
                                         <option value="Revolver">Revólver</option>
@@ -256,34 +256,34 @@
                                     </select>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold small">MARCA</label>
+                                    <label class="form-label fw-bold small" for="arma_marca">MARCA</label>
                                     <input type="text" name="marca" id="arma_marca" class="form-control form-control-sm" required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold small">MODELO</label>
+                                    <label class="form-label fw-bold small" for="arma_modelo">MODELO</label>
                                     <input type="text" name="modelo" id="arma_modelo" class="form-control form-control-sm" required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold small">CALIBRE</label>
+                                    <label class="form-label fw-bold small" for="arma_calibre">CALIBRE</label>
                                     <input type="text" name="calibre" id="arma_calibre" class="form-control form-control-sm" required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold small">Nº SÉRIE</label>
+                                    <label class="form-label fw-bold small" for="arma_serie">Nº SÉRIE</label>
                                     <input type="text" name="numero_serie" id="arma_serie" class="form-control form-control-sm" required>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold small">SIGMA / SINARM</label>
+                                    <label class="form-label fw-bold small" for="arma_sigma">SIGMA / SINARM</label>
                                     <input type="text" name="numero_sigma" id="arma_sigma" class="form-control form-control-sm">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold small">EMISSOR</label>
+                                    <label class="form-label fw-bold small" for="arma_emissor">EMISSOR</label>
                                     <select name="emissor_craf" id="arma_emissor" class="form-select form-select-sm">
                                         <option value="SIGMA">SIGMA (Exército)</option>
                                         <option value="SINARM">SINARM (PF)</option>
                                     </select>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold small">FUNCIONAMENTO</label>
+                                    <label class="form-label fw-bold small" for="arma_func">FUNCIONAMENTO</label>
                                     <select name="funcionamento" id="arma_func" class="form-select form-select-sm">
                                         <option value="SEMIAUTOMATICA">Semiautomática</option>
                                         <option value="REPETICAO">Repetição</option>
@@ -291,7 +291,7 @@
                                     </select>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold small">VALIDADE CRAF</label>
+                                    <label class="form-label fw-bold small" for="arma_validade">VALIDADE CRAF</label>
                                     <input type="date" name="data_validade_craf" id="arma_validade" class="form-control form-control-sm">
                                 </div>
                                 <div class="col-12 text-end mt-4">
