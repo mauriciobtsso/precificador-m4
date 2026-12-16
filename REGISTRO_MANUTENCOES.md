@@ -2687,3 +2687,12 @@ Os menus de ações com três pontos na área pública de documentos, armas/CRAF
 A alteração mantém o comportamento do Bootstrap, as rotas, as confirmações, os formulários e a identidade visual. O teste regressivo dos componentes Bootstrap públicos foi ampliado para garantir os relacionamentos dos três tipos de dropdown.
 
 Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'store_bootstrap'` — **1 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **37 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, décima quinta entrega: botões de ação com ícones
+
+Os botões de atualização da timeline do dashboard e das notificações passaram a declarar `type="button"` e nomes acessíveis. A ação dinâmica de marcar notificações como lidas recebeu `aria-label` e o ícone de confirmação foi marcado como decorativo. O botão de cópia do resumo de parcelamento recebeu nome acessível e tipo explícito.
+
+A alteração preserva os IDs, handlers JavaScript, textos visuais, payloads e fluxos existentes. Foi criado teste regressivo estático para os controles de atualização, cópia e marcação dinâmica.
+
+Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'icon_action'` — **1 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **38 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.

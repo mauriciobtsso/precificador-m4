@@ -446,6 +446,18 @@ def test_admin_components_have_explicit_states_and_accessible_buttons():
     assert 'aria-label="Fechar aviso"' in integrations
 
 
+def test_icon_action_buttons_have_accessible_names():
+    dashboard = (ROOT / "app/templates/dashboard.html").read_text(encoding="utf-8")
+    notifications = (ROOT / "app/templates/notificacoes_v2.html").read_text(encoding="utf-8")
+    installment = (ROOT / "app/templates/parcelamento.html").read_text(encoding="utf-8")
+    assert 'id="btnAtualizarTimeline"' in dashboard
+    assert 'aria-label="Atualizar atividades recentes"' in dashboard
+    assert 'id="btnReload"' in notifications
+    assert 'aria-label="Atualizar notificações"' in notifications
+    assert 'aria-label="Marcar notificação como lida"' in notifications
+    assert 'aria-label="Copiar parcelamento para o WhatsApp"' in installment
+
+
 def test_detail_page_gallery_phase_three_has_tour360_and_accessories():
     detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
     for marker in (
