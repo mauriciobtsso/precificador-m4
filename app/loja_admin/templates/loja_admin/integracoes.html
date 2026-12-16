@@ -201,14 +201,15 @@
 
             <div class="row g-3">
                 <div class="col-md-8">
-                    <label class="form-label small fw-bold">Token de Acesso <span class="env-hint">MELHOR_ENVIO_TOKEN</span></label>
+                    <label class="form-label small fw-bold" for="integ_melhorenvio_token">Token de Acesso <span class="env-hint">MELHOR_ENVIO_TOKEN</span></label>
                     <div class="input-group">
                         <input type="password" name="integ_melhorenvio_token" id="integ_melhorenvio_token"
                                class="form-control form-control-integ"
+                               autocomplete="off"
                                placeholder="eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1Ni..."
                                value="{{ configs.get('integ_melhorenvio_token', '') }}">
                         <button type="button" class="toggle-secret border border-start-0 rounded-end" aria-label="Mostrar ou ocultar token do Melhor Envio" onclick="toggleSecret('integ_melhorenvio_token', this)">
-                            <i class="bi bi-eye"></i>
+                            <i class="bi bi-eye" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -270,14 +271,14 @@
 
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label small fw-bold">Chave Secreta <span class="env-hint">sk_...</span></label>
+                    <label class="form-label small fw-bold" for="integ_pagarme_secret_key">Chave Secreta <span class="env-hint">sk_...</span></label>
                     <div class="input-group">
                         <input type="password" name="integ_pagarme_secret_key" id="integ_pagarme_secret_key"
                                class="form-control form-control-integ"
                                placeholder="sk_live_..."
                                value="{{ configs.get('integ_pagarme_secret_key', '') }}">
                         <button type="button" class="toggle-secret border border-start-0 rounded-end" aria-label="Mostrar ou ocultar chave secreta do Pagar.me" onclick="toggleSecret('integ_pagarme_secret_key', this)">
-                            <i class="bi bi-eye"></i>
+                            <i class="bi bi-eye" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -406,14 +407,14 @@
                            value="{{ configs.get('integ_smtp_user', '') }}">
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label small fw-bold">Senha / App Password</label>
+                    <label class="form-label small fw-bold" for="integ_smtp_password">Senha / App Password</label>
                     <div class="input-group">
                         <input type="password" name="integ_smtp_password" id="integ_smtp_password"
                                class="form-control form-control-integ"
                                placeholder="••••••••"
                                value="{{ configs.get('integ_smtp_password', '') }}">
                         <button type="button" class="toggle-secret border border-start-0 rounded-end" aria-label="Mostrar ou ocultar senha SMTP" onclick="toggleSecret('integ_smtp_password', this)">
-                            <i class="bi bi-eye"></i>
+                            <i class="bi bi-eye" aria-hidden="true"></i>
                         </button>
                     </div>
                 </div>
@@ -421,14 +422,14 @@
                 <div class="col-12 mt-3 pt-3 border-top">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Brevo API Key (opcional)</label>
+                            <label class="form-label small fw-bold" for="integ_brevo_api_key">Brevo API Key (opcional)</label>
                             <div class="input-group">
                                 <input type="password" name="integ_brevo_api_key" id="integ_brevo_api_key"
                                        class="form-control form-control-integ"
                                        placeholder="xkeysib-..."
                                        value="{{ configs.get('integ_brevo_api_key', '') }}">
                                 <button type="button" class="toggle-secret border border-start-0 rounded-end" aria-label="Mostrar ou ocultar chave da Brevo" onclick="toggleSecret('integ_brevo_api_key', this)">
-                                    <i class="bi bi-eye"></i>
+                                    <i class="bi bi-eye" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </div>

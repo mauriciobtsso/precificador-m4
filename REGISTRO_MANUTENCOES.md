@@ -2767,3 +2767,18 @@ Foi adicionado teste regressivo específico para o template ativo e para o selec
 - Parsing Jinja do template ativo — aprovado.
 - `pytest -q tests/test_pagespeed_regressions.py` — **41 testes aprovados**, com o aviso esperado do Flask-Limiter.
 - `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, vigésima primeira entrega: campos administrativos de integrações
+
+Foi concluída a revisão de acessibilidade dos campos de integrações em `app/loja_admin/templates/loja_admin/integracoes.html`. Os campos de sandbox do Melhor Envio e Pagar.me, chave PIX, beneficiário, cidade, host, porta, usuário e remetente SMTP e número de WhatsApp permanecem com os mesmos `name` e contrato de configuração, agora com associações explícitas entre `label for` e `id`.
+
+A auditoria também identificou e corrigiu labels pendentes nos campos de token do Melhor Envio, chave secreta do Pagar.me, senha SMTP e chave da Brevo. Os tokens receberam `autocomplete="off"` quando aplicável, e os ícones dos botões de mostrar/ocultar segredo foram marcados como decorativos. Não foram alterados endpoints, chaves persistidas, handlers de teste ou payloads.
+
+Foi adicionado teste regressivo para verificar os campos candidatos, suas associações e a preservação dos nomes de configuração.
+
+### Validações
+
+- Parsing Jinja do template de integrações — aprovado.
+- `pytest -q tests/test_pagespeed_regressions.py` — **42 testes aprovados**, com o aviso esperado do Flask-Limiter.
+- `git diff --check` — aprovado.

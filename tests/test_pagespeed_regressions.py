@@ -692,3 +692,24 @@ def test_admin_configuration_pix_select_and_fields_have_accessible_associations(
     assert configuration.count('type="submit"') >= 3
     assert 'name="chave" value="incluir_pix"' in configuration
     assert 'name="valor"' in configuration
+
+
+def test_integration_candidate_fields_have_associated_labels_and_contract_names():
+    integrations = (ROOT / "app/loja_admin/templates/loja_admin/integracoes.html").read_text(encoding="utf-8")
+    fields = (
+        "integ_melhorenvio_sandbox",
+        "integ_pagarme_sandbox",
+        "integ_pix_chave",
+        "integ_pix_beneficiario",
+        "integ_pix_cidade",
+        "integ_smtp_host",
+        "integ_smtp_port",
+        "integ_smtp_user",
+        "integ_smtp_from",
+        "integ_whatsapp_numero",
+    )
+    for field_id in fields:
+        assert f'id="{field_id}"' in integrations
+        assert f'for="{field_id}"' in integrations
+        assert f'name="{field_id}"' in integrations
+    assert integrations.count('type="button"') >= 5
