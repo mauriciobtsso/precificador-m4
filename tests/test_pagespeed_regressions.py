@@ -746,3 +746,15 @@ def test_phase4_parcelamento_does_not_duplicate_base_cdn_dependencies():
     assert "select2@4.1.0-rc.0" in base
     assert "cdnjs.cloudflare.com/ajax/libs/jquery/3.6.4" not in parcelamento
     assert "cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-rc.0" not in parcelamento
+
+
+def test_phase4_admin_bases_use_local_bootstrap_and_fontawesome_assets():
+    base = (ROOT / "app/templates/base.html").read_text(encoding="utf-8")
+    auth = (ROOT / "app/templates/base_auth.html").read_text(encoding="utf-8")
+    for source in (base, auth):
+        assert "vendor/bootstrap/bootstrap.min.css" in source
+        assert "vendor/fontawesome/css/all.min.css" in source
+        assert "cdn.jsdelivr.net/npm/bootstrap@" not in source
+        assert "cdnjs.cloudflare.com/ajax/libs/font-awesome/" not in source
+    assert "vendor/bootstrap/bootstrap.bundle.min.js" in base
+    assert "cdn.jsdelivr.net/npm/bootstrap@" not in base

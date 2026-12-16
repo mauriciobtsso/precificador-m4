@@ -2819,3 +2819,16 @@ Foi adicionado teste regressivo para garantir que a tela continue dependendo som
 
 - `git diff --check` — aprovado.
 - `pytest -q tests/test_pagespeed_regressions.py` — **45 testes aprovados**, com o aviso esperado do Flask-Limiter.
+
+## 16/12/2026 — Fase P4, segundo bloco: consolidação de assets administrativos locais
+
+Os templates administrativos base (`app/templates/base.html` e `app/templates/base_auth.html`) deixaram de carregar Bootstrap e Font Awesome por CDN. As referências passaram a usar os arquivos locais versionados em `app/static/vendor/bootstrap` e `app/static/vendor/fontawesome`, incluindo o bundle JavaScript do Bootstrap no template base principal.
+
+A alteração reduz dependência de rede, evita divergência entre o asset testado no repositório e o asset entregue ao navegador e mantém jQuery, Select2 e jquery.mask externos nesta etapa, pois não há equivalentes locais completos correspondentes a todos os usos ativos. O template histórico `base - 13102025 0945.html` não foi tratado como ativo.
+
+Foi adicionado teste regressivo para garantir que os templates base administrativos usem os caminhos locais e não reintroduzam os CDNs de Bootstrap e Font Awesome.
+
+### Validações
+
+- `git diff --check` — aprovado.
+- `pytest -q tests/test_pagespeed_regressions.py` — **46 testes aprovados**, com o aviso esperado do Flask-Limiter.
