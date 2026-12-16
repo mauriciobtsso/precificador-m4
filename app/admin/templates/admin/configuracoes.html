@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2><i class="fas fa-cog"></i> Configurações do Sistema</h2>
+    <h2><i class="fas fa-cog" aria-hidden="true"></i> Configurações do Sistema</h2>
 
     <a href="{{ url_for('admin.gerenciar_configuracao') }}" class="btn btn-success">
-        <i class="fas fa-plus"></i> Nova Configuração
+        <i class="fas fa-plus" aria-hidden="true"></i> Nova Configuração
     </a>
 </div>
 
@@ -12,18 +12,19 @@
     <div class="col-md-4">
         <div class="card shadow-sm h-100">
             <div class="card-body">
-                <h5 class="card-title"><i class="fas fa-qrcode text-success me-2"></i> Incluir PIX</h5>
-                <p class="text-muted small mb-2">Exibir opção de pagamento via PIX no WhatsApp</p>
+                <h5 class="card-title"><i class="fas fa-qrcode text-success me-2" aria-hidden="true"></i> Incluir PIX</h5>
+                <p id="descricao-admin-incluir-pix" class="text-muted small mb-2">Exibir opção de pagamento via PIX no WhatsApp</p>
                 {% set cfg = configs|selectattr("chave","equalto","incluir_pix")|first %}
                 <form method="POST" action="{{ url_for('admin.gerenciar_configuracao', config_id=cfg.id if cfg else None) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                     <input type="hidden" name="chave" value="incluir_pix">
-                    <select name="valor" class="form-select form-select-sm mb-2">
+                    <label class="visually-hidden" for="admin-config-incluir-pix">Exibir opção de pagamento via PIX</label>
+                    <select id="admin-config-incluir-pix" name="valor" class="form-select form-select-sm mb-2" aria-describedby="descricao-admin-incluir-pix">
                         <option value="true" {% if cfg and cfg.valor == "true" %}selected{% endif %}>Ativado</option>
                         <option value="false" {% if cfg and cfg.valor == "false" %}selected{% endif %}>Desativado</option>
                     </select>
-                    <button class="btn btn-sm btn-success"><i class="fas fa-save"></i> Salvar</button>
+                    <button type="submit" class="btn btn-sm btn-success"><i class="fas fa-save" aria-hidden="true"></i> Salvar</button>
                 </form>
             </div>
         </div>
@@ -32,16 +33,17 @@
     <div class="col-md-4">
         <div class="card shadow-sm h-100">
             <div class="card-body">
-                <h5 class="card-title"><i class="fas fa-credit-card text-info me-2"></i> Taxa Débito (%)</h5>
-                <p class="text-muted small mb-2">Acréscimo aplicado para cálculo no débito</p>
+                <h5 class="card-title"><i class="fas fa-credit-card text-info me-2" aria-hidden="true"></i> Taxa Débito (%)</h5>
+                <p id="descricao-admin-debito-percent" class="text-muted small mb-2">Acréscimo aplicado para cálculo no débito</p>
                 {% set cfg = configs|selectattr("chave","equalto","debito_percent")|first %}
                 <form method="POST" action="{{ url_for('admin.gerenciar_configuracao', config_id=cfg.id if cfg else None) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                     <input type="hidden" name="chave" value="debito_percent">
-                    <input type="number" step="0.01" name="valor" class="form-control form-control-sm mb-2"
-                           value="{{ cfg.valor if cfg else '1.09' }}">
-                    <button class="btn btn-sm btn-success"><i class="fas fa-save"></i> Salvar</button>
+                    <label class="visually-hidden" for="admin-config-debito-percent">Taxa de débito em percentual</label>
+                    <input id="admin-config-debito-percent" type="number" step="0.01" name="valor" class="form-control form-control-sm mb-2"
+                           value="{{ cfg.valor if cfg else '1.09' }}" aria-describedby="descricao-admin-debito-percent">
+                    <button type="submit" class="btn btn-sm btn-success"><i class="fas fa-save" aria-hidden="true"></i> Salvar</button>
                 </form>
             </div>
         </div>
@@ -50,15 +52,16 @@
     <div class="col-md-4">
         <div class="card shadow-sm h-100">
             <div class="card-body">
-                <h5 class="card-title"><i class="fas fa-comment-dots text-primary me-2"></i> Mensagem WhatsApp</h5>
-                <p class="text-muted small mb-2">Observação exibida no final das mensagens</p>
+                <h5 class="card-title"><i class="fas fa-comment-dots text-primary me-2" aria-hidden="true"></i> Mensagem WhatsApp</h5>
+                <p id="descricao-admin-mensagem-whats" class="text-muted small mb-2">Observação exibida no final das mensagens</p>
                 {% set cfg = configs|selectattr("chave","equalto","mensagem_whats_prefixo")|first %}
                 <form method="POST" action="{{ url_for('admin.gerenciar_configuracao', config_id=cfg.id if cfg else None) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
                     <input type="hidden" name="chave" value="mensagem_whats_prefixo">
-                    <textarea name="valor" class="form-control form-control-sm mb-2" rows="3">{{ cfg.valor if cfg else "⚠️ Os valores poderão sofrer alterações sem aviso prévio." }}</textarea>
-                    <button class="btn btn-sm btn-success"><i class="fas fa-save"></i> Salvar</button>
+                    <label class="visually-hidden" for="admin-config-mensagem-whats">Mensagem exibida no final das mensagens</label>
+                    <textarea id="admin-config-mensagem-whats" name="valor" class="form-control form-control-sm mb-2" rows="3" aria-describedby="descricao-admin-mensagem-whats">{{ cfg.valor if cfg else "⚠️ Os valores poderão sofrer alterações sem aviso prévio." }}</textarea>
+                    <button type="submit" class="btn btn-sm btn-success"><i class="fas fa-save" aria-hidden="true"></i> Salvar</button>
                 </form>
             </div>
         </div>
@@ -69,7 +72,7 @@
 
 <div class="card shadow-sm">
     <div class="card-body p-0">
-        <h6 class="p-3 border-bottom bg-light mb-0"><i class="fas fa-sliders-h me-2"></i> Outras Configurações</h6>
+        <h6 class="p-3 border-bottom bg-light mb-0"><i class="fas fa-sliders-h me-2" aria-hidden="true"></i> Outras Configurações</h6>
         <table class="table table-hover table-sm mb-0">
             <thead class="table-light">
                 <tr>
@@ -85,13 +88,14 @@
                     <td>{{ c.valor }}</td>
                     <td class="text-center">
                         <a href="{{ url_for('admin.gerenciar_configuracao', config_id=c.id) }}"
-                           class="btn btn-sm btn-outline-warning me-1">
-                            <i class="fas fa-edit"></i>
+                           class="btn btn-sm btn-outline-warning me-1" title="Editar" aria-label="Editar configuração {{ c.chave }}">
+                            <i class="fas fa-edit" aria-hidden="true"></i>
                         </a>
                         <a href="{{ url_for('admin.excluir_configuracao', config_id=c.id) }}"
                            class="btn btn-sm btn-outline-danger"
+                           title="Excluir" aria-label="Excluir configuração {{ c.chave }}"
                            onclick="return confirm('Tem certeza que deseja excluir esta configuração?');">
-                            <i class="fas fa-trash"></i>
+                            <i class="fas fa-trash" aria-hidden="true"></i>
                         </a>
                     </td>
                 </tr>

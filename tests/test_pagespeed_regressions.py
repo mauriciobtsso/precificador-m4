@@ -677,3 +677,18 @@ def test_store_web_manifest_uses_m4_brand_and_public_scope():
     assert manifest["scope"] == "/loja/"
     assert all(not icon["src"].startswith("/") for icon in manifest["icons"])
     assert "img/site.webmanifest" in base
+
+
+def test_admin_configuration_pix_select_and_fields_have_accessible_associations():
+    configuration = (ROOT / "app/admin/templates/admin/configuracoes.html").read_text(encoding="utf-8")
+    for field_id, description_id in (
+        ("admin-config-incluir-pix", "descricao-admin-incluir-pix"),
+        ("admin-config-debito-percent", "descricao-admin-debito-percent"),
+        ("admin-config-mensagem-whats", "descricao-admin-mensagem-whats"),
+    ):
+        assert f'id="{field_id}"' in configuration
+        assert f'for="{field_id}"' in configuration
+        assert f'aria-describedby="{description_id}"' in configuration
+    assert configuration.count('type="submit"') >= 3
+    assert 'name="chave" value="incluir_pix"' in configuration
+    assert 'name="valor"' in configuration

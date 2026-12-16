@@ -2752,3 +2752,18 @@ Nos filtros de notificações (`app/templates/notificacoes_v2.html`), os quatro 
 - `node --check` dos scripts extraídos dos templates — aprovado.
 - `git diff --check` — aprovado.
 - `pytest -q tests/test_pagespeed_regressions.py tests/test_comparador_helpers.py` — **44 testes aprovados**, com o aviso esperado do Flask-Limiter.
+
+
+## 16/12/2026 — Fase P3, vigésima entrega: configurações administrativas ativas e select de PIX
+
+Na revisão do item 3 foi identificado que `app/templates/configuracoes.html` já possuía as associações acessíveis, mas a rota ativa `/admin/configuracoes` renderiza `app/admin/templates/admin/configuracoes.html`. Esse template ainda mantinha o select de PIX sem `id`/`for`, os campos de débito e mensagem sem associações explícitas e os botões de salvamento sem `type="submit"`.
+
+O template ativo foi corrigido com labels, IDs e `aria-describedby` para o select de PIX, percentual de débito e textarea da mensagem. Os três botões de salvamento agora declaram `type="submit"`; ícones decorativos foram ocultados e as ações genéricas de editar/excluir receberam nomes acessíveis. Os nomes `chave` e `valor`, as rotas administrativas e o contrato de persistência foram preservados.
+
+Foi adicionado teste regressivo específico para o template ativo e para o select de PIX.
+
+### Validações
+
+- Parsing Jinja do template ativo — aprovado.
+- `pytest -q tests/test_pagespeed_regressions.py` — **41 testes aprovados**, com o aviso esperado do Flask-Limiter.
+- `git diff --check` — aprovado.
