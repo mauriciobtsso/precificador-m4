@@ -2624,3 +2624,12 @@ No formulário administrativo de pedidos, o campo de status inicial recebeu um `
 No painel administrativo de pedidos da loja, o filtro de status passou a ter associação explícita entre label e select. Nomes de campos, valores monetários, rotas e lógica de descontos foram preservados. Foram adicionados testes regressivos específicos para o formulário e o filtro.
 
 Validações: `pytest -q tests/test_pedidos_ui.py` — **6 passed**; teste do filtro de pedidos — **1 passed**; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, oitava entrega: formulário de checkout
+
+No checkout, os campos de identificação e entrega receberam IDs e labels associados, além de `autocomplete` e `inputmode` adequados para nome, e-mail, documento, telefone, CEP e endereço. Documento e CEP continuam como texto para preservar máscaras e zeros à esquerda; telefone passou a declarar `type="tel"` sem alterar o nome enviado ao backend.
+
+As opções de frete receberam um nome de grupo acessível, o botão de busca de CEP ganhou rótulo explícito e as abas de pagamento passaram a declarar `role="tab"`, `aria-controls` e `aria-selected`. A lógica de PIX, frete, CSRF, payload JSON e pagamento permaneceu inalterada. Foi adicionado teste regressivo para os controles e estados principais.
+
+Validações parciais: teste específico de checkout — **1 passed**; `pytest -q tests/test_checkout_pix.py` — **13 passed**, 1 aviso esperado; `git diff --check` — aprovado.

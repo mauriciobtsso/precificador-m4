@@ -363,6 +363,32 @@ def test_store_admin_orders_filter_has_associated_label():
     assert 'id="filtro_status_pedido"' in template
 
 
+def test_checkout_form_has_associated_labels_and_payment_tab_states():
+    checkout = (ROOT / "app/carrinho/templates/carrinho/checkout.html").read_text(encoding="utf-8")
+    for field_id in (
+        "checkout_nome",
+        "checkout_email",
+        "checkout_documento",
+        "checkout_telefone",
+        "cep_checkout",
+        "rua",
+        "checkout_numero",
+        "bairro",
+        "cidade",
+        "uf",
+    ):
+        assert f'for="{field_id}"' in checkout
+        assert f'id="{field_id}"' in checkout
+    assert 'autocomplete="name"' in checkout
+    assert 'autocomplete="email"' in checkout
+    assert 'autocomplete="postal-code"' in checkout
+    assert 'inputmode="email"' in checkout
+    assert 'inputmode="tel"' in checkout
+    assert 'aria-controls="pay-pix"' in checkout
+    assert 'aria-controls="pay-card"' in checkout
+    assert 'aria-labelledby="frete_opcoes_label"' in checkout
+
+
 def test_detail_page_gallery_phase_three_has_tour360_and_accessories():
     detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
     for marker in (
