@@ -1,4 +1,4 @@
-from scripts.check_frontend_governance import TemplateAudit, regressions
+from scripts.check_frontend_governance import TemplateAudit, ratchet_baseline, regressions
 
 
 def audit(source):
@@ -63,4 +63,33 @@ def test_regressions_compare_per_file_and_rule_and_allow_reductions():
     assert regressions(baseline, current) == [
         ("eslint:app/static/js/new.js", "no-undef", 0, 1),
         ("semantic:app/templates/home.html", "cdn-sri", 1, 2),
+    ]
+
+
+def test_ratchet_baseline_accepts_equal_or_lower_limits_and_removes_zero_entries():
+    baseline = {
+        "semantic:app/templates/home.html": {"img-dimensions": 2, "cdn-sri": 1},
+        "eslint:app/static/js/home.js": {"no-undef": 1},
+    }
+    current = {
+        "semantic:app/templates/home.html": {"img-dimensions": 1, "cdn-sri": 1},
+    }
+
+    reduced, problems = ratchet_baseline(baseline, current)
+
+    assert problems == []
+    assert reduced == current
+
+
+def test_ratchet_baseline_rejects_any_increase_without_returning_new_limits():
+    baseline = {"semantic:app/templates/home.html": {"img-dimensions": 1}}
+    current = {
+        "semantic:app/templates/home.html": {"img-dimensions": 1, "cdn-sri": 1},
+    }
+
+    reduced, problems = ratchet_baseline(baseline, current)
+
+    assert reduced is None
+    assert problems == [
+        ("semantic:app/templates/home.html", "cdn-sri", 0, 1),
     ]

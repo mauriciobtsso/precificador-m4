@@ -1,0 +1,98 @@
+# Plano detalhado — Fase P8: redução incremental da dívida de frontend
+
+**Status:** P8.0 concluída localmente, sem commit/push; P8.1–P8.5 permanecem planejadas.
+**Base:** governança P7 enviada no commit `eb3ca8d` e baseline registrada em `docs/frontend-governance-baseline.json`.
+
+## Objetivo
+
+Reduzir os problemas de acessibilidade, estabilidade de imagens e segurança de recursos externos encontrados pela P7, começando pelas telas ativas de maior impacto. Corrigir cada grupo em alterações pequenas, preservando rotas, contratos HTTP, regras comerciais, identidade visual e renderização Flask/Jinja.
+
+A P8 também deve transformar cada correção em redução permanente da baseline. Os limites por arquivo e regra não podem voltar a subir.
+
+## Ponto de partida
+
+A primeira medição P7 encontrou 166 controles de formulário sem nome acessível, 25 imagens sem dimensões e verificações pendentes em recursos CDN: 1 sem versão, 8 sem SRI, 7 sem `crossorigin` e 19 sem política restritiva de `referrerpolicy`. Essas contagens são achados por regra e podem se sobrepor no mesmo recurso.
+
+O ESLint registrou dois erros de parsing: `app/static/js/alertas.js` e `app/vendas/static/vendas/pdv_script.js`. A análise deve confirmar se os arquivos ainda são carregados antes de alterar ou remover código.
+
+O maior volume de labels ausentes está em `app/loja/templates/loja/cliente/documentos.html` (16), `app/vendas/templates/vendas/form.html` (14), nas abas de armas de clientes (11 por arquivo) e em `app/estoque/templates/estoque/armas/form.html` (9). Para imagens, os maiores grupos estão no catálogo: quatro achados em `app/catalogo/templates/catalogo/index.html` e três em `app/catalogo/templates/catalogo/produto.html`.
+
+Os relatórios também incluem cópias com data no nome, por exemplo `app/templates/base - 13102025 0945.html` e `app/templates/dashboard - 13102025 0945.html`. Esses arquivos devem ser classificados por uso antes de receber correções. A quantidade de achados do lint não equivale à quantidade de defeitos independentes.
+
+## Princípios de execução
+
+1. Trabalhar em PRs pequenas, idealmente uma área funcional ou categoria de achado por PR.
+2. Confirmar o uso operacional de cada template ou script antes de corrigi-lo ou removê-lo. Buscar referências de rotas, `render_template`, `include`, `extends` e inclusão estática.
+3. Preferir semântica HTML nativa. Associar labels a IDs únicos e manter mensagens de validação ligadas ao campo correspondente.
+4. Usar as dimensões reais ou uma proporção visual correta. Não inventar dimensões nem aplicar `fetchpriority="high"` em massa.
+5. Fixar a versão de cada recurso externo e calcular o SRI a partir do arquivo daquela versão. Não reutilizar hashes aproximados.
+6. Preservar a baseline contra regressões e reduzi-la após cada correção validada. Nunca aumentar tolerâncias para fazer o CI passar.
+7. Manter as alterações sem impacto em rotas, contratos, dados financeiros e regras comerciais.
+
+## Entregas planejadas
+
+### P8.0 — Confirmar o pipeline e fechar o inventário
+
+**Ações:** confirmar a execução do workflow `Frontend governance` no GitHub e rodar os comandos P7 localmente. Classificar os templates com achados semânticos por referências estáticas, cópia datada ou revisão manual. Para cada item com referência estática, registrar template/tela, evidência de uso, regra, contagem, teste conhecido e prioridade. O inventário está em [`docs/p8-inventario-baseline.md`](p8-inventario-baseline.md).
+
+Antes de corrigir a dívida, adicionar um modo de redução segura da baseline ou um procedimento verificável que só aceite limites iguais ou menores que os atuais. Cobrir esse comportamento com teste: qualquer tentativa de aumentar uma contagem deve falhar.
+
+**Saída:** inventário inicial completo e modo de redução da baseline que só grava quando nenhum limite aumenta. A confirmação dos caminhos dinâmicos e o vínculo com testes HTTP/renderizados ficam registrados como pendências de revisão por tela antes da correção.
+
+### P8.1 — Corrigir os erros de parsing JavaScript
+
+**Alvos:** `app/static/js/alertas.js` e `app/vendas/static/vendas/pdv_script.js`.
+
+**Ações:** localizar as inclusões dos dois arquivos; identificar a linha e causa do erro; verificar se a sintaxe é inválida ou incompatível com o parser configurado; aplicar a menor correção segura. Se um arquivo estiver sem uso, comprovar a ausência de referências antes de removê-lo. Não converter `var` nem refatorar os módulos como parte desta entrega.
+
+**Aceite:** zero erros de parsing nos scripts ativos, `node --check` e ESLint aprovados, além de teste de regressão do fluxo correspondente. Se um arquivo inativo for removido, a evidência de não uso deve constar na PR.
+
+### P8.2 — Acessibilidade dos formulários prioritários
+
+O baseline não aponta labels ausentes nos templates atuais de login, checkout nem no formulário principal de produtos. Eles continuam na matriz de smoke tests, mas a primeira correção deve focar os arquivos ativos com achados confirmados.
+
+**Ordem sugerida:** documentos e endereços da conta da loja; formulário de vendas; formulários de armas de clientes; formulários de estoque; depois os demais templates ativos ordenados por risco e quantidade.
+
+**Ações:** associar cada `input`, `select` e `textarea` a `<label for>`/`id` ou a um `<label>` aninhado; usar `aria-label` apenas quando um rótulo visível não couber; conferir IDs em loops; associar erros e instruções com `aria-describedby`; testar radio, checkbox, upload e componentes Bootstrap por teclado.
+
+**Aceite:** zero controles sem nome acessível nas telas incluídas em cada PR; nomes acessíveis corretos no HTML renderizado; navegação por teclado, foco visível e mensagens de erro verificados. Atualizar a baseline somente para reduzir as contagens corrigidas.
+
+### P8.3 — Estabilizar imagens nas páginas de catálogo e produto
+
+**Ordem sugerida:** catálogo (`catalogo/index.html`), detalhe do catálogo (`catalogo/produto.html`) e detalhe público da loja (`loja/produto_detalhe.html`); depois banners e imagens administrativas restantes.
+
+**Ações:** declarar `width`/`height` ou `aspect-ratio` coerente para reservar espaço; respeitar a proporção original em `srcset`; manter lazy loading nas imagens fora da primeira dobra; não aplicar lazy loading à imagem LCP; usar prioridade alta apenas quando a medição da tela identificar a imagem como LCP.
+
+**Aceite:** zero achados de dimensão nos templates ativos priorizados; sem distorção visual nem aumento de CLS; testes regressivos confirmam atributos e comportamento responsivo. Comparar LCP/CLS da tela antes e depois quando houver ambiente de medição disponível.
+
+### P8.4 — Proteger e racionalizar recursos externos
+
+**Ações:** revisar todos os scripts e estilos CDN nos templates ativos. Classificar primeiro as cópias datadas e duplicadas, pois parte dos achados está concentrada nesses arquivos. Para cada recurso mantido, fixar uma versão imutável, conferir SRI SHA-384 do conteúdo correspondente, declarar `crossorigin="anonymous"` e uma política permitida de `referrerpolicy`. Quando não houver versão estável ou SRI confiável, avaliar servir localmente ou remover após comprovar que não é usado.
+
+**Aceite:** zero violações CDN nas tags ativas cobertas pela auditoria; versões e hashes validados; nenhuma origem necessária removida da CSP sem teste de uso. O inventário registra recursos removidos, locais ou mantidos com justificativa.
+
+### P8.5 — Repetir a matriz e encerrar a fase
+
+Executar a matriz P7 nas telas afetadas: login/dashboard, cadastro de produto, catálogo/detalhe, carrinho/checkout e loja pública. Testar desktop e mobile; verificar status HTTP, console, teclado/foco, labels, texto alternativo, reduced motion e estados de carregamento/erro.
+
+Registrar LCP, CLS e INP apenas quando houver medição válida. Comparar resultados no mesmo ambiente e viewport. Se uma métrica não estiver disponível, registrá-la como indisponível em vez de estimá-la.
+
+## Validação por PR
+
+Cada PR da P8 deve executar:
+
+- `npm run lint:frontend`;
+- `python3 -m pytest --noconftest -q tests/test_frontend_governance.py`;
+- testes direcionados da tela ou módulo alterado;
+- `node --check` para JavaScript alterado;
+- `python3 -m py_compile` para módulos Python alterados, quando aplicável;
+- `git diff --check`;
+- smoke test no HTML renderizado e revisão manual aplicável de teclado/responsividade.
+
+A suíte integral da aplicação deve ser executada quando o ambiente tiver suas dependências funcionais instaladas. Falhas preexistentes devem ser separadas das regressões da P8.
+
+## Critérios de saída da P8
+
+A fase pode ser encerrada quando os erros de parsing dos scripts ativos estiverem resolvidos; os labels das telas priorizadas estiverem completos; as imagens das páginas de catálogo e produto reservarem espaço corretamente; os recursos CDN ativos cumprirem os requisitos de versão/SRI/CORS/referrer; a baseline tiver sido reduzida sem aumento de nenhuma tolerância; o CI estiver verde; e a matriz de performance e acessibilidade estiver registrada para os fluxos alterados.
+
+As demais violações de DjLint e ESLint que não fizerem parte do escopo ativo aprovado permanecem no baseline e podem ser endereçadas em entregas menores posteriores. A P8 não inclui reescrita de templates, migração de framework, redesign global ou mudanças comerciais.

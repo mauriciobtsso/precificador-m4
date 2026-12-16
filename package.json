@@ -4,6 +4,7 @@
   "description": "Ferramentas de governança frontend da aplicação Flask/Jinja M4 Tática",
   "scripts": {
     "lint:frontend": "python3 scripts/check_frontend_governance.py",
+    "lint:frontend:ratchet": "python3 scripts/check_frontend_governance.py --ratchet-baseline",
     "lint:frontend:update-baseline": "python3 scripts/check_frontend_governance.py --update-baseline"
   },
   "devDependencies": {

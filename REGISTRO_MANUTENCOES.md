@@ -3115,3 +3115,27 @@ A baseline inicial contém 307 achados DjLint, 42 ESLint (incluindo 2 erros de p
 - A suíte integral da aplicação não foi executada nesta entrega, pois não houve alteração de runtime e o sandbox não tem as dependências funcionais da aplicação instaladas; os testes P7 foram executados isoladamente sem carregar o `conftest.py` geral.
 
 A autorização explícita para commit e push das alterações para `origin/main` foi recebida nesta sessão.
+
+
+## 16/12/2026 — Planejamento da Fase P8: redução incremental da dívida de frontend
+
+Foi estruturado o plano detalhado em `docs/plano-fase-p8.md`, com entregas para confirmar o CI e classificar achados ativos, resolver os dois erros de parsing JavaScript, corrigir labels de formulários prioritários, estabilizar imagens do catálogo e detalhe de produto, proteger recursos CDN e executar a matriz de release.
+
+O plano parte das contagens registradas na baseline P7, prioriza correções por risco e exige reduzir a baseline sem elevar tolerâncias. A Fase P8 permanece planejada; nenhuma correção funcional dessa fase foi iniciada por esta solicitação.
+
+## 16/12/2026 — Fase P8.0: confirmação do CI, inventário e ratchet da baseline
+
+Foi confirmada a execução bem-sucedida do workflow `Frontend governance` no GitHub para a entrega P7. A baseline semântica foi inventariada por caminho de template, evidência estática de uso, regra e contagem. O levantamento classificou 42 templates com referência literal em `render_template` ou diretivas Jinja, 2 cópias com data no nome como candidatas a arquivo e 15 templates para revisão manual por falta de referência estática direta. A ausência de referência não foi tratada como prova de inatividade; HTML montado por JavaScript permanece fora da auditoria literal P7.
+
+O inventário está em `docs/p8-inventario-baseline.md`. Ele registra prioridade por tela, evidência de uso e cobertura de teste conhecida. A auditoria P7 cobre as regras semânticas por fixture, mas a baseline não liga cada template a um teste de renderização. Essa cobertura deve ser associada nas correções de cada tela.
+
+Foi implementado `--ratchet-baseline` e o comando `npm run lint:frontend:ratchet`. O ratchet só grava a baseline quando cada contagem por arquivo/regra permanece igual ou diminui. Qualquer aumento, inclusive em um arquivo/regra novo, recusa a atualização. `--update-baseline` permanece como alias com a mesma proteção. Foram adicionados testes para redução aceita e aumento rejeitado; a baseline atual não foi alterada nesta entrega.
+
+O plano P8 foi atualizado para manter P8.1–P8.5 planejadas. Não foram feitas correções funcionais de templates ou JavaScript. As alterações P8.0 permanecem locais, sem commit ou push.
+
+### Validações
+
+- `npm run lint:frontend` — aprovado; DjLint 307, ESLint 42 e auditoria semântica 226, sem aumento em relação à baseline.
+- `python3 -m pytest --noconftest -q tests/test_frontend_governance.py` — **6 testes aprovados**, incluindo ratchet monotônico e rejeição de aumento.
+- `python3 -m py_compile scripts/check_frontend_governance.py tests/test_frontend_governance.py` — aprovado.
+- `python3 -m json.tool package.json`, `node --check eslint.config.mjs` e `git diff --check` — aprovados.

@@ -19,13 +19,15 @@ O pipeline aplica:
 - auditoria semântica dos templates para imagens sem `width`/`height` (ou `aspect-ratio` explícito), controles de formulário sem nome acessível (`label` associado/aninhado, `aria-label` ou `aria-labelledby`) e scripts/folhas de estilo de CDN sem versão imutável, SRI SHA-384, `crossorigin="anonymous"` ou política `referrerpolicy` restritiva;
 - comparação dos resultados por arquivo e regra com `frontend-governance-baseline.json`.
 
-A linha de base registra problemas preexistentes para que a primeira ativação não force uma reescrita geral. O CI falha se a contagem aumentar no mesmo arquivo e regra; arquivos novos começam com limite zero. Corrigir problemas reduz a contagem atual e não exige alterar a baseline. Alterações de baseline devem ser excepcionais: revisar a saída completa, corrigir o máximo possível e justificar a dívida residual na revisão antes de executar:
+A linha de base registra problemas preexistentes para que a primeira ativação não force uma reescrita geral. O CI falha se a contagem aumentar no mesmo arquivo e regra; arquivos novos começam com limite zero. Corrigir problemas reduz a contagem atual e não exige alterar a baseline. Para registrar reduções, use o ratchet monotônico. Ele recusa a atualização inteira se qualquer limite por arquivo/regra aumentar; o nome antigo `--update-baseline` permanece como alias seguro.
 
 Na captura inicial de 16/12/2026, havia 307 achados DjLint, 42 ESLint (incluindo 2 erros de parsing preexistentes), 226 achados semânticos (166 controles sem label, 25 imagens sem dimensão, 1 recurso CDN sem versão, 8 sem SRI, 7 sem `crossorigin` e 19 sem política restritiva de referrer) e nenhum achado Stylelint. Esses valores são dívida legada observada, não uma aprovação para ampliar os problemas.
 
 ```bash
-python3 scripts/check_frontend_governance.py --update-baseline
+npm run lint:frontend:ratchet
 ```
+
+Não aumente limites manualmente para acomodar achados novos. Revise e corrija a regressão antes de atualizar a baseline.
 
 As verificações semânticas operam sobre HTML/Jinja literal. HTML gerado dinamicamente por JavaScript deve receber auditoria própria/teste de componente; scripts inline ainda não extraídos também não entram no ESLint. A extração gradual para módulos externos permite ampliar a cobertura sem reescrever telas legadas.
 

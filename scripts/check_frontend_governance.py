@@ -261,6 +261,14 @@ def regressions(baseline: dict, current: dict) -> list[tuple[str, str, int, int]
     return changes
 
 
+def ratchet_baseline(baseline: dict, current: dict) -> tuple[dict | None, list[tuple[str, str, int, int]]]:
+    """Return a reduced baseline only when no file/rule limit increases."""
+    problems = regressions(baseline, current)
+    if problems:
+        return None, problems
+    return _normalize(current), []
+
+
 def totals(data: dict) -> Counter:
     result = Counter()
     for key, rules in _normalize(data).items():
@@ -270,7 +278,13 @@ def totals(data: dict) -> Counter:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--update-baseline", action="store_true", help="atualiza a linha de base após revisão manual dos achados")
+    parser.add_argument(
+        "--ratchet-baseline",
+        "--update-baseline",
+        dest="ratchet_baseline",
+        action="store_true",
+        help="reduz a baseline somente quando nenhum limite por arquivo/regra aumentar",
+    )
     args = parser.parse_args()
 
     try:
@@ -279,9 +293,19 @@ def main() -> int:
         print(f"ERRO: {exc}", file=sys.stderr)
         return 2
 
-    if args.update_baseline:
-        BASELINE_PATH.write_text(json.dumps(current, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"Baseline atualizado: {BASELINE_PATH.relative_to(ROOT)}")
+    if args.ratchet_baseline:
+        if not BASELINE_PATH.exists():
+            print(f"ERRO: baseline ausente: {BASELINE_PATH.relative_to(ROOT)}", file=sys.stderr)
+            return 2
+        baseline = json.loads(BASELINE_PATH.read_text(encoding="utf-8"))
+        reduced, problems = ratchet_baseline(baseline, current)
+        if problems:
+            print("Redução da baseline recusada: os limites não podem aumentar:")
+            for file_key, rule, before, after in problems:
+                print(f"- {file_key} [{rule}]: {before} → {after}")
+            return 1
+        BASELINE_PATH.write_text(json.dumps(reduced, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"Baseline reduzida de modo monotônico: {BASELINE_PATH.relative_to(ROOT)}")
         print("Achados atuais: " + ", ".join(f"{tool}={count}" for tool, count in sorted(totals(current).items())))
         return 0
 
