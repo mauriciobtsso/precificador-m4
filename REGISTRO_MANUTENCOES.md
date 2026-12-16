@@ -2737,3 +2737,18 @@ A revisão foi sem alteração de rotas, handlers, payloads ou contrato de confi
 - `pytest -q` — **175 testes aprovados**, com o mesmo aviso não bloqueante.
 
 A fase P4 — inventário de CDNs, versões duplicadas, URLs externas, SRI e CSP — permanece fora desta etapa e não foi iniciada.
+
+
+## 16/12/2026 — Fase P3, décima nona entrega: refinamento do comparador e filtros de notificações
+
+Foi realizada uma segunda auditoria nos itens do comparador e dos filtros de notificações, preservando as correções já registradas e acrescentando apenas os pontos residuais identificados.
+
+No comparador (`app/loja/templates/loja/comparador.html`), o campo de busca recebeu label explícito, `aria-describedby`, `aria-controls` e atualização de `aria-expanded` conforme o dropdown abre e fecha. Os resultados dinâmicos passaram a usar `role="option"`, foco por teclado e ativação por Enter ou Espaço, sem alterar o endpoint ou o fluxo de seleção. O estado de carregamento e a mensagem de nenhum resultado passaram a ser anunciados; os botões de remoção continuam com `type="button"`, nome específico do produto e o símbolo `×` decorativo.
+
+Nos filtros de notificações (`app/templates/notificacoes_v2.html`), os quatro campos passaram a referenciar uma orientação comum por `aria-describedby`. A tabela e os estados de carregamento/vazio passaram a expor `aria-busy` e regiões de status, e o ícone inserido após marcar uma notificação como lida permanece decorativo. O rótulo existente da ação dinâmica foi preservado para manter o contrato de regressão já coberto.
+
+### Validações
+
+- `node --check` dos scripts extraídos dos templates — aprovado.
+- `git diff --check` — aprovado.
+- `pytest -q tests/test_pagespeed_regressions.py tests/test_comparador_helpers.py` — **44 testes aprovados**, com o aviso esperado do Flask-Limiter.

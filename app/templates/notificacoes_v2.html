@@ -110,10 +110,11 @@
 
     <!-- Barra de Filtros -->
     <div class="filter-bar">
-        <form id="filtrosForm" class="row g-2 align-items-center">
+        <form id="filtrosForm" class="row g-2 align-items-center" aria-describedby="filtros-notificacoes-ajuda">
+            <p id="filtros-notificacoes-ajuda" class="visually-hidden">Use os filtros para atualizar a lista de notificações por tipo, nível, status ou texto.</p>
             <div class="col-md-2">
                 <label class="visually-hidden" for="filtro-notificacao-tipo">Tipo de notificação</label>
-                <select id="filtro-notificacao-tipo" name="tipo" class="form-select form-select-sm">
+                <select id="filtro-notificacao-tipo" aria-describedby="filtros-notificacoes-ajuda" name="tipo" class="form-select form-select-sm">
                     <option value="">Todos Tipos</option>
                     <option value="documento">Documento</option>
                     <option value="arma">Arma</option>
@@ -122,7 +123,7 @@
             </div>
             <div class="col-md-2">
                 <label class="visually-hidden" for="filtro-notificacao-nivel">Nível da notificação</label>
-                <select id="filtro-notificacao-nivel" name="nivel" class="form-select form-select-sm">
+                <select id="filtro-notificacao-nivel" aria-describedby="filtros-notificacoes-ajuda" name="nivel" class="form-select form-select-sm">
                     <option value="">Todos Níveis</option>
                     <option value="alto">Alto</option>
                     <option value="médio">Médio</option>
@@ -131,7 +132,7 @@
             </div>
             <div class="col-md-2">
                 <label class="visually-hidden" for="filtro-notificacao-status">Status da notificação</label>
-                <select id="filtro-notificacao-status" name="status" class="form-select form-select-sm">
+                <select id="filtro-notificacao-status" aria-describedby="filtros-notificacoes-ajuda" name="status" class="form-select form-select-sm">
                     <option value="">Status</option>
                     <option value="enviado">Não Lidas</option>
                     <option value="lido">Lidas</option>
@@ -139,7 +140,7 @@
             </div>
             <div class="col-md-4">
                 <label class="visually-hidden" for="filtro-notificacao-busca">Buscar notificações</label>
-                <input id="filtro-notificacao-busca" type="text" name="q" class="form-control form-control-sm" placeholder="Buscar por cliente ou mensagem..." autocomplete="off">
+                <input id="filtro-notificacao-busca" type="text" aria-describedby="filtros-notificacoes-ajuda" name="q" class="form-control form-control-sm" placeholder="Buscar por cliente ou mensagem..." autocomplete="off">
             </div>
             <div class="col-md-2">
                 <button type="submit" class="btn btn-dark btn-sm w-100">
@@ -152,7 +153,7 @@
     <!-- Tabela de Resultados -->
     <div class="notif-card">
         <div class="table-responsive">
-            <table class="table table-notif mb-0" id="tabelaNotificacoes">
+            <table class="table table-notif mb-0" id="tabelaNotificacoes" aria-busy="true">
                 <thead>
                     <tr>
                         <th style="width: 15%;">Data</th>
@@ -186,7 +187,8 @@ document.addEventListener("DOMContentLoaded", function() {
     var btnReload = document.querySelector("#btnReload");
 
     function carregarNotificacoes() {
-        tabela.innerHTML = '<tr><td colspan="6" class="text-center py-5"><div class="spinner-border spinner-border-sm text-muted me-2"></div>Carregando...</td></tr>';
+        tabela.setAttribute('aria-busy', 'true');
+        tabela.innerHTML = '<tr><td colspan="6" class="text-center py-5" role="status" aria-live="polite"><div class="spinner-border spinner-border-sm text-muted me-2" aria-hidden="true"></div>Carregando...</td></tr>';
         
         var formData = new FormData(form);
         var params = new URLSearchParams();
@@ -205,7 +207,8 @@ document.addEventListener("DOMContentLoaded", function() {
 
     function renderizarTabela(notificacoes) {
         if (!notificacoes || notificacoes.length === 0) {
-            tabela.innerHTML = '<tr><td colspan="6" class="text-center py-5 text-muted"><i class="fas fa-bell-slash d-block mb-2 fa-2x"></i>Nenhuma notificação encontrada.</td></tr>';
+            tabela.innerHTML = '<tr><td colspan="6" class="text-center py-5 text-muted" role="status" aria-live="polite"><i class="fas fa-bell-slash d-block mb-2 fa-2x" aria-hidden="true"></i>Nenhuma notificação encontrada.</td></tr>';
+            tabela.setAttribute('aria-busy', 'false');
             return;
         }
 
@@ -228,6 +231,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     '</tr>';
         }
         tabela.innerHTML = html;
+        tabela.setAttribute('aria-busy', 'false');
 
         // Bind eventos
         var botoes = document.querySelectorAll(".btn-marcar-lida");
@@ -247,7 +251,7 @@ document.addEventListener("DOMContentLoaded", function() {
             if (xhr.readyState === 4 && xhr.status === 200) {
                 row.className = 'notif-row-read';
                 row.querySelector("td:nth-child(5)").innerHTML = '<span class="badge badge-notif bg-light text-muted">Lida</span>';
-                row.querySelector("td:nth-child(6)").innerHTML = '<i class="fas fa-check-double text-success"></i>';
+                row.querySelector("td:nth-child(6)").innerHTML = '<i class="fas fa-check-double text-success" aria-hidden="true"></i>';
                 atualizarSino();
             }
         };

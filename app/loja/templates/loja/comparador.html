@@ -608,19 +608,23 @@
             </div>
             <div class="p-3 p-md-4">
                 <div class="search-input-wrapper">
+                    <label class="visually-hidden" for="search-input">Buscar armamentos para comparação</label>
                     <input type="text" 
                            id="search-input" 
                            class="search-input-pro" 
                            placeholder="Digite código, modelo ou marca..."
-                           autocomplete="off">
+                           autocomplete="off"
+                           aria-controls="results-dropdown"
+                           aria-expanded="false"
+                           aria-describedby="comparador-busca-ajuda">
                     <svg class="icon-search" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
                     
-                    <div class="results-dropdown-pro" id="results-dropdown"></div>
+                    <div class="results-dropdown-pro" id="results-dropdown" role="listbox" aria-label="Resultados de armamentos"></div>
                 </div>
                 
-                <small class="text-muted d-flex align-items-start align-items-md-center mt-3" style="font-size: 0.85rem;">
+                <small id="comparador-busca-ajuda" class="text-muted d-flex align-items-start align-items-md-center mt-3" style="font-size: 0.85rem;">
                     <svg class="icon-professional mt-1 mt-md-0" style="width: 14px; height: 14px; min-width: 14px;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
@@ -693,7 +697,7 @@
     </div>
 </section>
 
-<div id="loading" class="loading-pro" style="display: none;">
+<div id="loading" class="loading-pro" style="display: none;" role="status" aria-live="polite">
     <div class="spinner-pro"></div>
     <p class="mt-3 mt-md-4" style="font-size: 14px;">Processando parâmetros e consultando base de dados...</p>
 </div>
@@ -724,6 +728,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         if (termo.length < 2) {
             resultsDropdown.classList.remove('show');
+            searchInput.setAttribute('aria-expanded', 'false');
             return;
         }
         
@@ -738,9 +743,11 @@ document.addEventListener('DOMContentLoaded', function() {
             if (data.produtos && data.produtos.length > 0) {
                 renderResultados(data.produtos);
                 resultsDropdown.classList.add('show');
+                searchInput.setAttribute('aria-expanded', 'true');
             } else {
-                resultsDropdown.innerHTML = '<div class="p-3 text-center text-muted" style="font-weight: 500; font-size: 14px;">Nenhum armamento localizado no acervo.</div>';
+                resultsDropdown.innerHTML = '<div class="p-3 text-center text-muted" role="status" aria-live="polite" style="font-weight: 500; font-size: 14px;">Nenhum armamento localizado no acervo.</div>';
                 resultsDropdown.classList.add('show');
+                searchInput.setAttribute('aria-expanded', 'true');
             }
         } catch (e) {
             console.error(e);
@@ -749,7 +756,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     function renderResultados(produtos) {
         resultsDropdown.innerHTML = produtos.map(p => `
-            <div class="result-item-pro" data-id="${p.id}">
+            <div class="result-item-pro" data-id="${p.id}" role="option" tabindex="0" aria-label="Adicionar ${p.nome} ao comparador">
                 <img src="${p.foto}" data-fallback="${p.foto_fallback || ''}" alt="${p.nome}" onerror="if(this.dataset.fallback && !this.dataset.fallbackUsed){this.dataset.fallbackUsed='1';this.src=this.dataset.fallback;}else{this.onerror=null;this.src='/static/img/sem-foto.jpg';}">
                 <div class="result-info-pro">
                     <div class="result-name-pro">${p.nome}</div>
@@ -760,10 +767,17 @@ document.addEventListener('DOMContentLoaded', function() {
         `).join('');
         
         resultsDropdown.querySelectorAll('.result-item-pro').forEach(el => {
-            el.addEventListener('click', function() {
+            const selecionar = function() {
                 const id = parseInt(this.dataset.id);
                 const prod = produtos.find(p => p.id === id);
                 adicionar(prod);
+            };
+            el.addEventListener('click', selecionar);
+            el.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    selecionar.call(this);
+                }
             });
         });
     }
@@ -784,6 +798,7 @@ document.addEventListener('DOMContentLoaded', function() {
         
         searchInput.value = '';
         resultsDropdown.classList.remove('show');
+        searchInput.setAttribute('aria-expanded', 'false');
     }
     
     function remover(id) {
@@ -824,6 +839,7 @@ document.addEventListener('DOMContentLoaded', function() {
     document.addEventListener('click', function(e) {
         if (!searchInput.contains(e.target) && !resultsDropdown.contains(e.target)) {
             resultsDropdown.classList.remove('show');
+            searchInput.setAttribute('aria-expanded', 'false');
         }
     });
     
