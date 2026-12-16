@@ -430,8 +430,11 @@ def test_admin_components_have_explicit_states_and_accessible_buttons():
         assert f'id="{submenu}"' in base
         assert 'aria-expanded=' in base
     assert 'aria-label="Alternar tema"' in dashboard
+    assert 'id="toggleTheme"' in dashboard
+    assert dashboard.count('aria-label="Alternar tema"') == 2
     assert 'aria-controls="dashboardUserMenuItems"' in dashboard
     assert 'aria-labelledby="dashboardUserMenu"' in dashboard
+    assert 'aria-label="Fechar aviso"' in base
     assert 'aria-label="Fechar aviso"' in admin_base
     assert integrations.count('aria-label="Mostrar ou ocultar') == 4
     assert 'aria-label="Fechar aviso"' in integrations

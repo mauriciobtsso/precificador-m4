@@ -2669,3 +2669,12 @@ No detalhe público de produto, o gatilho “Ver todas as formas de parcelamento
 A alteração mantém o fluxo Bootstrap, o cálculo e a apresentação das opções de pagamento, sem modificar regras financeiras, rotas ou identidade visual. Foi adicionado teste regressivo para garantir os relacionamentos entre gatilho, modal e título.
 
 Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'installment_modal'` — **1 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **37 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, décima terceira entrega: alertas administrativos e tema mobile
+
+O alerta fechável do layout administrativo principal passou a ter `aria-label="Fechar aviso"`. O botão de alternância de tema exibido no dashboard mobile recebeu `type="button"` e `aria-label="Alternar tema"`, alinhando seus estados semânticos ao controle equivalente para desktop.
+
+A alteração não modifica a lógica de tema, o comportamento dos alertas, a aparência ou os contratos da aplicação. O teste regressivo administrativo foi ampliado para cobrir os dois controles móveis e o alerta principal.
+
+Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'admin or dashboard'` — **3 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **37 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.
