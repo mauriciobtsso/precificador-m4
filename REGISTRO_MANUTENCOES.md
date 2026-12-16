@@ -2651,3 +2651,12 @@ O painel administrativo recebeu uma revisão incremental dos controles interativ
 Os botões que alternam a visibilidade de tokens e chaves de integração também receberam nomes acessíveis específicos, mantendo `type="button"`, os handlers existentes e o comportamento visual. Não foram alteradas rotas, nomes enviados por formulários, regras de negócio ou paleta M4 Tática. Foi adicionado teste regressivo estático para os estados e relacionamentos administrativos.
 
 Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'admin or dashboard or bootstrap'` — **4 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **36 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, décima primeira entrega: modais e alertas da conta pública
+
+Nos componentes interativos da área pública da conta, os alertas e botões de fechamento de documentos e endereços passaram a usar nomes acessíveis em português (`Fechar aviso` e `Fechar`). O modal de novo endereço passou a declarar `aria-labelledby` para seu título, enquanto o gatilho recebeu `type="button"` e `aria-controls` explícito.
+
+A alteração mantém o comportamento Bootstrap, as rotas, os campos enviados, a busca de CEP e a identidade visual existentes. Foi ampliado o teste regressivo dos componentes Bootstrap públicos para cobrir os relacionamentos do modal e os nomes acessíveis dos fechamentos.
+
+Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'store_bootstrap or customer_documents'` — **2 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **36 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.

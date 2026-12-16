@@ -392,11 +392,19 @@ def test_checkout_form_has_associated_labels_and_payment_tab_states():
 def test_store_bootstrap_components_expose_focus_and_aria_relationships():
     base = (ROOT / "app/loja/templates/loja/base.html").read_text(encoding="utf-8")
     documents = (ROOT / "app/loja/templates/loja/cliente/documentos.html").read_text(encoding="utf-8")
+    addresses = (ROOT / "app/loja/templates/loja/cliente/enderecos.html").read_text(encoding="utf-8")
     assert 'data-bs-target="#navMobileMenu"' in base
     assert 'aria-controls="navMobileMenu"' in base
     assert 'id="navMobileMenu"' in base
     assert 'aria-labelledby="modalUploadLabel"' in documents
     assert 'id="modalUploadLabel"' in documents
+    assert 'aria-label="Fechar aviso"' in documents
+    assert 'aria-label="Fechar"' in documents
+    assert 'aria-controls="modalNovoEndereco"' in addresses
+    assert 'aria-labelledby="modalNovoEnderecoLabel"' in addresses
+    assert 'id="modalNovoEnderecoLabel"' in addresses
+    assert 'aria-label="Fechar aviso"' in addresses
+    assert 'aria-label="Fechar"' in addresses
     for panel_id, tab_id in (("docPanel", "doc-tab"), ("armaPanel", "arma-tab")):
         assert f'aria-controls="{panel_id}"' in documents
         assert f'aria-labelledby="{tab_id}"' in documents

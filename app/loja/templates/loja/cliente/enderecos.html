@@ -8,7 +8,7 @@
         <h4 class="fw-black mb-0">MEUS ENDEREÇOS</h4>
         <p class="text-muted mb-0 small">Gerencie seus locais de entrega e faturamento.</p>
     </div>
-    <button class="btn btn-dark btn-sm fw-bold px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalNovoEndereco">
+    <button class="btn btn-dark btn-sm fw-bold px-3 shadow-sm" type="button" data-bs-toggle="modal" data-bs-target="#modalNovoEndereco" aria-controls="modalNovoEndereco">
         <i class="bi bi-plus-lg me-1"></i> NOVO ENDEREÇO
     </button>
 </div>
@@ -18,7 +18,7 @@
         {% for category, message in messages %}
             <div class="alert alert-{{ category }} alert-dismissible fade show small shadow-sm border-0" role="alert">
                 {{ message }}
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar aviso"></button>
             </div>
         {% endfor %}
     {% endif %}
@@ -68,12 +68,12 @@
 </div>
 
 <!-- Modal Novo Endereço -->
-<div class="modal fade" id="modalNovoEndereco" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modalNovoEndereco" tabindex="-1" aria-labelledby="modalNovoEnderecoLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-dark text-white py-2">
-                <h6 class="modal-title fw-bold"><i class="bi bi-geo-alt me-2"></i>ADICIONAR ENDEREÇO</h6>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h6 class="modal-title fw-bold" id="modalNovoEnderecoLabel"><i class="bi bi-geo-alt me-2"></i>ADICIONAR ENDEREÇO</h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
             </div>
             <form action="{{ url_for('loja.novo_endereco') }}" method="POST">
                 <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
