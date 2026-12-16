@@ -2832,3 +2832,16 @@ Foi adicionado teste regressivo para garantir que os templates base administrati
 
 - `git diff --check` — aprovado.
 - `pytest -q tests/test_pagespeed_regressions.py` — **46 testes aprovados**, com o aviso esperado do Flask-Limiter.
+
+## 16/12/2026 — Fase P4, terceiro bloco: assets locais na impressão de vendas
+
+O template ativo `app/vendas/templates/vendas/print_documento.html` deixou de carregar Bootstrap 5.3.0 e Font Awesome 6.0 por CDN. As referências foram substituídas pelos assets locais já versionados em `app/static/vendor/bootstrap` e `app/static/vendor/fontawesome`, mantendo o layout, as classes de impressão e o fluxo de visualização/impressão existentes.
+
+O ícone de impressão também foi marcado como decorativo (`aria-hidden="true"`), pois o botão já possui texto visível. Nenhuma rota, payload ou contrato de vendas foi alterado.
+
+Foi adicionado teste regressivo para impedir o retorno dos CDNs externos nesse template e confirmar os caminhos locais.
+
+### Validações
+
+- `git diff --check` — aprovado.
+- `pytest -q tests/test_pagespeed_regressions.py` — **47 testes aprovados**, com o aviso esperado do Flask-Limiter.

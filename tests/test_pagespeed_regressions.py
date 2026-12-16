@@ -758,3 +758,11 @@ def test_phase4_admin_bases_use_local_bootstrap_and_fontawesome_assets():
         assert "cdnjs.cloudflare.com/ajax/libs/font-awesome/" not in source
     assert "vendor/bootstrap/bootstrap.bundle.min.js" in base
     assert "cdn.jsdelivr.net/npm/bootstrap@" not in base
+
+
+def test_phase4_sales_print_template_uses_local_assets():
+    print_template = (ROOT / "app/vendas/templates/vendas/print_documento.html").read_text(encoding="utf-8")
+    assert "vendor/bootstrap/bootstrap.min.css" in print_template
+    assert "vendor/fontawesome/css/all.min.css" in print_template
+    assert "cdn.jsdelivr.net/npm/bootstrap@" not in print_template
+    assert "cdnjs.cloudflare.com/ajax/libs/font-awesome/" not in print_template
