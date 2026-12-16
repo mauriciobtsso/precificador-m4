@@ -1,0 +1,646 @@
+{
+  "djlint:app/admin/templates/admin/configuracao_form.html": {
+    "H029": 1
+  },
+  "djlint:app/admin/templates/admin/configuracoes.html": {
+    "H029": 3
+  },
+  "djlint:app/admin/templates/admin/documento_form.html": {
+    "H029": 1
+  },
+  "djlint:app/admin/templates/admin/usuario_form.html": {
+    "H029": 1
+  },
+  "djlint:app/catalogo/templates/catalogo/base.html": {
+    "H023": 1,
+    "H043": 1
+  },
+  "djlint:app/catalogo/templates/catalogo/index.html": {
+    "H043": 3,
+    "J004": 3,
+    "T002": 1
+  },
+  "djlint:app/catalogo/templates/catalogo/produto.html": {
+    "H043": 6,
+    "J004": 1,
+    "T002": 1,
+    "T032": 1
+  },
+  "djlint:app/certidoes/templates/certidoes/_badges.html": {
+    "H014": 1
+  },
+  "djlint:app/clientes/templates/clientes/_contatos.html": {
+    "H029": 2,
+    "H043": 1
+  },
+  "djlint:app/clientes/templates/clientes/_enderecos.html": {
+    "H029": 2,
+    "H043": 1
+  },
+  "djlint:app/clientes/templates/clientes/abas/armas.html": {
+    "H015": 1,
+    "H029": 3,
+    "H043": 1
+  },
+  "djlint:app/clientes/templates/clientes/abas/armas_editar.html": {
+    "H029": 1
+  },
+  "djlint:app/clientes/templates/clientes/abas/armas_nova.html": {
+    "H029": 1
+  },
+  "djlint:app/clientes/templates/clientes/abas/cnh.html": {
+    "H029": 2
+  },
+  "djlint:app/clientes/templates/clientes/abas/comunicacoes.html": {
+    "H029": 1
+  },
+  "djlint:app/clientes/templates/clientes/abas/cr.html": {
+    "H029": 2
+  },
+  "djlint:app/clientes/templates/clientes/abas/documentos.html": {
+    "H029": 2,
+    "H043": 3,
+    "T002": 1
+  },
+  "djlint:app/clientes/templates/clientes/abas/documentos_editar.html": {
+    "H029": 1
+  },
+  "djlint:app/clientes/templates/clientes/abas/documentos_novo.html": {
+    "H029": 1
+  },
+  "djlint:app/clientes/templates/clientes/abas/informacoes.html": {
+    "H029": 4,
+    "H043": 2,
+    "H053": 1
+  },
+  "djlint:app/clientes/templates/clientes/abas/processos.html": {
+    "H029": 1
+  },
+  "djlint:app/clientes/templates/clientes/abas/rg.html": {
+    "H029": 2
+  },
+  "djlint:app/clientes/templates/clientes/contatos_modal.html": {
+    "H029": 1,
+    "J018": 1
+  },
+  "djlint:app/clientes/templates/clientes/detalhe.html": {
+    "H029": 5,
+    "H043": 2
+  },
+  "djlint:app/clientes/templates/clientes/editar.html": {
+    "H029": 1
+  },
+  "djlint:app/clientes/templates/clientes/editar_contato.html": {
+    "H029": 1
+  },
+  "djlint:app/clientes/templates/clientes/editar_endereco.html": {
+    "H014": 1,
+    "H029": 1
+  },
+  "djlint:app/clientes/templates/clientes/editar_processo.html": {
+    "H029": 1
+  },
+  "djlint:app/clientes/templates/clientes/index.html": {
+    "H023": 2,
+    "H029": 1
+  },
+  "djlint:app/clientes/templates/clientes/novo.html": {
+    "H014": 1,
+    "H029": 1
+  },
+  "djlint:app/clientes/templates/clientes/novo_processo.html": {
+    "H029": 1
+  },
+  "djlint:app/compras/templates/compras/importar.html": {
+    "H029": 1,
+    "H043": 1
+  },
+  "djlint:app/compras/templates/compras/view.html": {
+    "H029": 1,
+    "H043": 2
+  },
+  "djlint:app/estoque/templates/estoque/armas/form.html": {
+    "H029": 1
+  },
+  "djlint:app/estoque/templates/estoque/armas/index.html": {
+    "H043": 3
+  },
+  "djlint:app/estoque/templates/estoque/armas/listar.html": {
+    "H015": 4,
+    "H029": 2
+  },
+  "djlint:app/estoque/templates/estoque/armas/modal_detalhe.html": {
+    "H013": 1,
+    "H043": 2
+  },
+  "djlint:app/estoque/templates/estoque/armas_listar.html": {
+    "H008": 1,
+    "T002": 1
+  },
+  "djlint:app/estoque/templates/estoque/index.html": {
+    "H008": 13,
+    "T002": 1,
+    "T027": 3
+  },
+  "djlint:app/estoque/templates/estoque/municoes/form.html": {
+    "H029": 1
+  },
+  "djlint:app/estoque/templates/estoque/municoes/gerenciar.html": {
+    "H029": 1,
+    "H043": 3
+  },
+  "djlint:app/estoque/templates/estoque/municoes/index.html": {
+    "H043": 3
+  },
+  "djlint:app/estoque/templates/estoque/municoes/inventario.html": {
+    "H043": 1
+  },
+  "djlint:app/estoque/templates/estoque/municoes/inventario_detalhe.html": {
+    "H015": 3,
+    "H043": 3
+  },
+  "djlint:app/estoque/templates/estoque/municoes/modal_detalhe.html": {
+    "H013": 1
+  },
+  "djlint:app/estoque/templates/estoque/municoes_listar.html": {
+    "H008": 1,
+    "T002": 1
+  },
+  "djlint:app/estoque/templates/estoque/nao_controlados/form.html": {
+    "H029": 1
+  },
+  "djlint:app/estoque/templates/estoque/nao_controlados/index.html": {
+    "H043": 3
+  },
+  "djlint:app/estoque/templates/estoque/nao_controlados_listar.html": {
+    "H008": 1,
+    "T002": 1
+  },
+  "djlint:app/estoque/templates/estoque/pces/form.html": {
+    "H029": 1
+  },
+  "djlint:app/estoque/templates/estoque/pces/index.html": {
+    "H043": 3
+  },
+  "djlint:app/estoque/templates/estoque/pces_listar.html": {
+    "H008": 1,
+    "T002": 1
+  },
+  "djlint:app/importacoes/templates/importacoes/listar.html": {
+    "H023": 4
+  },
+  "djlint:app/loja/templates/loja/_card_produto 2.html": {
+    "H043": 1
+  },
+  "djlint:app/loja/templates/loja/_card_produto.html": {
+    "H043": 1
+  },
+  "djlint:app/loja/templates/loja/auth/cadastro.html": {
+    "H029": 1,
+    "T002": 1
+  },
+  "djlint:app/loja/templates/loja/auth/login.html": {
+    "H029": 1,
+    "T002": 1
+  },
+  "djlint:app/loja/templates/loja/base.html": {
+    "H029": 1
+  },
+  "djlint:app/loja/templates/loja/categoria.html": {
+    "T002": 2
+  },
+  "djlint:app/loja/templates/loja/cliente/dashboard.html": {
+    "T002": 1
+  },
+  "djlint:app/loja/templates/loja/cliente/documentos.html": {
+    "H029": 4,
+    "T002": 1
+  },
+  "djlint:app/loja/templates/loja/cliente/enderecos.html": {
+    "H029": 2,
+    "T002": 1
+  },
+  "djlint:app/loja/templates/loja/cliente/pedido_detalhe.html": {
+    "T002": 1
+  },
+  "djlint:app/loja/templates/loja/cliente/pedidos.html": {
+    "T002": 1
+  },
+  "djlint:app/loja/templates/loja/fale_conosco.html": {
+    "T002": 1
+  },
+  "djlint:app/loja/templates/loja/index.html": {
+    "T002": 4
+  },
+  "djlint:app/loja/templates/loja/links_uteis.html": {
+    "T002": 1
+  },
+  "djlint:app/loja/templates/loja/pagina_institucional.html": {
+    "T002": 1
+  },
+  "djlint:app/loja/templates/loja/perguntas_frequentes.html": {
+    "T002": 1
+  },
+  "djlint:app/loja/templates/loja/produto_detalhe.html": {
+    "T002": 3
+  },
+  "djlint:app/loja_admin/templates/loja_admin/auditoria_loja.html": {
+    "J018": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/banners/form.html": {
+    "H013": 3,
+    "H014": 1,
+    "H029": 1,
+    "H056": 2,
+    "T002": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/banners/lista.html": {
+    "H013": 1,
+    "T002": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/configuracoes.html": {
+    "H029": 1,
+    "T002": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/faqs/form.html": {
+    "T002": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/faqs/lista.html": {
+    "T002": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/index.html": {
+    "H023": 6,
+    "T002": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/integracoes.html": {
+    "H014": 1,
+    "H029": 1,
+    "T002": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/links_uteis/form.html": {
+    "H015": 1,
+    "H029": 1,
+    "T002": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/links_uteis/lista.html": {
+    "H029": 1,
+    "T002": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/paginas/form.html": {
+    "H029": 1,
+    "T002": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/paginas/lista.html": {
+    "T002": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/pedidos/detalhe.html": {
+    "H029": 1,
+    "T002": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/pedidos/imprimir.html": {
+    "H015": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/pedidos/lista.html": {
+    "H029": 1,
+    "T002": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/taxas_link/form.html": {
+    "H029": 1,
+    "T002": 1
+  },
+  "djlint:app/loja_admin/templates/loja_admin/taxas_link/lista.html": {
+    "H029": 1,
+    "T002": 1
+  },
+  "djlint:app/produtos/categorias/templates/categorias/categoria_form.html": {
+    "H015": 3,
+    "H029": 1
+  },
+  "djlint:app/produtos/categorias/templates/categorias/categorias.html": {
+    "H015": 2
+  },
+  "djlint:app/produtos/configs/templates/produtos_configs/index.html": {
+    "H015": 3,
+    "H043": 3
+  },
+  "djlint:app/produtos/templates/produtos/_lista.html": {
+    "H029": 1,
+    "H043": 9
+  },
+  "djlint:app/produtos/templates/produtos/form.html": {
+    "H029": 1
+  },
+  "djlint:app/produtos/templates/produtos/form/includes/_header.html": {
+    "H029": 1
+  },
+  "djlint:app/produtos/templates/produtos/form/produto_form.html": {
+    "H014": 1,
+    "H029": 1
+  },
+  "djlint:app/produtos/templates/produtos/importar.html": {
+    "H029": 2
+  },
+  "djlint:app/produtos/templates/produtos/index.html": {
+    "H015": 1,
+    "H029": 1,
+    "H043": 4,
+    "T002": 2
+  },
+  "djlint:app/produtos/templates/produtos/modais/modal_configs.html": {
+    "H043": 2
+  },
+  "djlint:app/produtos/templates/produtos/modal_visualizar.html": {
+    "H043": 2,
+    "J004": 1
+  },
+  "djlint:app/static/404.html": {
+    "H030": 1
+  },
+  "djlint:app/templates/base - 13102025 0945.html": {
+    "H014": 1
+  },
+  "djlint:app/templates/configuracao_form.html": {
+    "H029": 1
+  },
+  "djlint:app/templates/configuracoes.html": {
+    "H029": 3
+  },
+  "djlint:app/templates/dashboard_v2.html": {
+    "H043": 1,
+    "J018": 1
+  },
+  "djlint:app/templates/esqueci_senha.html": {
+    "H029": 1
+  },
+  "djlint:app/templates/importar.html": {
+    "H029": 1
+  },
+  "djlint:app/templates/login.html": {
+    "H029": 1
+  },
+  "djlint:app/templates/notificacoes.html": {
+    "H043": 1
+  },
+  "djlint:app/templates/parcelamento_index.html": {
+    "H029": 1
+  },
+  "djlint:app/templates/parcelamento_rapido.html": {
+    "H029": 1
+  },
+  "djlint:app/templates/pedidos/listar.html": {
+    "H015": 2
+  },
+  "djlint:app/templates/pedidos/novo.html": {
+    "H015": 3,
+    "H029": 1
+  },
+  "djlint:app/templates/taxa_form.html": {
+    "H029": 1
+  },
+  "djlint:app/templates/usuario_form.html": {
+    "H029": 1
+  },
+  "djlint:app/vendas/templates/vendas/detalhe.html": {
+    "H029": 1,
+    "H043": 8
+  },
+  "djlint:app/vendas/templates/vendas/index.html": {
+    "H023": 4
+  },
+  "djlint:app/vendas/templates/vendas/pdv_form.html": {
+    "H043": 4
+  },
+  "djlint:app/vendas/templates/vendas/print_documento.html": {
+    "H043": 2
+  },
+  "eslint:app/static/js/alertas.js": {
+    "parse-error": 1
+  },
+  "eslint:app/static/js/armas.js": {
+    "no-unused-vars": 1
+  },
+  "eslint:app/static/js/clientes.js": {
+    "no-empty": 1,
+    "no-unused-vars": 1
+  },
+  "eslint:app/static/js/dashboard.js": {
+    "no-unused-vars": 1
+  },
+  "eslint:app/static/js/documentos.js": {
+    "no-unused-vars": 1
+  },
+  "eslint:app/static/js/enderecos.js": {
+    "no-empty": 1,
+    "no-unused-vars": 1
+  },
+  "eslint:app/static/js/notificacoes.js": {
+    "no-unused-vars": 1
+  },
+  "eslint:app/static/js/p6-rum.js": {
+    "no-unused-vars": 1
+  },
+  "eslint:app/static/js/produtos_autosave.js": {
+    "no-undef": 2
+  },
+  "eslint:app/static/js/produtos_form.js": {
+    "no-empty": 7,
+    "no-undef": 9,
+    "no-unused-vars": 10,
+    "no-useless-assignment": 1
+  },
+  "eslint:app/static/js/venda_form.js": {
+    "no-undef": 1,
+    "no-useless-assignment": 1
+  },
+  "eslint:app/vendas/static/vendas/pdv_script.js": {
+    "parse-error": 1
+  },
+  "semantic:app/admin/templates/admin/documento_form.html": {
+    "form-control-label": 2
+  },
+  "semantic:app/admin/templates/admin/nfe_conferencia.html": {
+    "form-control-label": 2
+  },
+  "semantic:app/alertas/templates/alertas.html": {
+    "form-control-label": 5
+  },
+  "semantic:app/carrinho/templates/carrinho/checkout.html": {
+    "cdn-referrerpolicy": 1
+  },
+  "semantic:app/carrinho/templates/carrinho/sucesso.html": {
+    "img-dimensions": 1
+  },
+  "semantic:app/catalogo/templates/catalogo/index.html": {
+    "img-dimensions": 4
+  },
+  "semantic:app/catalogo/templates/catalogo/produto.html": {
+    "img-dimensions": 3
+  },
+  "semantic:app/certidoes/templates/certidoes/index.html": {
+    "form-control-label": 4
+  },
+  "semantic:app/clientes/templates/clientes/abas/armas.html": {
+    "form-control-label": 11
+  },
+  "semantic:app/clientes/templates/clientes/abas/armas_editar.html": {
+    "form-control-label": 11
+  },
+  "semantic:app/clientes/templates/clientes/abas/comunicacoes.html": {
+    "form-control-label": 2
+  },
+  "semantic:app/clientes/templates/clientes/detalhe.html": {
+    "form-control-label": 4
+  },
+  "semantic:app/clientes/templates/clientes/editar_processo.html": {
+    "form-control-label": 1
+  },
+  "semantic:app/clientes/templates/clientes/form_cliente.html": {
+    "cdn-referrerpolicy": 1,
+    "cdn-sri": 1
+  },
+  "semantic:app/clientes/templates/clientes/index.html": {
+    "form-control-label": 1
+  },
+  "semantic:app/clientes/templates/clientes/novo_processo.html": {
+    "form-control-label": 1
+  },
+  "semantic:app/compras/templates/compras/view.html": {
+    "form-control-label": 2
+  },
+  "semantic:app/estoque/templates/estoque/armas/form.html": {
+    "form-control-label": 9
+  },
+  "semantic:app/estoque/templates/estoque/armas/listar.html": {
+    "form-control-label": 2
+  },
+  "semantic:app/estoque/templates/estoque/armas/modal_detalhe.html": {
+    "img-dimensions": 1
+  },
+  "semantic:app/estoque/templates/estoque/municoes/form.html": {
+    "form-control-label": 7
+  },
+  "semantic:app/estoque/templates/estoque/municoes/gerenciar.html": {
+    "form-control-label": 3
+  },
+  "semantic:app/estoque/templates/estoque/municoes/inventario.html": {
+    "form-control-label": 2
+  },
+  "semantic:app/estoque/templates/estoque/municoes/modal_detalhe.html": {
+    "img-dimensions": 1
+  },
+  "semantic:app/estoque/templates/estoque/municoes/modal_fracionar.html": {
+    "form-control-label": 5
+  },
+  "semantic:app/estoque/templates/estoque/nao_controlados/form.html": {
+    "form-control-label": 6
+  },
+  "semantic:app/estoque/templates/estoque/pces/form.html": {
+    "form-control-label": 6
+  },
+  "semantic:app/importacoes/templates/importacoes/listar.html": {
+    "form-control-label": 3
+  },
+  "semantic:app/loja/templates/loja/cliente/documentos.html": {
+    "form-control-label": 16
+  },
+  "semantic:app/loja/templates/loja/cliente/enderecos.html": {
+    "form-control-label": 7
+  },
+  "semantic:app/loja/templates/loja/cliente/pedido_detalhe.html": {
+    "img-dimensions": 1
+  },
+  "semantic:app/loja/templates/loja/comparador.html": {
+    "cdn-referrerpolicy": 1
+  },
+  "semantic:app/loja/templates/loja/index.html": {
+    "img-dimensions": 1
+  },
+  "semantic:app/loja/templates/loja/produto_detalhe.html": {
+    "img-dimensions": 1
+  },
+  "semantic:app/loja_admin/templates/loja_admin/banners/form.html": {
+    "form-control-label": 4,
+    "img-dimensions": 3
+  },
+  "semantic:app/loja_admin/templates/loja_admin/banners/lista.html": {
+    "img-dimensions": 1
+  },
+  "semantic:app/loja_admin/templates/loja_admin/base_admin.html": {
+    "cdn-referrerpolicy": 1
+  },
+  "semantic:app/loja_admin/templates/loja_admin/configuracoes.html": {
+    "form-control-label": 3
+  },
+  "semantic:app/loja_admin/templates/loja_admin/paginas/form.html": {
+    "form-control-label": 1
+  },
+  "semantic:app/produtos/configs/templates/produtos_configs/index.html": {
+    "img-dimensions": 2
+  },
+  "semantic:app/produtos/templates/produtos/form/produto_form.html": {
+    "cdn-crossorigin": 1,
+    "cdn-referrerpolicy": 1,
+    "cdn-sri": 1
+  },
+  "semantic:app/produtos/templates/produtos/importar.html": {
+    "form-control-label": 1
+  },
+  "semantic:app/produtos/templates/produtos/index.html": {
+    "form-control-label": 7
+  },
+  "semantic:app/produtos/templates/produtos/modal_visualizar.html": {
+    "img-dimensions": 1
+  },
+  "semantic:app/templates/base - 13102025 0945.html": {
+    "cdn-crossorigin": 5,
+    "cdn-referrerpolicy": 5,
+    "cdn-sri": 5,
+    "img-dimensions": 1
+  },
+  "semantic:app/templates/base.html": {
+    "cdn-referrerpolicy": 5,
+    "img-dimensions": 2
+  },
+  "semantic:app/templates/base_auth.html": {
+    "img-dimensions": 1
+  },
+  "semantic:app/templates/cliente_form.html": {
+    "form-control-label": 7
+  },
+  "semantic:app/templates/clientes.html": {
+    "form-control-label": 2
+  },
+  "semantic:app/templates/dashboard - 13102025 0945.html": {
+    "cdn-crossorigin": 1,
+    "cdn-referrerpolicy": 1,
+    "cdn-sri": 1,
+    "cdn-version": 1
+  },
+  "semantic:app/templates/dashboard.html": {
+    "cdn-referrerpolicy": 1
+  },
+  "semantic:app/templates/dashboard_v2.html": {
+    "cdn-referrerpolicy": 1
+  },
+  "semantic:app/templates/esqueci_senha.html": {
+    "img-dimensions": 1
+  },
+  "semantic:app/templates/notificacoes.html": {
+    "form-control-label": 4
+  },
+  "semantic:app/templates/pedidos/novo.html": {
+    "cdn-referrerpolicy": 1
+  },
+  "semantic:app/templates/vendas.html": {
+    "form-control-label": 5
+  },
+  "semantic:app/vendas/templates/vendas/detalhe.html": {
+    "form-control-label": 1
+  },
+  "semantic:app/vendas/templates/vendas/form.html": {
+    "form-control-label": 14
+  },
+  "semantic:app/vendas/templates/vendas/index.html": {
+    "form-control-label": 5
+  }
+}

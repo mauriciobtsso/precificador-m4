@@ -3092,3 +3092,26 @@ Foi adicionado teste regressivo para impedir o retorno desses artefatos ao diret
 - `pytest -q` — **194 testes aprovados**, com 1 aviso não bloqueante já conhecido do Flask-Limiter sobre armazenamento de rate limit em memória.
 - `python3 -m py_compile $(find app migrations tests -type f -name '*.py' | sort)` — aprovado.
 - `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P7, segunda entrega: governança contínua de frontend
+
+Foi criada uma etapa dedicada de GitHub Actions para cada pull request direcionado a `main`, push em `main` e execução manual. As ferramentas de governança são dependências de desenvolvimento separadas do runtime da aplicação. O job instala versões fixadas de DjLint, ESLint e Stylelint e executa também testes isolados do próprio auditor.
+
+A verificação combina lint de templates HTML/Jinja, CSS e JavaScript com auditoria semântica dos templates. São verificados `width`/`height` (ou `aspect-ratio`) nas imagens, nomes acessíveis nos controles de formulários e recursos externos de CDN com versão imutável, SRI SHA-384, `crossorigin="anonymous"` e política restritiva de `referrerpolicy`. Arquivos de terceiros e minificados são excluídos dos linters próprios.
+
+Para não exigir uma reescrita ampla do legado, foi registrada uma baseline por arquivo e regra. O CI impede aumento de achados no mesmo arquivo/regra, enquanto arquivos novos começam sem tolerância. O guia `docs/frontend-governance.md` documenta a revisão Modern Web Guidance, o procedimento excepcional de atualização da baseline e uma matriz de performance/acessibilidade para releases visuais. A checklist correspondente foi adicionada ao template de pull request.
+
+A baseline inicial contém 307 achados DjLint, 42 ESLint (incluindo 2 erros de parsing preexistentes), 226 achados semânticos — 166 controles sem label, 25 imagens sem dimensão, 1 CDN sem versão, 8 sem SRI, 7 sem `crossorigin` e 19 sem política restritiva de referrer — e nenhum achado Stylelint. Esses valores são registrados como dívida preexistente e o pipeline bloqueia regressões; a etapa não alterou rotas, regras de negócio nem os arquivos funcionais da aplicação.
+
+### Validações
+
+- `npm ci` — concluído; auditoria de dependências Node registrou **0 vulnerabilidades**.
+- `npm run lint:frontend` — aprovado, sem aumento de achados em relação à baseline.
+- `python3 -m pytest --noconftest -q tests/test_frontend_governance.py` — **4 testes aprovados**.
+- `python3 -m py_compile $(find app migrations tests scripts -type f -name '*.py' | sort)` — aprovado.
+- `node --check eslint.config.mjs` — aprovado.
+- `git diff --check` — aprovado.
+- A suíte integral da aplicação não foi executada nesta entrega, pois não houve alteração de runtime e o sandbox não tem as dependências funcionais da aplicação instaladas; os testes P7 foram executados isoladamente sem carregar o `conftest.py` geral.
+
+A autorização explícita para commit e push das alterações para `origin/main` foi recebida nesta sessão.

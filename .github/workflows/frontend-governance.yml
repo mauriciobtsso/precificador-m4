@@ -1,0 +1,46 @@
+name: Frontend governance
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-governance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend-governance:
+    name: Lint, accessibility and external assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install governance tools
+        run: |
+          python -m pip install -r requirements-dev.txt
+          npm ci
+
+      - name: Run frontend lint and governance checks
+        run: python scripts/check_frontend_governance.py
+
+      - name: Test governance rules
+        run: python -m pytest --noconftest -q tests/test_frontend_governance.py
