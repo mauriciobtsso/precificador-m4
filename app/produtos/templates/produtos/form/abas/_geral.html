@@ -119,10 +119,11 @@
   <div class="col-12 col-md-8 order-md-1">
     <div class="row g-3">
       <div class="col-12 col-sm-6 col-lg-4">
-        <label class="form-label fw-semibold small">Código do produto</label>
+        <label class="form-label fw-semibold small" for="codigo">Código do produto</label>
         <input type="text" id="codigo" name="codigo"
                class="form-control text-uppercase"
                placeholder="Ex: ABC123"
+               autocomplete="off"
                value="{{ produto.codigo or '' }}" required>
       </div>
 
@@ -152,15 +153,16 @@
       </div>
 
       <div class="col-12 col-sm-6 col-lg-8">
-        <label class="form-label fw-semibold small">Nome do Produto</label>
+        <label class="form-label fw-semibold small" for="nome">Nome do Produto</label>
         <input type="text" id="nome" name="nome"
                class="form-control"
                placeholder="Ex: Pistola Taurus G3C"
+               autocomplete="off"
                value="{{ produto.nome or '' }}" required>
       </div>
 
       <div class="col-12 col-md-6">
-        <label class="form-label fw-semibold small">Tipo</label>
+        <label class="form-label fw-semibold small" for="tipo_id">Tipo</label>
         <div class="input-group">
           <select class="form-select" id="tipo_id" name="tipo_id">
             <option value="">Selecione...</option>
@@ -183,7 +185,7 @@
       </div>
 
       <div class="col-12 col-md-6">
-        <label class="form-label fw-semibold small">Categoria</label>
+        <label class="form-label fw-semibold small" for="categoria_id">Categoria</label>
         <div class="input-group">
           <select class="form-select" id="categoria_id" name="categoria_id">
             <option value="">Selecione...</option>
@@ -198,7 +200,7 @@
       </div>
 
       <div class="col-12 col-md-6">
-        <label class="form-label fw-semibold small">Marca</label>
+        <label class="form-label fw-semibold small" for="marca_id">Marca</label>
         <div class="input-group">
           <select class="form-select" id="marca_id" name="marca_id">
             <option value="">Selecione...</option>
@@ -213,7 +215,7 @@
       </div>
 
       <div class="col-12 col-md-6">
-        <label class="form-label fw-semibold small">Calibre</label>
+        <label class="form-label fw-semibold small" for="calibre_id">Calibre</label>
         <div class="input-group">
           <select class="form-select" id="calibre_id" name="calibre_id">
             <option value="">Selecione...</option>
@@ -228,7 +230,7 @@
       </div>
 
       <div class="col-12 col-md-6">
-        <label class="form-label fw-semibold small">Funcionamento</label>
+        <label class="form-label fw-semibold small" for="funcionamento_id">Funcionamento</label>
         <div class="input-group">
           <select class="form-select" id="funcionamento_id" name="funcionamento_id">
             <option value="">Selecione...</option>
@@ -247,8 +249,8 @@
 
 <div class="row g-3 mt-3">
   <div class="col-12">
-    <label class="form-label fw-semibold small">Descrição</label>
-    <textarea name="descricao" rows="3" class="form-control" placeholder="Descrição breve do produto">{{ produto.descricao or '' }}</textarea>
+    <label class="form-label fw-semibold small" for="descricao">Descrição</label>
+    <textarea id="descricao" name="descricao" rows="3" class="form-control" placeholder="Descrição breve do produto">{{ produto.descricao or '' }}</textarea>
   </div>
 </div>
 

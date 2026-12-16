@@ -2559,3 +2559,14 @@ Foi iniciada a fase P2 com uma alteração de baixo risco no detalhe público de
 A entrega reduz a possibilidade de Cumulative Layout Shift sem alterar URLs, proporções visuais, fallback de imagens ou comportamento da galeria. Foi adicionada cobertura regressiva para os atributos de dimensão e carregamento.
 
 Validações: testes direcionados de frontend/loja — **42 passed**, 1 aviso esperado; suíte completa — **159 passed**, 1 aviso esperado; compilação Python — aprovada; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, primeira entrega: associações de campos no cadastro de produtos
+
+Foi iniciada a fase P3 pelo fluxo administrativo de produtos, priorizando uma mudança de baixo risco e sem alteração visual. No formulário geral, os rótulos de código, SKU, nome, classificações, munição e descrição agora possuem `for` correspondente aos respectivos `id`; a descrição também recebeu um identificador explícito. Os campos de código e nome usam `autocomplete="off"`, sem converter identificadores para `type="number"` nem alterar os nomes enviados ao backend.
+
+No parcial de e-commerce, foram associados os rótulos dos checkboxes de publicação, destaque, lançamento e documentação, além dos campos de SEO, peso, dimensões, nome comercial, slug, resumo e ficha técnica. Os checkboxes que não possuíam identificador passaram a ter `id` estável, preservando os valores e contratos do formulário.
+
+Foram adicionados testes regressivos para verificar as associações `label`/`for`/`id` e a presença de `autocomplete`/`inputmode` nos campos prioritários. A identidade visual, a paleta M4 Tática e a lógica de persistência permaneceram inalteradas.
+
+Validações parciais: testes direcionados de acessibilidade dos formulários — **2 passed**; `git diff --check` — aprovado após remoção de espaços finais. A suíte completa e a publicação serão executadas após a conclusão desta entrega incremental.

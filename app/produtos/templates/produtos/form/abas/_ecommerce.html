@@ -10,18 +10,18 @@
             <div class="mb-3">
                 <label class="form-label small fw-bold text-muted text-uppercase">Destaques</label>
                 <div class="form-check mb-1 small">
-                    <input class="form-check-input" type="checkbox" name="destaque_home" {% if produto.destaque_home %}checked{% endif %}>
-                    <label class="form-check-label">Destaque na Home</label>
+                    <input class="form-check-input" type="checkbox" id="destaque_home" name="destaque_home" {% if produto.destaque_home %}checked{% endif %}>
+                    <label class="form-check-label" for="destaque_home">Destaque na Home</label>
                 </div>
                 <div class="form-check mb-1 small">
-                    <input class="form-check-input" type="checkbox" name="eh_lancamento" {% if produto.eh_lancamento %}checked{% endif %}>
-                    <label class="form-check-label">Selo Lançamento</label>
+                    <input class="form-check-input" type="checkbox" id="eh_lancamento" name="eh_lancamento" {% if produto.eh_lancamento %}checked{% endif %}>
+                    <label class="form-check-label" for="eh_lancamento">Selo Lançamento</label>
                 </div>
             </div>
             <hr>
             <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" name="requer_documentacao" {% if produto.requer_documentacao %}checked{% endif %}>
-                <label class="form-check-label fw-bold small">Requer CR (WhatsApp)</label>
+                <input class="form-check-input" type="checkbox" id="requer_documentacao" name="requer_documentacao" {% if produto.requer_documentacao %}checked{% endif %}>
+                <label class="form-check-label fw-bold small" for="requer_documentacao">Requer CR (WhatsApp)</label>
             </div>
         </div>
     </div>
@@ -30,13 +30,13 @@
         <div class="card-header bg-dark text-warning fw-bold small py-2">SEO / GOOGLE</div>
         <div class="card-body bg-white text-dark">
             <div class="mb-3">
-                <label class="form-label small fw-bold text-dark text-uppercase">Título da Página (Meta Title)</label>
-                <input type="text" class="form-control border-dark text-dark fw-bold" name="meta_title" 
+                <label class="form-label small fw-bold text-dark text-uppercase" for="meta_title">Título da Página (Meta Title)</label>
+                <input type="text" id="meta_title" class="form-control border-dark text-dark fw-bold" name="meta_title"
                        value="{{ produto.meta_title or '' }}" placeholder="Título para a aba do navegador" 
                        style="background-color: #ffffff !important; color: #000000 !important; border: 1px solid #000 !important;">
             </div>
             <div class="mb-0">
-                <label class="form-label small fw-bold text-dark text-uppercase d-flex justify-content-between">
+                <label class="form-label small fw-bold text-dark text-uppercase d-flex justify-content-between" for="seo_description_input">
                     Descrição de Busca
                     <span id="char-count-seo" class="badge bg-secondary">0 / 250</span>
                 </label>
@@ -51,27 +51,27 @@
         <div class="card-header bg-primary text-white fw-bold small py-2">LOGÍSTICA / FRETE</div>
         <div class="card-body bg-white text-dark">
             <div class="mb-3">
-                <label class="form-label small fw-bold text-dark text-uppercase">Peso Bruto</label>
+                <label class="form-label small fw-bold text-dark text-uppercase" for="peso">Peso Bruto</label>
                 <div class="input-group">
-                    <input type="number" step="0.001" class="form-control border-dark fw-bold" name="peso" 
+                    <input type="number" id="peso" step="0.001" class="form-control border-dark fw-bold" name="peso"
                            value="{{ produto.peso or '0.000' }}" style="border: 1px solid #000 !important;">
                     <span class="input-group-text border-dark bg-light fw-bold" style="border: 1px solid #000 !important;">kg</span>
                 </div>
             </div>
             <div class="row g-2">
                 <div class="col-4">
-                    <label class="form-label small fw-bold text-muted text-uppercase" style="font-size: 0.65rem;">Compr. (cm)</label>
-                    <input type="number" step="0.1" class="form-control border-dark px-2" name="comprimento" 
+                    <label class="form-label small fw-bold text-muted text-uppercase" for="comprimento" style="font-size: 0.65rem;">Compr. (cm)</label>
+                    <input type="number" id="comprimento" step="0.1" class="form-control border-dark px-2" name="comprimento"
                            value="{{ produto.comprimento or '0' }}" style="border: 1px solid #000 !important;">
                 </div>
                 <div class="col-4">
-                    <label class="form-label small fw-bold text-muted text-uppercase" style="font-size: 0.65rem;">Larg. (cm)</label>
-                    <input type="number" step="0.1" class="form-control border-dark px-2" name="largura" 
+                    <label class="form-label small fw-bold text-muted text-uppercase" for="largura" style="font-size: 0.65rem;">Larg. (cm)</label>
+                    <input type="number" id="largura" step="0.1" class="form-control border-dark px-2" name="largura"
                            value="{{ produto.largura or '0' }}" style="border: 1px solid #000 !important;">
                 </div>
                 <div class="col-4">
-                    <label class="form-label small fw-bold text-muted text-uppercase" style="font-size: 0.65rem;">Alt. (cm)</label>
-                    <input type="number" step="0.1" class="form-control border-dark px-2" name="altura" 
+                    <label class="form-label small fw-bold text-muted text-uppercase" for="altura" style="font-size: 0.65rem;">Alt. (cm)</label>
+                    <input type="number" id="altura" step="0.1" class="form-control border-dark px-2" name="altura"
                            value="{{ produto.altura or '0' }}" style="border: 1px solid #000 !important;">
                 </div>
             </div>
@@ -87,13 +87,13 @@
             <div class="card-body">
                 <h6 class="fw-bold mb-4 text-uppercase small text-muted border-bottom pb-2">Conteúdo Comercial</h6>
                 <div class="mb-4">
-                    <label class="form-label fw-bold text-primary">Nome de Exibição na Loja (Amigável)</label>
-                    <input type="text" class="form-control form-control-lg border-primary fw-bold" 
+                    <label class="form-label fw-bold text-primary" for="nome_comercial">Nome de Exibição na Loja (Amigável)</label>
+                    <input type="text" id="nome_comercial" class="form-control form-control-lg border-primary fw-bold"
                            name="nome_comercial" value="{{ produto.nome_comercial or '' }}" 
                            placeholder="Ex: Pistola Taurus G3C 9mm">
                 </div>
                 <div class="mb-4">
-                    <label class="form-label fw-bold small text-muted text-uppercase">Caminho da URL (Slug)</label>
+                    <label class="form-label fw-bold small text-muted text-uppercase" for="slug_input_ecommerce">Caminho da URL (Slug)</label>
                     <div class="input-group input-group-lg">
                         <span class="input-group-text bg-light text-muted">/produto/</span>
                         <input type="text" class="form-control border-dark-subtle" id="slug_input_ecommerce" name="slug" 
@@ -104,11 +104,11 @@
                     </div>
                 </div>
                 <div class="mb-4">
-                    <label class="form-label fw-bold small text-muted text-uppercase">Resumo de Venda</label>
-                    <textarea class="form-control" name="descricao_comercial" rows="2">{{ produto.descricao_comercial or '' }}</textarea>
+                    <label class="form-label fw-bold small text-muted text-uppercase" for="descricao_comercial">Resumo de Venda</label>
+                    <textarea id="descricao_comercial" class="form-control" name="descricao_comercial" rows="2">{{ produto.descricao_comercial or '' }}</textarea>
                 </div>
                 <div class="mb-0">
-                    <label class="form-label fw-bold text-dark text-uppercase small mb-2">Ficha Técnica (HTML)</label>
+                    <label class="form-label fw-bold text-dark text-uppercase small mb-2" for="editor_loja_m4">Ficha Técnica (HTML)</label>
                     <div class="editor-wrapper-m4 border rounded bg-white shadow-sm" style="min-height: 460px;">
                         <textarea id="editor_loja_m4" class="richeditor" name="descricao_longa">{{ produto.descricao_longa or '' }}</textarea>
                     </div>

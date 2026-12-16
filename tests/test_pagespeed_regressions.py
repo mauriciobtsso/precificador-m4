@@ -153,6 +153,48 @@ def test_admin_video_controls_wrap_without_horizontal_overflow():
     assert "style=\"min-width:260px\"" not in form
 
 
+def test_product_general_form_labels_are_associated_with_controls():
+    form = (ROOT / "app/produtos/templates/produtos/form/abas/_geral.html").read_text(encoding="utf-8")
+    for field_id in (
+        "codigo",
+        "sku",
+        "codigo_interno",
+        "nome",
+        "tipo_id",
+        "id_municao",
+        "categoria_id",
+        "marca_id",
+        "calibre_id",
+        "funcionamento_id",
+        "descricao",
+    ):
+        assert f'for="{field_id}"' in form
+    assert 'autocomplete="off"' in form
+    assert 'inputmode="numeric"' in form
+
+
+def test_product_ecommerce_form_labels_are_associated_with_controls():
+    form = (ROOT / "app/produtos/templates/produtos/form/abas/_ecommerce.html").read_text(encoding="utf-8")
+    for field_id in (
+        "visivel_loja",
+        "destaque_home",
+        "eh_lancamento",
+        "requer_documentacao",
+        "meta_title",
+        "seo_description_input",
+        "peso",
+        "comprimento",
+        "largura",
+        "altura",
+        "nome_comercial",
+        "slug_input_ecommerce",
+        "descricao_comercial",
+        "editor_loja_m4",
+    ):
+        assert f'for="{field_id}"' in form
+        assert f'id="{field_id}"' in form
+
+
 def test_detail_page_gallery_phase_three_has_tour360_and_accessories():
     detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
     for marker in (
