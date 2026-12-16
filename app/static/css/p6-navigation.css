@@ -1,0 +1,19 @@
+/* P6: transições entre páginas públicas, somente como aprimoramento progressivo. */
+@supports (view-transition-name: root) {
+    @view-transition {
+        navigation: auto;
+    }
+
+    body.m4-view-transition-public {
+        view-transition-name: root;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(root),
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation-duration: 0s;
+        animation-delay: 0s;
+    }
+}

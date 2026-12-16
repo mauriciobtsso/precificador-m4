@@ -718,6 +718,34 @@ def test_store_web_manifest_uses_m4_brand_and_public_scope():
     assert "img/site.webmanifest" in base
 
 
+def test_public_navigation_uses_progressive_view_transitions_only_on_read_pages():
+    base = (ROOT / "app/loja/templates/loja/base.html").read_text(encoding="utf-8")
+    navigation = (ROOT / "app/static/css/p6-navigation.css").read_text(encoding="utf-8")
+    for endpoint in (
+        "loja.index",
+        "loja.categoria",
+        "loja.detalhe_produto",
+        "loja.links_uteis",
+        "loja.perguntas_frequentes",
+        "loja.fale_conosco",
+        "loja.exibir_pagina",
+    ):
+        assert f"'{endpoint}'" in base
+    assert "m4-view-transition-public" in base
+    assert "p6-navigation.css" in base
+    assert "@supports (view-transition-name: root)" in navigation
+    assert "@view-transition" in navigation
+    assert "navigation: auto" in navigation
+    assert "prefers-reduced-motion: reduce" in navigation
+    assert 'type="speculationrules"' in base
+    assert '"eagerness": "moderate"' in base
+    speculation = base.split('type="speculationrules"', 1)[1].split("</script>", 1)[0]
+    assert "loja.login" not in speculation
+    assert "carrinho.checkout" not in speculation
+    assert "loja.minha_conta" not in speculation
+    assert 'rel="prefetch"' not in base
+
+
 def test_admin_configuration_pix_select_and_fields_have_accessible_associations():
     configuration = (ROOT / "app/admin/templates/admin/configuracoes.html").read_text(encoding="utf-8")
     for field_id, description_id in (

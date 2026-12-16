@@ -3014,3 +3014,33 @@ O ambiente virtual local `.venv/` foi criado para instalar todas as dependência
 - `git diff --check` — aprovado.
 - Testes direcionados da P5 — **5 aprovados**.
 - `pytest -q` — **191 testes aprovados**, com 1 aviso não bloqueante já conhecido do Flask-Limiter sobre armazenamento de rate limit em memória.
+
+## 16/12/2026 — Fase P6, primeiro bloco: View Transitions progressivas na vitrine pública
+
+Foi iniciada a P6 com a adoção conservadora da API de View Transitions entre páginas públicas de leitura. A nova folha `app/static/css/p6-navigation.css` usa `@supports (view-transition-name: root)` e `@view-transition { navigation: auto; }`, mantendo fallback automático para navegadores sem suporte. A preferência `prefers-reduced-motion: reduce` desativa a duração das animações.
+
+A classe `m4-view-transition-public` é aplicada no layout da loja somente para os endpoints de leitura `loja.index`, `loja.categoria`, `loja.detalhe_produto`, `loja.links_uteis`, `loja.perguntas_frequentes`, `loja.fale_conosco` e `loja.exibir_pagina`. Carrinho, checkout, autenticação, área do cliente, comparador, APIs, webhooks e rotas administrativas não recebem a ativação. O SSR continua sendo o caminho principal; não foi introduzido SPA, `speculationrules`, `rel="prefetch"` ou prefetch de navegação.
+
+Foi adicionada cobertura regressiva para a presença da folha, o escopo de endpoints estáveis, o fallback progressivo, a preferência de movimento reduzido e a ausência de prefetch de navegação no layout.
+
+### Validações
+
+- `pytest -q tests/test_pagespeed_regressions.py -k 'public_navigation or store_web_manifest'` — **2 aprovados**.
+- `pytest -q` — **192 testes aprovados**, com 1 aviso não bloqueante já conhecido do Flask-Limiter sobre armazenamento de rate limit em memória.
+- `python3 -m py_compile $(find app migrations tests -type f -name '*.py' | sort)` — aprovado.
+- `git diff --check` — aprovado.
+
+## 16/12/2026 — Fase P6, segundo bloco: speculation rules conservadoras para leitura pública
+
+Foi adicionada uma segunda melhoria progressiva de navegação no layout público da loja. Nas mesmas páginas públicas de leitura já autorizadas para View Transitions, o layout agora emite um bloco `script[type="speculationrules"]` com `prefetch` de eagerness `moderate`.
+
+Os padrões permitidos são limitados à home, categorias, detalhes de produto, páginas institucionais, links úteis, perguntas frequentes e fale conosco. Os padrões são gerados com `url_for`, preservando o prefixo correto tanto no ambiente administrativo (`/loja`) quanto no ambiente `LOJA_PUBLICA` (raiz). Não são incluídos carrinho, checkout, login, cadastro, logout, área do cliente, comparador, APIs, webhooks, endpoints administrativos ou rotas que alteram estado. Nenhum `rel="prefetch"` ou prerender foi adicionado.
+
+A implementação mantém SSR como caminho principal e só é emitida nas páginas públicas de leitura. A cobertura regressiva valida o bloco, a eagerness moderada, os padrões de endpoints públicos e a ausência de rotas sensíveis na regra.
+
+### Validações
+
+- `pytest -q tests/test_pagespeed_regressions.py -k 'public_navigation or store_web_manifest'` — **2 aprovados**.
+- `pytest -q` — **192 testes aprovados**, com 1 aviso não bloqueante já conhecido do Flask-Limiter sobre armazenamento de rate limit em memória.
+- `python3 -m py_compile $(find app migrations tests -type f -name '*.py' | sort)` — aprovado.
+- `git diff --check` — aprovado.

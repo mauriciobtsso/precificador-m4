@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#000000">
 
+    {% set p6_public_read_endpoints = (
+        'loja.index',
+        'loja.categoria',
+        'loja.detalhe_produto',
+        'loja.links_uteis',
+        'loja.perguntas_frequentes',
+        'loja.fale_conosco',
+        'loja.exibir_pagina'
+    ) %}
+
     {# ── PRECONNECTS OTIMIZADOS (WPO) ── #}
     <link rel="preconnect" href="https://cdn.m4tatica.com.br" crossorigin>
     <link rel="dns-prefetch" href="https://cdn.m4tatica.com.br">
@@ -47,6 +57,29 @@
     <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon-loja.png') }}" type="image/png">
     <link rel="manifest" href="{{ url_for('static', filename='img/site.webmanifest') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/m4-tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/p6-navigation.css') }}">
+
+    {% if request.endpoint in p6_public_read_endpoints %}
+    {# P6: somente destinos GET públicos e estáveis; não especular carrinho, checkout, conta ou APIs. #}
+    <script type="speculationrules">
+    {
+        "prefetch": [{
+            "where": {
+                "href_matches": [
+                    "{{ url_for('loja.index') }}",
+                    "{{ url_for('loja.categoria', slug_categoria='__P6_WILDCARD__')|replace('__P6_WILDCARD__', '*') }}",
+                    "{{ url_for('loja.detalhe_produto', slug='__P6_WILDCARD__')|replace('__P6_WILDCARD__', '*') }}",
+                    "{{ url_for('loja.exibir_pagina', slug='__P6_WILDCARD__')|replace('__P6_WILDCARD__', '*') }}",
+                    "{{ url_for('loja.links_uteis') }}",
+                    "{{ url_for('loja.perguntas_frequentes') }}",
+                    "{{ url_for('loja.fale_conosco') }}"
+                ]
+            },
+            "eagerness": "moderate"
+        }]
+    }
+    </script>
+    {% endif %}
 
     {# ── CSS CRÍTICO INLINE (evita render-blocking) ── #}
     <style>
@@ -217,7 +250,7 @@
 
     {% block extra_css %}{% endblock %}
 </head>
-<body>
+<body{% if request.endpoint in p6_public_read_endpoints %} class="m4-view-transition-public"{% endif %}>
     <header class="store-header">
 {% set breadcrumb_items = [{'name': 'Home', 'path': url_for('loja.index')}] %}
 {% if categoria_ativa %}
