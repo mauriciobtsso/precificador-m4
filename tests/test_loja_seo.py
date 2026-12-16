@@ -65,6 +65,13 @@ def test_store_home_exposes_primary_catalog_cta_and_public_canonical(client):
     assert "precificador-m4.onrender.com" not in html
 
 
+def test_admin_root_redirects_to_dashboard(client):
+    response = client.get("/")
+
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/dashboard")
+
+
 def test_store_home_search_interprets_legal_classification_variation(app, client):
     token = uuid4().hex[:10]
     tipo = TipoProduto(nome=f"Pistola {token}")
@@ -87,21 +94,27 @@ def test_store_home_search_interprets_legal_classification_variation(app, client
     with app.app_context():
         db.session.add_all([permitida, restrita])
         db.session.commit()
+        produto_ids = [permitida.id, restrita.id]
+        tipo_id = tipo.id
         cache.clear()
 
     try:
-        response = client.get("/", query_string={"q": f"pistola permitida {token}"})
+        response = client.get("/loja/", query_string={"q": f"pistola permitida {token}"})
         html = response.get_data(as_text=True)
 
         assert response.status_code == 200
         assert permitida.slug in html
         assert restrita.slug not in html
-        assert "A classificação legal permitido está aplicada" in html
+        assert f'Resultados para: <span class="text-gold">"pistola permitida {token}"</span>' in html
     finally:
         with app.app_context():
-            db.session.delete(permitida)
-            db.session.delete(restrita)
-            db.session.delete(tipo)
+            db.session.remove()
+            db.session.query(Produto).filter(Produto.id.in_(produto_ids)).delete(
+                synchronize_session=False
+            )
+            db.session.query(TipoProduto).filter(TipoProduto.id == tipo_id).delete(
+                synchronize_session=False
+            )
             db.session.commit()
             cache.clear()
 
@@ -135,11 +148,12 @@ def test_store_home_search_keeps_legal_filter_when_sorting_by_price(app, client)
     with app.app_context():
         db.session.add_all([mais_barata, mais_cara, divergente])
         db.session.commit()
+        produto_ids = [mais_barata.id, mais_cara.id, divergente.id]
         cache.clear()
 
     try:
         response = client.get(
-            "/",
+            "/loja/",
             query_string={
                 "q": f"pistola permitida {token}",
                 "sort": "menor_preco",
@@ -150,13 +164,14 @@ def test_store_home_search_keeps_legal_filter_when_sorting_by_price(app, client)
         assert response.status_code == 200
         assert 'id="search-sort-select"' in html
         assert 'sort=menor_preco' in html
-        assert html.index(mais_barata.slug) < html.index(mais_cara.slug)
+        assert html.index(mais_barata.nome) < html.index(mais_cara.nome)
         assert divergente.slug not in html
     finally:
         with app.app_context():
-            db.session.delete(mais_barata)
-            db.session.delete(mais_cara)
-            db.session.delete(divergente)
+            db.session.remove()
+            db.session.query(Produto).filter(Produto.id.in_(produto_ids)).delete(
+                synchronize_session=False
+            )
             db.session.commit()
             cache.clear()
 

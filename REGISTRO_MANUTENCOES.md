@@ -2365,3 +2365,161 @@ Os exemplos do sistema externo não revelam a regra matemática que relaciona os
 O primeiro deploy do gerador de SKU falhou antes de aplicar a migração porque `20261211_codigos_produto` havia sido criado como uma ramificação paralela ao head mais recente `20261209_cliente_rg_data_emissao`. O Render registrou `Multiple head revisions are present for given argument 'head'` ao executar `flask db upgrade`.
 
 A migração foi corrigida para ser descendente de `20261209_cliente_rg_data_emissao`, mantendo o merge anterior de declarações e inventário no histórico e deixando um único head Alembic. Nenhuma alteração de dados ou de regra dos códigos foi feita; a correção apenas permite que o deploy aplique as colunas `sku` e `codigo_interno` no PostgreSQL.
+
+
+## 16/12/2026 — Atualização de dependências e plano de modernização web
+
+### Preparação e arquivos conferidos
+
+O repositório `mauriciobtsso/precificador-m4` foi clonado no workspace em `/home/ubuntu/precificador-m4`. Antes da atualização, foram conferidos o `requirements.txt`, este registro e o `Dockerfile`.
+
+O `requirements.txt` original estava codificado em UTF-16 e continha versões fixadas. O arquivo foi convertido para texto ASCII/UTF-8 legível e suas dependências foram atualizadas em um ambiente virtual isolado com Python 3.12. A atualização foi feita sem alterar a lógica da aplicação.
+
+### Dependências atualizadas
+
+Foram atualizados os pacotes diretos e transitivos resolvidos pelo projeto, incluindo Flask, Werkzeug, SQLAlchemy, Alembic, Gunicorn, Pydantic, pandas, NumPy, Pillow, Playwright, bibliotecas Google, boto3, requests, pytest, Redis, RQ e demais dependências presentes no arquivo. O `tenacity` também foi atualizado depois da primeira resolução porque ainda havia uma versão mais nova disponível no índice.
+
+O conjunto final foi congelado novamente no `requirements.txt`. A verificação posterior não apontou pacotes desatualizados no ambiente usado para a validação.
+
+### Validações da atualização
+
+- Compilação de todos os arquivos Python em `app`, `migrations` e `tests` — aprovada.
+- `git diff --check` — aprovado.
+- Suíte de testes — **155 aprovados, 2 falhas preexistentes de configuração de rota e 1 aviso**.
+- O aviso é o já conhecido armazenamento em memória do Flask-Limiter durante testes.
+
+As duas falhas ocorreram em `tests/test_loja_seo.py`, nos testes que chamam `/` esperando a vitrine pública. O fixture padrão usa `M4_AMBIENTE=ADMIN`; nesse modo, a rota `/` pertence ao painel administrativo e redireciona para `/dashboard`, enquanto a loja pública está em `/loja/`. A regra de produção não foi alterada. A correção recomendada é ajustar o fixture desses testes para `M4_AMBIENTE=LOJA_PUBLICA` ou usar `/loja/`, conforme o cenário que cada teste pretende validar.
+
+### Referência analisada
+
+Foi clonado e analisado o repositório [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance). A documentação pública do Chrome descreve o projeto como um conjunto de orientações sobre CSS, HTML, JavaScript, acessibilidade, Core Web Vitals, segurança, formulários e melhorias progressivas. A análise usou também a [documentação do Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) e os guias locais de design tokens, layout responsivo, formulários acessíveis, prioridade de imagens, diagnóstico de INP, modo escuro, cores e sub-recursos externos seguros.
+
+O repositório foi comparado com a aplicação Flask/Jinja atual. Não foi recomendado migrar para SPA, trocar o Bootstrap de uma vez ou adotar um framework frontend novo. A aplicação é uma aplicação multipágina e pode receber melhorias de plataforma de forma gradual, preservando as rotas, os templates existentes e a degradação funcional em navegadores sem suporte às APIs mais novas.
+
+### Evidências encontradas na aplicação
+
+- O projeto usa Flask/Jinja, Bootstrap 5.3, jQuery, Select2, chamadas XHR e vários scripts inline.
+- Foram encontrados **237 usos** combinados de padrões como `XMLHttpRequest`, `var`, `innerHTML`, handlers inline e dependências legadas nos templates e scripts.
+- A aplicação já possui cabeçalhos de segurança com Flask-Talisman, política de referrer, CSP, HSTS, `Permissions-Policy` e proteção contra MIME sniffing.
+- Há dependências externas sem SRI consistente, incluindo Bootstrap, jQuery, Select2, Font Awesome, Chart.js, Marked, Inputmask e outros recursos carregados de CDNs.
+- As imagens de logo ainda não declaram dimensões intrínsecas em todos os templates. As fotos de produtos precisam de revisão sistemática para `loading`, dimensões e prioridade de carregamento.
+- A identidade visual está distribuída em estilos inline e folhas diferentes. Os tokens mais claros são o dourado M4 `#c5a059`, o preto `#111111`, os grafites `#121212`/`#1e1e1e`, os neutros claros `#f8f9fa` e o laranja usado em módulos administrativos `#ff5e00`.
+- O manifesto web ainda usa os valores genéricos `MyWebSite`, `MySite`, branco como `theme_color` e branco como `background_color`. Isso não representa completamente a marca M4 Tática.
+- Existem templates antigos com sufixo `_old` e cópias versionadas na árvore. Eles não devem ser modernizados junto com telas ativas sem confirmar uso e cobertura.
+
+### Regra visual obrigatória
+
+Toda modernização deve preservar a identidade M4 Tática. Os tokens devem partir do dourado `#c5a059`, do preto/grafite e dos neutros já usados. Novas tonalidades devem ser derivadas por tokens e validadas por contraste, sem substituir o dourado por azul, roxo ou outra paleta genérica de biblioteca. O uso de `oklch`, `color-mix()` ou `light-dark()` fica restrito a aprimoramentos progressivos e deve manter fallback para os valores atuais.
+
+Estados de sucesso, erro, alerta e classificação legal não podem depender somente de cor. Devem manter texto, ícone, rótulo ou outra indicação acessível. O dourado pode continuar como acento, mas textos pequenos sobre dourado precisam ser conferidos pela relação mínima de contraste.
+
+### Plano de ação priorizado por menor impacto
+
+A sequência abaixo começa por mudanças isoladas, reversíveis e de baixo risco. Cada etapa deve manter as rotas existentes, preservar a renderização server-side e incluir teste ou evidência de validação.
+
+#### P0 — Corrigir a base de validação e documentar o baseline
+
+1. Ajustar os testes de `tests/test_loja_seo.py` para declarar explicitamente o ambiente `LOJA_PUBLICA` quando a intenção for testar a raiz da vitrine. Manter testes separados para o comportamento administrativo de `/` redirecionando para `/dashboard`.
+2. Registrar no CI a versão do Python, o modo `M4_AMBIENTE`, o navegador alvo e os comandos de compilação, testes e `git diff --check`.
+3. Criar uma matriz mínima de páginas críticas: login, dashboard, cadastro de produto, catálogo, detalhe do produto, carrinho, checkout e loja pública.
+4. Medir antes das mudanças o status HTTP, LCP, CLS, INP, tamanho das imagens e erros de console nas páginas da matriz.
+
+Critério de saída: a suíte distinguirá claramente as duas aplicações hospedadas pelo mesmo código e o baseline poderá ser comparado após cada etapa.
+
+#### P1 — Consolidar tokens visuais e metadados da marca
+
+1. Criar uma folha de tokens compartilhada, com nomes como `--m4-gold`, `--m4-dark`, `--m4-surface`, `--m4-text`, `--m4-muted`, `--m4-border`, `--m4-success`, `--m4-warning` e `--m4-danger`.
+2. Substituir gradualmente cores repetidas em templates ativos por tokens, sem alterar o valor visual da interface nesta etapa.
+3. Atualizar `site.webmanifest` com nome, nome curto, `theme_color`, `background_color` e caminhos corretos dos ícones M4.
+4. Adicionar `color-scheme` somente onde a tela já oferecer uma experiência coerente de tema. Não ativar modo claro/escuro global sem revisar contrastes e componentes.
+
+Critério de saída: a aparência atual permanece equivalente, as cores ficam centralizadas e o manifesto deixa de usar valores genéricos.
+
+#### P2 — Imagens estáveis e carregamento progressivo
+
+1. Adicionar `width` e `height` ou `aspect-ratio` às imagens de logo, cards e detalhe para reduzir Cumulative Layout Shift.
+2. Usar `loading="lazy"` nas imagens fora da primeira dobra e manter a imagem candidata a LCP sem lazy loading.
+3. Definir `fetchpriority="high"` somente para a imagem principal realmente candidata a LCP; não aplicar prioridade alta em massa.
+4. Manter WebP/PNG/JPEG como fallback e avaliar `picture`/AVIF somente depois de medir o custo e a compatibilidade.
+5. Garantir texto alternativo útil para imagens de produto e `alt=""` para imagens puramente decorativas.
+
+Critério de saída: nenhuma imagem crítica causa salto de layout e os ganhos são verificados pelo Lighthouse/PageSpeed e pela matriz de páginas.
+
+#### P3 — Acessibilidade de formulários e componentes
+
+1. Completar a associação `label`/`for`/`id` nos formulários ativos, priorizando login, clientes, produtos, pedidos e checkout.
+2. Declarar `autocomplete`, `inputmode`, `type` e `enterkeyhint` adequados quando aplicável, sem usar `type="number"` para identificadores que podem ter zeros à esquerda.
+3. Usar `:user-invalid` como aprimoramento visual após a interação e manter mensagens textuais associadas aos campos.
+4. Revisar foco visível, teclado, ordem de tabulação, `aria-expanded`, `aria-controls`, nomes acessíveis e estados dos offcanvas/modais Bootstrap.
+5. Substituir confirmações e modais customizados somente quando houver uma tela candidata; preferir `<dialog>`/Popover de forma progressiva, com fallback para o comportamento atual.
+
+Critério de saída: os fluxos principais permanecem operáveis sem mouse e passam por auditoria automatizada e verificação manual de teclado/leitor de tela.
+
+#### P4 — Segurança e dependências externas do frontend
+
+1. Inventariar cada CDN usado nos templates ativos e eliminar duplicações de versões, como jQuery e Font Awesome carregados por caminhos diferentes.
+2. Fixar URLs imutáveis e adicionar SRI `sha384`, `crossorigin="anonymous"` e `referrerpolicy` aos scripts e folhas externas compatíveis.
+3. Preferir servir localmente os recursos estáveis e retirar dependências que não têm uso comprovado.
+4. Revisar a CSP depois de remover scripts inline, mantendo a identidade visual e os fluxos de pagamento, WhatsApp, mapas, vídeos e editores que realmente dependem de origem externa.
+5. Não aplicar SRI a URLs mutáveis sem primeiro fixar uma versão; validar o hash em build/release, nunca em runtime.
+
+Critério de saída: recursos de terceiros são versionados, auditáveis e cobertos por uma CSP mais específica sem quebrar páginas públicas ou administrativas.
+
+#### P5 — JavaScript moderno por módulo, sem reescrita ampla
+
+1. Migrar primeiro chamadas `XMLHttpRequest` pequenas e isoladas para `fetch()` com `AbortController`, tratamento de erro e `response.ok`.
+2. Trocar `var` por `const`/`let` apenas nos arquivos alterados e evitar uma conversão automática de toda a árvore.
+3. Extrair scripts inline repetidos de templates para módulos ou arquivos estáticos com escopo por página.
+4. Remover `innerHTML` quando houver dados não confiáveis. Preferir `textContent`, criação de nós ou sanitização explícita para conteúdo externo.
+5. Para atualizações de tabela e busca, medir INP e evitar leitura de layout logo após mutações DOM. Agrupar leituras e escritas e usar `scheduler.yield()` somente como aprimoramento com fallback.
+
+Critério de saída: cada migração tem teste de regressão, não altera contratos de endpoint e apresenta melhoria ou neutralidade mensurável no INP.
+
+#### P6 — Navegação e performance da aplicação multipágina
+
+1. Avaliar View Transitions somente entre páginas públicas estáveis e atrás de `@supports`/feature detection. Não usar em fluxos com estado sensível sem teste.
+2. Avaliar `speculationrules` apenas para páginas públicas de leitura, com prefetch conservador e exclusão explícita de logout, carrinho, checkout, APIs e rotas que alteram estado.
+3. Manter o server-side rendering como caminho principal. Não transformar a aplicação inteira em SPA.
+4. Usar cache, compressão e pré-carregamento de forma orientada por métricas; não adicionar preload ou prerender a todos os links.
+5. Instrumentar INP com uma solução de RUM ou, no mínimo, registrar interações lentas e rotas afetadas, respeitando privacidade e consentimento.
+
+Critério de saída: as páginas públicas ficam mais rápidas sem prefetch indevido de operações sensíveis e sem aumento de consultas ou custo no Render.
+
+#### P7 — Limpeza estrutural e governança contínua
+
+1. Confirmar quais templates `_old`, cópias `.bak` e arquivos duplicados ainda são referenciados antes de removê-los.
+2. Adicionar lint HTML/CSS/JavaScript apropriado ao escopo atual e checks para imagens sem dimensões, formulários sem labels e CDNs sem versão/SRI.
+3. Adicionar uma etapa de revisão Modern Web Guidance ao desenvolvimento de novas telas e componentes.
+4. Repetir a matriz de performance e acessibilidade em cada release visual.
+
+Critério de saída: a modernização deixa de ser uma ação pontual e passa a ser uma verificação de cada alteração de frontend.
+
+### Itens explicitamente fora da primeira etapa
+
+Não faz parte da primeira etapa trocar Flask/Jinja por React, reescrever o CSS inteiro, remover Bootstrap/jQuery de uma vez, classificar produtos por inferência automática, alterar regras comerciais ou mudar a paleta de cores. Essas mudanças têm impacto alto e só devem ser avaliadas após métricas, testes e decisão de arquitetura.
+
+### Fontes
+
+- [Modern Web Guidance — documentação do Chrome](https://developer.chrome.com/docs/modern-web-guidance)
+- [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance)
+- [Modern Web Guidance — guia de cores](https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/modern-web-guidance/guides/visual-design/color.md)
+- [Modern Web Guidance — modo escuro e `color-scheme`](https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/modern-web-guidance/guides/visual-design/dark-mode.md)
+- [Modern Web Guidance — prioridade de imagens](https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/modern-web-guidance/guides/performance/optimize-image-priority.md)
+- [Modern Web Guidance — causas de INP](https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/modern-web-guidance/guides/performance/identify-inp-causes.md)
+- [Modern Web Guidance — sub-recursos externos seguros](https://github.com/GoogleChrome/modern-web-guidance/blob/main/skills/modern-web-guidance/guides/security/secure-external-subresources.md)
+
+
+## 16/12/2026 — Correção P0: raiz administrativa e estabilidade dos testes da vitrine
+
+- Confirmado o comportamento por ambiente: com `M4_AMBIENTE=ADMIN`, a rota `/` deve redirecionar para `/dashboard`; a vitrine pública permanece em `/loja/`.
+- Atualizados os testes de SEO da loja para exercitar a URL pública correta (`/loja/`) e incluído o teste `test_admin_root_redirects_to_dashboard`, que verifica o status HTTP 302 e o destino `/dashboard`.
+- Corrigidas as asserções de busca para refletirem o HTML real da vitrine: a classificação legal é validada pela inclusão do produto permitido, exclusão do produto restrito e preservação da ordenação por nome/preço, sem depender de texto existente apenas no template do catálogo administrativo.
+- Isolada a sessão SQLAlchemy entre testes e recriada a sessão antes do teardown dos dados temporários, eliminando `StaleDataError`/`PendingRollbackError` causados por entidades obsoletas no identity map.
+- Preservadas as rotas, a identidade visual e as paletas existentes; nenhuma alteração de regra comercial ou de apresentação foi introduzida.
+
+### Validação
+
+- `pytest -q tests/test_loja_seo.py`: **17 passed**, 1 warning esperado do armazenamento em memória do Flask-Limiter.
+- `python3 -m py_compile $(find app migrations tests -type f -name '*.py' | sort)`: **sucesso**.
+- `git diff --check`: **sucesso**.
+- `pytest -q`: **158 passed**, 1 warning esperado do armazenamento em memória do Flask-Limiter.

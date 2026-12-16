@@ -31,4 +31,6 @@ def app():
 @pytest.fixture(scope="function")
 def client(app):
     """Cliente de teste para simular requests."""
-    return app.test_client()
+    with app.test_client() as test_client:
+        yield test_client
+    db.session.remove()
