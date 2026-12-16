@@ -458,6 +458,15 @@ def test_icon_action_buttons_have_accessible_names():
     assert 'aria-label="Copiar parcelamento para o WhatsApp"' in installment
 
 
+def test_product_comparator_actions_have_accessible_names():
+    comparator = (LOJA_TEMPLATES / "comparador.html").read_text(encoding="utf-8")
+    assert 'id="btn-comparar"' in comparator
+    assert 'type="button"' in comparator
+    assert 'aria-label="Gerar análise comparativa"' in comparator
+    assert 'aria-label="Remover ${p.nome} do comparador"' in comparator
+    assert '<span aria-hidden="true">&times;</span>' in comparator
+
+
 def test_detail_page_gallery_phase_three_has_tour360_and_accessories():
     detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
     for marker in (

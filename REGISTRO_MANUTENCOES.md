@@ -2696,3 +2696,12 @@ Os botões de atualização da timeline do dashboard e das notificações passar
 A alteração preserva os IDs, handlers JavaScript, textos visuais, payloads e fluxos existentes. Foi criado teste regressivo estático para os controles de atualização, cópia e marcação dinâmica.
 
 Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'icon_action'` — **1 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **38 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, décima sexta entrega: ações do comparador
+
+No comparador público de produtos, o botão de geração da análise recebeu `type="button"` e nome acessível. Os botões dinâmicos de remoção passaram a declarar `type="button"`, nomear o produto removido e ocultar o símbolo visual de remoção do leitor de tela.
+
+A alteração preserva a seleção, a função `remover`, a geração da análise e a aparência existente. Foi adicionado teste regressivo estático para os controles do comparador.
+
+Validações: teste do comparador e ações — **2 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **39 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.
