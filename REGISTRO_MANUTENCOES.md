@@ -2845,3 +2845,20 @@ Foi adicionado teste regressivo para impedir o retorno dos CDNs externos nesse t
 
 - `git diff --check` — aprovado.
 - `pytest -q tests/test_pagespeed_regressions.py` — **47 testes aprovados**, com o aviso esperado do Flask-Limiter.
+
+## 16/12/2026 — Fase P4, quarto bloco: versionamento fixo e SRI nos JavaScripts externos
+
+O inventário dos templates ativos confirmou que não existem cópias locais compatíveis de Chart.js, Marked ou IMask. Para evitar URLs flutuantes e alterações silenciosas de dependências, os carregamentos foram consolidados com versões explícitas e SRI:
+
+- Chart.js `4.4.7` em `app/templates/dashboard.html` e `app/templates/dashboard_v2.html`;
+- Marked `12.0.2` em `app/loja/templates/loja/comparador.html`;
+- IMask `7.6.1` em `app/templates/pedidos/novo.html` e `app/carrinho/templates/carrinho/checkout.html`.
+
+Os hashes `sha384` foram calculados sobre os arquivos efetivamente retornados pelo CDN, e os scripts receberam `crossorigin="anonymous"`. A troca de CDN do IMask de unpkg para jsDelivr mantém a mesma biblioteca e o mesmo global `IMask`; não foram alterados handlers, máscaras, payloads ou contratos das telas.
+
+Foi adicionado teste regressivo para exigir URL versionada, integridade SRI e `crossorigin` nos cinco carregamentos.
+
+### Validações
+
+- `git diff --check` — aprovado.
+- `pytest -q tests/test_pagespeed_regressions.py` — **48 testes aprovados**, com o aviso esperado do Flask-Limiter.

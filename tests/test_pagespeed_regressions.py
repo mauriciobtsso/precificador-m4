@@ -766,3 +766,18 @@ def test_phase4_sales_print_template_uses_local_assets():
     assert "vendor/fontawesome/css/all.min.css" in print_template
     assert "cdn.jsdelivr.net/npm/bootstrap@" not in print_template
     assert "cdnjs.cloudflare.com/ajax/libs/font-awesome/" not in print_template
+
+
+def test_phase4_external_javascript_versions_are_pinned_with_sri():
+    expectations = {
+        ROOT / "app/templates/dashboard.html": ("chart.js@4.4.7/dist/chart.umd.min.js", "sha384-becadf78b38e63a2ae218283966547e548819a021d075a047fba74d588161eeaa63877d9af7ef8fa8744bfdea7f6d342"),
+        ROOT / "app/templates/dashboard_v2.html": ("chart.js@4.4.7/dist/chart.umd.min.js", "sha384-becadf78b38e63a2ae218283966547e548819a021d075a047fba74d588161eeaa63877d9af7ef8fa8744bfdea7f6d342"),
+        ROOT / "app/loja/templates/loja/comparador.html": ("marked@12.0.2/marked.min.js", "sha384-fd341bb4b0807ab0b78e06a29be37bf116520d857baf27a804256a4eecd1ac579cd9a91f0641d2ec0090dcf421bcc562"),
+        ROOT / "app/templates/pedidos/novo.html": ("imask@7.6.1/dist/imask.min.js", "sha384-50ef18c0fbfffc68f01e3f77665c17703363bf7052c5d045501da3b623ae2f777f6b4912f44f2c62f1e34c191023cbbc"),
+        ROOT / "app/carrinho/templates/carrinho/checkout.html": ("imask@7.6.1/dist/imask.min.js", "sha384-50ef18c0fbfffc68f01e3f77665c17703363bf7052c5d045501da3b623ae2f777f6b4912f44f2c62f1e34c191023cbbc"),
+    }
+    for path, (versioned_url, integrity) in expectations.items():
+        source = path.read_text(encoding="utf-8")
+        assert versioned_url in source
+        assert f'integrity="{integrity}"' in source
+        assert 'crossorigin="anonymous"' in source
