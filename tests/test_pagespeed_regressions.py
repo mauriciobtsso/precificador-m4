@@ -467,6 +467,19 @@ def test_product_comparator_actions_have_accessible_names():
     assert '<span aria-hidden="true">&times;</span>' in comparator
 
 
+def test_notification_filters_have_associated_labels():
+    notifications = (ROOT / "app/templates/notificacoes_v2.html").read_text(encoding="utf-8")
+    for field_id in (
+        "filtro-notificacao-tipo",
+        "filtro-notificacao-nivel",
+        "filtro-notificacao-status",
+        "filtro-notificacao-busca",
+    ):
+        assert f'for="{field_id}"' in notifications
+        assert f'id="{field_id}"' in notifications
+    assert 'autocomplete="off"' in notifications
+
+
 def test_detail_page_gallery_phase_three_has_tour360_and_accessories():
     detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
     for marker in (

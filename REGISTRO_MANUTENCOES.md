@@ -2705,3 +2705,12 @@ No comparador público de produtos, o botão de geração da análise recebeu `t
 A alteração preserva a seleção, a função `remover`, a geração da análise e a aparência existente. Foi adicionado teste regressivo estático para os controles do comparador.
 
 Validações: teste do comparador e ações — **2 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **39 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, décima sétima entrega: filtros de notificações
+
+Os filtros ativos do painel de notificações passaram a ter labels visualmente ocultos associados por `for`/`id` para tipo, nível, status e busca. O campo textual também recebeu `autocomplete="off"`, preservando o layout, os nomes enviados, o filtro JavaScript e os valores existentes.
+
+Foi adicionado teste regressivo para garantir as associações dos quatro controles.
+
+Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'notification_filters'` — **1 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **40 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.

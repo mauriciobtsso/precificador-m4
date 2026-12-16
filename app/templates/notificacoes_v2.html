@@ -112,7 +112,8 @@
     <div class="filter-bar">
         <form id="filtrosForm" class="row g-2 align-items-center">
             <div class="col-md-2">
-                <select name="tipo" class="form-select form-select-sm">
+                <label class="visually-hidden" for="filtro-notificacao-tipo">Tipo de notificação</label>
+                <select id="filtro-notificacao-tipo" name="tipo" class="form-select form-select-sm">
                     <option value="">Todos Tipos</option>
                     <option value="documento">Documento</option>
                     <option value="arma">Arma</option>
@@ -120,7 +121,8 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <select name="nivel" class="form-select form-select-sm">
+                <label class="visually-hidden" for="filtro-notificacao-nivel">Nível da notificação</label>
+                <select id="filtro-notificacao-nivel" name="nivel" class="form-select form-select-sm">
                     <option value="">Todos Níveis</option>
                     <option value="alto">Alto</option>
                     <option value="médio">Médio</option>
@@ -128,14 +130,16 @@
                 </select>
             </div>
             <div class="col-md-2">
-                <select name="status" class="form-select form-select-sm">
+                <label class="visually-hidden" for="filtro-notificacao-status">Status da notificação</label>
+                <select id="filtro-notificacao-status" name="status" class="form-select form-select-sm">
                     <option value="">Status</option>
                     <option value="enviado">Não Lidas</option>
                     <option value="lido">Lidas</option>
                 </select>
             </div>
             <div class="col-md-4">
-                <input type="text" name="q" class="form-control form-control-sm" placeholder="Buscar por cliente ou mensagem...">
+                <label class="visually-hidden" for="filtro-notificacao-busca">Buscar notificações</label>
+                <input id="filtro-notificacao-busca" type="text" name="q" class="form-control form-control-sm" placeholder="Buscar por cliente ou mensagem..." autocomplete="off">
             </div>
             <div class="col-md-2">
                 <button type="submit" class="btn btn-dark btn-sm w-100">
