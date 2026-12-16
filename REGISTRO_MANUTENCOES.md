@@ -2530,3 +2530,10 @@ Não faz parte da primeira etapa trocar Flask/Jinja por React, reescrever o CSS 
 O primeiro deploy do commit `dae8ad1` falhou durante `pip install -r requirements.txt`. O log do Render identificou conflito entre `google-genai==3.10.0`, que exige `tenacity>=8.2.3,<9.2.0`, e `tenacity==9.2.1`, que havia sido fixado na atualização anterior.
 
 A dependência foi ajustada para `tenacity==9.1.4`, versão disponível e compatível com o requisito do `google-genai`. A resolução completa do `requirements.txt` foi validada localmente com `pip install --dry-run --ignore-installed -r requirements.txt`, sem conflito.
+
+
+## 16/12/2026 — Correção de inicialização do PostgreSQL no Render
+
+Após a correção do conflito de `tenacity`, o build foi concluído, mas a atualização do serviço falhou na inicialização com `ModuleNotFoundError: No module named 'psycopg'`. O SQLAlchemy 2.1 seleciona o driver `psycopg` para a URL PostgreSQL do Render, enquanto o arquivo instalava apenas `psycopg2-binary`.
+
+Foi adicionada a dependência `psycopg[binary]==3.2.13`, mantendo `psycopg2-binary` por compatibilidade com os usos existentes. A resolução completa das dependências foi validada com `pip install --dry-run`, e o módulo foi importado com sucesso no ambiente local.
