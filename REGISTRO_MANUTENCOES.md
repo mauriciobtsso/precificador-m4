@@ -2597,3 +2597,12 @@ Os formulários de autenticação administrativa, recuperação de senha e login
 Os nomes dos campos, rotas, tokens CSRF e contratos de autenticação foram preservados. A aparência visual não foi alterada; no login administrativo, os labels foram mantidos visualmente ocultos para preservar o layout existente. Foi adicionado teste regressivo cobrindo os três formulários.
 
 Validação isolada: `pytest -q tests/test_pagespeed_regressions.py -k 'authentication_forms'` — **1 passed**; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, quinta entrega: formulário de clientes
+
+No formulário principal de novo cliente, foram preservadas as associações de labels já existentes e adicionados atributos semânticos de preenchimento e teclado. Documento e CEP mantêm `type="text"`, com `inputmode="numeric"` para preservar máscaras e zeros à esquerda; nome, endereço, e-mail e contatos receberam tokens `autocomplete` adequados. Telefone e celular passaram a usar `type="tel"` e `inputmode="tel"`, sem alterar os nomes enviados ao backend.
+
+A aparência, as máscaras JavaScript e o contrato de criação de clientes permaneceram inalterados. Foi adicionado teste regressivo para os campos principais, labels e atributos semânticos.
+
+Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'new_customer_form'` — **1 passed**; `pytest -q tests/test_clientes.py` — **4 passed**, 1 aviso esperado; `git diff --check` — aprovado.

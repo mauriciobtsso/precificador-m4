@@ -277,6 +277,39 @@ def test_authentication_forms_have_labels_and_mobile_friendly_autocomplete():
     assert 'inputmode="email"' in store_login
 
 
+def test_new_customer_form_preserves_labels_and_uses_semantic_input_attributes():
+    form = (ROOT / "app/clientes/templates/clientes/novo.html").read_text(encoding="utf-8")
+    for field_id in (
+        "documento",
+        "nome",
+        "rg",
+        "rg_emissor",
+        "rg_data_emissao",
+        "naturalidade",
+        "razao_social",
+        "sexo",
+        "data_nascimento",
+        "cep",
+        "endereco",
+        "numero",
+        "complemento",
+        "bairro",
+        "cidade",
+        "estado",
+        "email",
+        "telefone",
+        "celular",
+    ):
+        assert f'for="{field_id}"' in form
+        assert f'id="{field_id}"' in form
+    assert 'autocomplete="name"' in form
+    assert 'autocomplete="postal-code"' in form
+    assert 'autocomplete="email"' in form
+    assert 'inputmode="email"' in form
+    assert 'type="tel"' in form
+    assert 'inputmode="tel"' in form
+
+
 def test_detail_page_gallery_phase_three_has_tour360_and_accessories():
     detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
     for marker in (

@@ -11,11 +11,11 @@
     <div class="row">
       <div class="col-md-4 mb-3">
         <label for="documento" class="form-label">CPF / CNPJ</label>
-        <input type="text" class="form-control" id="documento" name="documento" required>
+        <input type="text" class="form-control" id="documento" name="documento" inputmode="numeric" autocomplete="off" required>
       </div>
       <div class="col-md-8 mb-3">
         <label for="nome" class="form-label">Nome Completo</label>
-        <input type="text" class="form-control" id="nome" name="nome" required>
+        <input type="text" class="form-control" id="nome" name="nome" autocomplete="name" required>
       </div>
     </div>
 
@@ -94,11 +94,11 @@
     <div class="row">
       <div class="col-md-2 mb-3">
         <label for="cep" class="form-label">CEP</label>
-        <input type="text" class="form-control" id="cep" name="cep">
+        <input type="text" class="form-control" id="cep" name="cep" inputmode="numeric" autocomplete="postal-code">
       </div>
       <div class="col-md-6 mb-3">
         <label for="endereco" class="form-label">Endereço</label>
-        <input type="text" class="form-control" id="endereco" name="endereco">
+        <input type="text" class="form-control" id="endereco" name="endereco" autocomplete="street-address">
       </div>
       <div class="col-md-2 mb-3">
         <label for="numero" class="form-label">Número</label>
@@ -113,15 +113,15 @@
     <div class="row">
       <div class="col-md-4 mb-3">
         <label for="bairro" class="form-label">Bairro</label>
-        <input type="text" class="form-control" id="bairro" name="bairro">
+        <input type="text" class="form-control" id="bairro" name="bairro" autocomplete="address-level3">
       </div>
       <div class="col-md-4 mb-3">
         <label for="cidade" class="form-label">Cidade</label>
-        <input type="text" class="form-control" id="cidade" name="cidade">
+        <input type="text" class="form-control" id="cidade" name="cidade" autocomplete="address-level2">
       </div>
       <div class="col-md-2 mb-3">
         <label for="estado" class="form-label">Estado</label>
-        <input type="text" class="form-control" id="estado" name="estado">
+        <input type="text" class="form-control" id="estado" name="estado" autocomplete="address-level1">
       </div>
     </div>
 
@@ -131,15 +131,15 @@
     <div class="row">
       <div class="col-md-4 mb-3">
         <label for="email" class="form-label">E-mail</label>
-        <input type="email" class="form-control" id="email" name="email">
+        <input type="email" class="form-control" id="email" name="email" autocomplete="email" inputmode="email">
       </div>
       <div class="col-md-4 mb-3">
         <label for="telefone" class="form-label">Telefone</label>
-        <input type="text" class="form-control" id="telefone" name="telefone">
+        <input type="tel" class="form-control" id="telefone" name="telefone" autocomplete="tel" inputmode="tel">
       </div>
       <div class="col-md-4 mb-3">
         <label for="celular" class="form-label">Celular</label>
-        <input type="text" class="form-control" id="celular" name="celular">
+        <input type="tel" class="form-control" id="celular" name="celular" autocomplete="tel" inputmode="tel">
       </div>
     </div>
 
