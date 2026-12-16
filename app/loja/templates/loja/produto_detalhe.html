@@ -439,7 +439,7 @@
                             <span class="fw-bold h5 mb-0">Até {{ parcela_12x.rotulo }} de R$ {{ "{:,.2f}".format(parcela_12x.parcela).replace(',', 'X').replace('.', ',').replace('X', '.') }}</span>
                         </div>
                     </div>
-                    <button class="btn btn-link btn-sm p-0 mt-3 text-decoration-none text-gold fw-bold" data-bs-toggle="modal" data-bs-target="#modalParcelas">
+                    <button type="button" class="btn btn-link btn-sm p-0 mt-3 text-decoration-none text-gold fw-bold" data-bs-toggle="modal" data-bs-target="#modalParcelas" aria-controls="modalParcelas">
                         <i class="bi bi-plus-circle me-1"></i> Ver todas as formas de parcelamento
                     </button>
                 </div>
@@ -682,11 +682,11 @@
    rótulos já exibidos e pular duplicatas sem tocar no banco.
    Causa raiz: duas linhas na tabela Taxa com numero_parcelas=3.
 ════════════════════════════════════════════════════════════════ #}
-<div class="modal fade modal-parcelas" id="modalParcelas" tabindex="-1" aria-hidden="true">
+<div class="modal fade modal-parcelas" id="modalParcelas" tabindex="-1" aria-labelledby="modalParcelasLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <span class="modal-title">
+                <span class="modal-title" id="modalParcelasLabel">
                     <i class="bi bi-credit-card me-2 text-gold"></i>Formas de Pagamento
                 </span>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>

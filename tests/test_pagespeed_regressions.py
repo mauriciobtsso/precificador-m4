@@ -81,6 +81,15 @@ def test_detail_page_uses_responsive_image_delivery():
     assert 'width="800" height="600" draggable="false" decoding="async"' in detail
 
 
+def test_detail_page_installment_modal_has_explicit_aria_relationships():
+    detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
+    assert 'data-bs-target="#modalParcelas"' in detail
+    assert 'aria-controls="modalParcelas"' in detail
+    assert 'id="modalParcelas"' in detail
+    assert 'aria-labelledby="modalParcelasLabel"' in detail
+    assert 'id="modalParcelasLabel"' in detail
+
+
 def test_detail_page_gallery_has_phase_one_interactions():
     detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
     for marker in (

@@ -2660,3 +2660,12 @@ Nos componentes interativos da área pública da conta, os alertas e botões de 
 A alteração mantém o comportamento Bootstrap, as rotas, os campos enviados, a busca de CEP e a identidade visual existentes. Foi ampliado o teste regressivo dos componentes Bootstrap públicos para cobrir os relacionamentos do modal e os nomes acessíveis dos fechamentos.
 
 Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'store_bootstrap or customer_documents'` — **2 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **36 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, décima segunda entrega: modal público de parcelamento
+
+No detalhe público de produto, o gatilho “Ver todas as formas de parcelamento” passou a declarar `type="button"` e `aria-controls="modalParcelas"`. O modal recebeu `aria-labelledby="modalParcelasLabel"`, e seu título passou a ter o identificador correspondente.
+
+A alteração mantém o fluxo Bootstrap, o cálculo e a apresentação das opções de pagamento, sem modificar regras financeiras, rotas ou identidade visual. Foi adicionado teste regressivo para garantir os relacionamentos entre gatilho, modal e título.
+
+Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'installment_modal'` — **1 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **37 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.
