@@ -76,6 +76,9 @@ def test_detail_page_uses_responsive_image_delivery():
     assert "imagem_otimizada(url_detalhe_original, 800)" in detail
     assert "imagem_otimizada(url_detalhe_original, 1200)" in detail
     assert 'sizes="(max-width: 991px) 100vw, 58vw"' in detail
+    assert 'width="160" height="120" loading="lazy" decoding="async"' in detail
+    assert 'width="480" height="360" loading="lazy" decoding="async"' in detail
+    assert 'width="800" height="600" draggable="false" decoding="async"' in detail
 
 
 def test_detail_page_gallery_has_phase_one_interactions():

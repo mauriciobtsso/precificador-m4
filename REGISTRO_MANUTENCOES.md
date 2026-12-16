@@ -2550,3 +2550,12 @@ Foi incluído teste regressivo para validar o manifesto, o escopo público e a p
 Validações: `pytest -q tests/test_pagespeed_regressions.py tests/test_loja_seo.py` — **42 passed**, 1 aviso esperado do Flask-Limiter; compilação e suíte completa serão executadas antes da publicação.
 
 Validação final da entrega P1: `python3 -m py_compile $(find app migrations tests -type f -name '*.py' | sort)` — aprovada; `git diff --check` — aprovado; `pytest -q` — **159 passed**, 1 aviso esperado do Flask-Limiter.
+
+
+## 16/12/2026 — Fase P2, primeira entrega: imagens estáveis no detalhe de produto
+
+Foi iniciada a fase P2 com uma alteração de baixo risco no detalhe público de produto. As miniaturas da galeria agora declaram `width="160"` e `height="120"`, as prévias de vídeos do YouTube declaram `480x360` e o primeiro frame do tour 360 declara `800x600`. As imagens não críticas continuam com `loading="lazy"` e `decoding="async"`; a imagem principal mantém `loading="eager"` e `fetchpriority="high"` por ser candidata a LCP.
+
+A entrega reduz a possibilidade de Cumulative Layout Shift sem alterar URLs, proporções visuais, fallback de imagens ou comportamento da galeria. Foi adicionada cobertura regressiva para os atributos de dimensão e carregamento.
+
+Validações: testes direcionados de frontend/loja — **42 passed**, 1 aviso esperado; suíte completa — **159 passed**, 1 aviso esperado; compilação Python — aprovada; `git diff --check` — aprovado.

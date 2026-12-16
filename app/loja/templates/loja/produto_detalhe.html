@@ -328,7 +328,7 @@
                     {% for foto in fotos_loja %}
                         {% set thumb_original = gerar_link(foto.url) %}
                         <button type="button" class="produto-galeria-thumb {{ 'active' if loop.first }}" data-index="{{ loop.index0 }}" data-image="{{ imagem_otimizada(thumb_original, 800) }}" data-image-large="{{ imagem_otimizada(thumb_original, 1200) }}" data-original="{{ thumb_original }}" data-alt="{{ produto.nome_comercial or produto.nome }} — foto {{ loop.index }}" aria-label="Ver foto {{ loop.index }} de {{ fotos_loja|length }}" aria-current="{{ 'true' if loop.first else 'false' }}">
-                            <img src="{{ imagem_otimizada(thumb_original, 160) }}" alt="{{ produto.nome_comercial or produto.nome }} — foto {{ loop.index }}" loading="lazy" onerror="this.onerror=null; this.src='{{ thumb_original }}';">
+                            <img src="{{ imagem_otimizada(thumb_original, 160) }}" alt="{{ produto.nome_comercial or produto.nome }} — foto {{ loop.index }}" width="160" height="120" loading="lazy" decoding="async" onerror="this.onerror=null; this.src='{{ thumb_original }}';">
                         </button>
                     {% endfor %}
                 </div>
@@ -345,7 +345,7 @@
                             <figure class="produto-galeria-video-card mb-0">
                                 {% if youtube_embed and youtube_id %}
                                 <button type="button" class="produto-youtube-lazy" data-youtube-embed="{{ youtube_embed }}" aria-label="Reproduzir {{ video.titulo or ('vídeo ' ~ loop.index ~ ' do produto') }}">
-                                    <img src="https://img.youtube.com/vi/{{ youtube_id }}/hqdefault.jpg" alt="Prévia do vídeo {{ video.titulo or loop.index }}" loading="lazy">
+                                    <img src="https://img.youtube.com/vi/{{ youtube_id }}/hqdefault.jpg" alt="Prévia do vídeo {{ video.titulo or loop.index }}" width="480" height="360" loading="lazy" decoding="async">
                                     <span aria-hidden="true"><i class="fas fa-play"></i></span>
                                 </button>
                                 {% else %}
@@ -365,7 +365,7 @@
                 <section class="produto-tour360" aria-labelledby="produtoTour360Titulo" data-tour360-frames="{{ tour360_frames|tojson|forceescape }}">
                     <h2 id="produtoTour360Titulo" class="produto-tour360-title mb-3"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i>{{ produto.tour360.titulo or 'Tour 360 do produto' }}</h2>
                     <div class="produto-tour360-stage" id="produtoTour360Stage" tabindex="0" aria-label="Tour 360. Arraste horizontalmente para girar o produto.">
-                        <img id="produtoTour360Imagem" src="{{ gerar_link(tour360_frames[0]) }}" alt="{{ produto.nome_comercial or produto.nome }} — tour 360" draggable="false" decoding="async">
+                        <img id="produtoTour360Imagem" src="{{ gerar_link(tour360_frames[0]) }}" alt="{{ produto.nome_comercial or produto.nome }} — tour 360" width="800" height="600" draggable="false" decoding="async">
                         <button type="button" class="produto-tour360-control prev" id="produtoTour360Anterior" aria-label="Frame anterior"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
                         <button type="button" class="produto-tour360-control next" id="produtoTour360Proximo" aria-label="Próximo frame"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
                         <span class="produto-tour360-badge"><i class="bi bi-arrows-expand me-1" aria-hidden="true"></i>Arraste para girar</span>
