@@ -2537,3 +2537,16 @@ A dependência foi ajustada para `tenacity==9.1.4`, versão disponível e compat
 Após a correção do conflito de `tenacity`, o build foi concluído, mas a atualização do serviço falhou na inicialização com `ModuleNotFoundError: No module named 'psycopg'`. O SQLAlchemy 2.1 seleciona o driver `psycopg` para a URL PostgreSQL do Render, enquanto o arquivo instalava apenas `psycopg2-binary`.
 
 Foi adicionada a dependência `psycopg[binary]==3.2.13`, mantendo `psycopg2-binary` por compatibilidade com os usos existentes. A resolução completa das dependências foi validada com `pip install --dry-run`, e o módulo foi importado com sucesso no ambiente local.
+
+
+## 16/12/2026 — Fase P1, primeira entrega: tokens visuais e manifesto da loja
+
+Com o deploy estabilizado, foi iniciada a fase P1 do plano Modern Web Guidance. Foi criada a folha compartilhada `app/static/css/m4-tokens.css`, centralizando tokens derivados da identidade existente: dourado `#c5a059`, preto, superfícies claras, textos, bordas, estados e laranja administrativo. Aliases compatíveis com a loja foram mantidos para evitar alteração visual nesta primeira etapa.
+
+O `site.webmanifest` deixou de usar os valores genéricos `MyWebSite`/`MySite` e branco. Agora identifica a M4 Tática, usa `theme_color` `#111111`, fundo `#f8f9fa`, ícones referenciados por caminhos relativos válidos e escopo público `/loja/`. O layout da loja passou a declarar o manifesto e a folha de tokens compartilhados.
+
+Foi incluído teste regressivo para validar o manifesto, o escopo público e a presença da referência no layout. A aparência atual foi preservada; esta entrega não ativa modo escuro global nem altera regras de negócio.
+
+Validações: `pytest -q tests/test_pagespeed_regressions.py tests/test_loja_seo.py` — **42 passed**, 1 aviso esperado do Flask-Limiter; compilação e suíte completa serão executadas antes da publicação.
+
+Validação final da entrega P1: `python3 -m py_compile $(find app migrations tests -type f -name '*.py' | sort)` — aprovada; `git diff --check` — aprovado; `pytest -q` — **159 passed**, 1 aviso esperado do Flask-Limiter.

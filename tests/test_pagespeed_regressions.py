@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import pytest
@@ -330,3 +331,19 @@ def test_catalog_offline_endpoints_return_expected_headers(client):
     assert manifest.status_code == 200
     assert manifest.mimetype == "text/cache-manifest"
     assert manifest.data.startswith(b"CACHE MANIFEST")
+
+
+def test_store_web_manifest_uses_m4_brand_and_public_scope():
+    manifest = json.loads(
+        (ROOT / "app/static/img/site.webmanifest").read_text(encoding="utf-8")
+    )
+    base = (ROOT / "app/loja/templates/loja/base.html").read_text(encoding="utf-8")
+
+    assert manifest["name"] == "M4 Tática — Loja Oficial"
+    assert manifest["short_name"] == "M4 Tática"
+    assert manifest["theme_color"] == "#111111"
+    assert manifest["background_color"] == "#f8f9fa"
+    assert manifest["start_url"] == "/loja/"
+    assert manifest["scope"] == "/loja/"
+    assert all(not icon["src"].startswith("/") for icon in manifest["icons"])
+    assert "img/site.webmanifest" in base

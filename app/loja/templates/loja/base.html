@@ -45,15 +45,11 @@
     <link rel="canonical" href="{{ loja_canonical_url() }}">
     {% endif %}
     <link rel="shortcut icon" href="{{ url_for('static', filename='img/favicon-loja.png') }}" type="image/png">
+    <link rel="manifest" href="{{ url_for('static', filename='img/site.webmanifest') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/m4-tokens.css') }}">
 
     {# ── CSS CRÍTICO INLINE (evita render-blocking) ── #}
     <style>
-        :root {
-            --m4-dark: #000; --m4-gold: #c5a059; --m4-gold-text: #8b6d31;
-            --m4-gold-hover: #a68546; --m4-gray-bg: #f8f9fa; --m4-text: #333;
-            --m4-border: #e5e5e5; --m4-gray-light: #d1d1d1; --m4-orange: #ff6600;
-        }
-
         @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 900; font-display: swap; src: local('Inter'); }
 
         /* Reserva o espaço do hero antes de qualquer imagem/script. */

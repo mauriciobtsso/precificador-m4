@@ -1,0 +1,19 @@
+:root {
+  /* Identidade M4 Tática: valores preservados nesta primeira etapa. */
+  --m4-gold: #c5a059;
+  --m4-gold-text: #8b6d31;
+  --m4-gold-hover: #a68546;
+  --m4-dark: #000000;
+  --m4-surface: #f8f9fa;
+  --m4-gray-bg: #f8f9fa;
+  --m4-text: #333333;
+  --m4-muted: #6c757d;
+  --m4-text-muted: #6c757d;
+  --m4-border: #e5e5e5;
+  --m4-gray-light: #d1d1d1;
+  --m4-orange: #ff6600;
+  --m4-admin-orange: #ff5e00;
+  --m4-success: #198754;
+  --m4-warning: #ffc107;
+  --m4-danger: #dc3545;
+}
