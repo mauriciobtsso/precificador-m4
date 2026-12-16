@@ -432,6 +432,9 @@
 
     <script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/cart-handler.js') }}" defer></script>
+    {% if request.endpoint in p6_public_read_endpoints %}
+    <script src="{{ url_for('static', filename='js/p6-rum.js') }}" defer></script>
+    {% endif %}
 
     <script>
 (function() {

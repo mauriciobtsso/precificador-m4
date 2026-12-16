@@ -3044,3 +3044,18 @@ A implementação mantém SSR como caminho principal e só é emitida nas págin
 - `pytest -q` — **192 testes aprovados**, com 1 aviso não bloqueante já conhecido do Flask-Limiter sobre armazenamento de rate limit em memória.
 - `python3 -m py_compile $(find app migrations tests -type f -name '*.py' | sort)` — aprovado.
 - `git diff --check` — aprovado.
+
+## 16/12/2026 — Fase P6, terceiro bloco: instrumentação mínima de INP
+
+Foi adicionada instrumentação leve de Interaction to Next Paint (INP) nas mesmas páginas públicas de leitura já autorizadas nos blocos anteriores. O novo módulo `app/static/js/p6-rum.js` usa `PerformanceObserver` com suporte progressivo e observa somente interações acima de 200 ms, mantendo em memória o maior valor da página até `pagehide`.
+
+Quando existe uma interação lenta, o módulo registra um evento mínimo `m4_inp_slow` no `dataLayer` existente, contendo apenas o nome da métrica, o valor arredondado e o `pathname` público sem query string. Não há novo endpoint, cookie, `sendBeacon` ou coleta direta de dados pessoais; o GTM já existente decide se e quando o evento é processado conforme a configuração de consentimento do container. Rotas sensíveis não carregam o módulo.
+
+### Validações
+
+- `node --check app/static/js/p6-rum.js` — aprovado.
+- Parsing Jinja de `app/loja/templates/loja/base.html` — aprovado.
+- Teste direcionado de navegação pública — **1 aprovado**.
+- `pytest -q` — **192 testes aprovados**, com 1 aviso não bloqueante já conhecido do Flask-Limiter sobre armazenamento de rate limit em memória.
+- `python3 -m py_compile $(find app migrations tests -type f -name '*.py' | sort)` — aprovado.
+- `git diff --check` — aprovado.

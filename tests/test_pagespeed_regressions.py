@@ -744,6 +744,15 @@ def test_public_navigation_uses_progressive_view_transitions_only_on_read_pages(
     assert "carrinho.checkout" not in speculation
     assert "loja.minha_conta" not in speculation
     assert 'rel="prefetch"' not in base
+    rum = (ROOT / "app/static/js/p6-rum.js").read_text(encoding="utf-8")
+    assert "filename='js/p6-rum.js'" in base
+    assert "PerformanceObserver" in rum
+    assert "durationThreshold: 40" in rum
+    assert "m4_inp_slow" in rum
+    assert "metric_value" in rum
+    assert "route" in rum
+    assert "pagehide" in rum
+    assert "sendBeacon" not in rum
 
 
 def test_admin_configuration_pix_select_and_fields_have_accessible_associations():
