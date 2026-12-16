@@ -807,3 +807,29 @@ def test_phase4_csp_script_and_style_origins_are_explicit():
     assert "'https://www.googletagmanager.com'" in init_source
     assert "'script-src': [\"'self'\", \"'unsafe-inline'\", 'https:']" not in init_source
     assert "'style-src': [\"'self'\", \"'unsafe-inline'\", 'https:']" not in init_source
+
+
+def test_phase4_csp_exposes_enforcement_and_report_only_policies(client):
+    response = client.get('/login')
+    assert response.status_code == 200
+    enforcement = response.headers['Content-Security-Policy']
+    report_only = response.headers['Content-Security-Policy-Report-Only']
+    assert "script-src 'self' 'unsafe-inline'" in enforcement
+    assert "script-src 'self' 'unsafe-inline'" in report_only
+    assert 'report-uri /csp-report' in report_only
+    assert 'report-uri /csp-report' not in enforcement
+
+
+def test_phase4_csp_report_endpoint_accepts_violation_summary(client):
+    response = client.post(
+        '/csp-report',
+        json={
+            'csp-report': {
+                'document-uri': 'https://example.test/page',
+                'violated-directive': 'script-src-elem',
+                'blocked-uri': 'https://blocked.example.test/script.js',
+            }
+        },
+    )
+    assert response.status_code == 204
+    assert response.data == b''

@@ -132,6 +132,17 @@ def create_app():
         'object-src': ["'none'"],
         'upgrade-insecure-requests': [],
     }
+
+    def _serialize_csp(policy):
+        """Serializa uma política CSP para o cabeçalho Report-Only."""
+        directives = []
+        for directive, sources in policy.items():
+            directives.append(directive if not sources else f"{directive} {' '.join(sources)}")
+        return '; '.join(directives)
+
+    loja_csp_report_only = dict(loja_csp)
+    loja_csp_report_only['report-uri'] = ['/csp-report']
+
     Talisman(
         app,
         content_security_policy=loja_csp,
@@ -144,6 +155,44 @@ def create_app():
         x_content_type_options=True,     # Anti-MIME sniffing
         x_xss_protection=True,
     )
+
+    @app.after_request
+    def add_csp_report_only_header(response):
+        """Mantém a política enforcement e coleta violações em paralelo."""
+        response.headers['Content-Security-Policy-Report-Only'] = _serialize_csp(
+            loja_csp_report_only
+        )
+        return response
+
+    @app.route('/csp-report', methods=['POST'])
+    def csp_report():
+        """Recebe relatórios CSP sem persistir URLs ou payloads completos."""
+        payload = request.get_json(silent=True) or {}
+        report = payload.get('csp-report', payload)
+        if not isinstance(report, dict):
+            return '', 400
+
+        def _bounded(value):
+            if isinstance(value, str):
+                return value[:512]
+            return value
+
+        summary = {
+            key: _bounded(report.get(key))
+            for key in (
+                'document-uri',
+                'violated-directive',
+                'blocked-uri',
+                'source-file',
+                'line-number',
+                'column-number',
+            )
+            if report.get(key) is not None
+        }
+        app.logger.warning('Violação CSP Report-Only: %s', summary)
+        return '', 204
+
+    csrf.exempt(csp_report)
 
     # with app.app_context():
     from app.utils.thumb_hooks import registrar_hooks

@@ -2895,3 +2895,19 @@ No probe, o navegador confirmou:
 - nenhuma mensagem de bloqueio ou violação CSP no console.
 
 A validação confirmou que a origem declarada para o carregador do GTM está autorizada pela política atual. A carga de tags adicionais configuradas dentro do container GTM permanece dependente da configuração externa do próprio container e deve continuar sendo observada no ambiente de produção.
+
+## 16/12/2026 — Fase P4, sexto bloco: observabilidade CSP em modo Report-Only
+
+Foi adicionada uma política `Content-Security-Policy-Report-Only` em paralelo à CSP bloqueante existente. A política Report-Only reutiliza as diretivas refinadas atuais e inclui `report-uri /csp-report`, permitindo observar violações reais sem alterar o comportamento de bloqueio já validado.
+
+O endpoint interno `POST /csp-report` recebe os formatos de relatório CSP legado e estruturado, registra somente um resumo dos campos relevantes e limita valores textuais a 512 caracteres. O endpoint é isento exclusivamente de CSRF, pois os navegadores não conseguem enviar token CSRF em relatórios automáticos; nenhuma outra rota foi alterada.
+
+A política enforcement continua sendo emitida normalmente em `Content-Security-Policy`. O novo cabeçalho é complementar e não substitui a proteção ativa. A coleta deve ser monitorada em homologação/produção para identificar origens adicionais carregadas por configurações externas do Google Tag Manager, integrações e conteúdo remoto antes de novos estreitamentos.
+
+Foram adicionados testes regressivos para confirmar a presença simultânea dos cabeçalhos, a ausência de `report-uri` na política bloqueante e o retorno `204` do endpoint de coleta.
+
+### Validações
+
+- `git diff --check` — aprovado.
+- `pytest -q tests/test_pagespeed_regressions.py` — **52 testes aprovados**, com o aviso esperado do Flask-Limiter.
+- `pytest -q` — **187 testes aprovados**, com o mesmo aviso não bloqueante.
