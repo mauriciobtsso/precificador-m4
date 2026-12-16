@@ -2996,3 +2996,21 @@ Foi adicionado teste regressivo para confirmar a inclusão do módulo estático,
 - `git diff --check` — aprovado.
 - `pytest -q tests/test_pagespeed_regressions.py` — **55 testes aprovados**, com o aviso esperado do Flask-Limiter.
 - `pytest -q` — **190 testes aprovados**, com o mesmo aviso não bloqueante do Flask-Limiter.
+
+## 16/12/2026 — Fase P5, terceiro bloco: painel de notificações V2 em módulo seguro
+
+O painel ativo de notificações (`app/templates/notificacoes_v2.html`) deixou de manter um script inline com quatro chamadas `XMLHttpRequest` e renderização por `innerHTML`. O comportamento visual, os filtros, o endpoint `/notificacoes/api`, a ação de marcar como lida e a atualização do contador no sino foram preservados.
+
+A lógica foi extraída para `app/static/js/notificacoes_v2.js`, com escopo isolado por página. As consultas usam `fetch()` com `AbortController`, cancelando a leitura anterior quando os filtros são enviados novamente, verificando `response.ok` e tratando `AbortError` como cancelamento esperado. A ação POST de marcar uma notificação como lida também verifica o status HTTP e desabilita o botão durante a operação.
+
+A tabela e os estados de carregamento/vazio/erro agora são montados com `createElement`, `replaceChildren`, `textContent` e atributos DOM, sem interpolar dados da API em HTML. Títulos de mensagens, nomes de clientes, tipos e identificadores retornados pelo endpoint não são mais inseridos como markup executável. O teste regressivo foi atualizado para localizar o nome acessível da ação no módulo extraído, e a cobertura P5 foi ampliada para confirmar a ausência de `innerHTML` e `XMLHttpRequest` nesse fluxo.
+
+O ambiente virtual local `.venv/` foi criado para instalar todas as dependências fixadas em `requirements.txt` e passou a ser ignorado pelo Git.
+
+### Validações
+
+- `node --check app/static/js/notificacoes_v2.js` — aprovado.
+- `python3 -m py_compile $(find app migrations tests -type f -name '*.py' | sort)` — aprovado.
+- `git diff --check` — aprovado.
+- Testes direcionados da P5 — **5 aprovados**.
+- `pytest -q` — **191 testes aprovados**, com 1 aviso não bloqueante já conhecido do Flask-Limiter sobre armazenamento de rate limit em memória.

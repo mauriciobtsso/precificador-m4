@@ -449,12 +449,13 @@ def test_admin_components_have_explicit_states_and_accessible_buttons():
 def test_icon_action_buttons_have_accessible_names():
     dashboard = (ROOT / "app/templates/dashboard.html").read_text(encoding="utf-8")
     notifications = (ROOT / "app/templates/notificacoes_v2.html").read_text(encoding="utf-8")
+    notifications_source = (ROOT / "app/static/js/notificacoes_v2.js").read_text(encoding="utf-8")
     installment = (ROOT / "app/templates/parcelamento.html").read_text(encoding="utf-8")
     assert 'id="btnAtualizarTimeline"' in dashboard
     assert 'aria-label="Atualizar atividades recentes"' in dashboard
     assert 'id="btnReload"' in notifications
     assert 'aria-label="Atualizar notificações"' in notifications
-    assert 'aria-label="Marcar notificação como lida"' in notifications
+    assert 'aria-label", "Marcar notificação como lida"' in notifications_source
     assert 'aria-label="Copiar parcelamento para o WhatsApp"' in installment
 
 
@@ -476,6 +477,21 @@ def test_dashboard_v2_search_is_a_safe_static_module():
     assert "fetch(url, { signal: requestController.signal })" in source
     assert "if (!response.ok)" in source
     assert '"/dashboard/api/search?q="' in source
+    assert "textContent" in source
+    assert "innerHTML" not in source
+    assert "XMLHttpRequest" not in template
+
+
+def test_notifications_v2_is_a_safe_cancellable_static_module():
+    template = (ROOT / "app/templates/notificacoes_v2.html").read_text(encoding="utf-8")
+    source = (ROOT / "app/static/js/notificacoes_v2.js").read_text(encoding="utf-8")
+    assert "notificacoes_v2.js" in template
+    assert "new AbortController()" in source
+    assert 'fetch("/notificacoes/api?" + params.toString(), { signal: signal })' in source
+    assert 'method: "POST"' in source
+    assert '"/notificacoes/api/" + encodeURIComponent(id) + "/lida"' in source
+    assert "if (!response.ok)" in source
+    assert "replaceChildren" in source
     assert "textContent" in source
     assert "innerHTML" not in source
     assert "XMLHttpRequest" not in template
