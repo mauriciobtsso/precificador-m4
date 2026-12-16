@@ -2934,3 +2934,24 @@ O teste regressivo agora decodifica o evento JSON emitido, confirma o agrupament
 - `git diff --check` — aprovado.
 - `pytest -q tests/test_pagespeed_regressions.py` — **52 testes aprovados**, com o aviso esperado do Flask-Limiter.
 - `pytest -q` — **187 testes aprovados**, com o mesmo aviso não bloqueante.
+
+## 16/12/2026 — Fase P4, oitavo bloco: utilitário operacional de consulta CSP
+
+Foi criado `scripts/relatorio_csp.py`, utilitário reutilizável para resumir os eventos JSON de `csp_violation` coletados pelo endpoint `/csp-report`. O comando aceita o log principal, reconhece JSON compacto ou formatado mesmo com prefixo textual do logger e pode emitir resumo humano ou JSON com:
+
+- total de eventos;
+- total relacionado ao GTM;
+- linhas JSON inválidas;
+- contagem por diretiva;
+- contagem por host bloqueado;
+- contagem por página de origem.
+
+O filtro de GTM considera `googletagmanager`, `google-analytics` e `analytics.google` nos campos de origem bloqueada, arquivo de origem ou documento. Foi adicionado teste regressivo com evento GTM e evento não relacionado.
+
+A execução sobre `logs/precificador.log` encontrou **2 eventos CSP estruturados**, ambos sintéticos dos testes, e **0 eventos relacionados ao GTM**. Não foram identificados bloqueios reais do Google Tag Manager nos logs disponíveis.
+
+### Validações
+
+- `git diff --check` — aprovado.
+- `python3 scripts/relatorio_csp.py logs/precificador.log --json` — executado.
+- `pytest -q` — **188 testes aprovados**, com o aviso esperado do Flask-Limiter.

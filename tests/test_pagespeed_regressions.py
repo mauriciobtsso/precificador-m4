@@ -845,3 +845,32 @@ def test_phase4_csp_report_endpoint_emits_structured_json(client, caplog):
     assert event['blocked_uri'] == 'https://blocked.example.test/script.js'
     assert event['line_number'] == 12
     assert event['user_agent'] == 'CSP-Test-Agent/1.0'
+
+
+def test_phase4_csp_report_utility_summarizes_gtm_events(tmp_path):
+    from scripts.relatorio_csp import build_report, read_events
+
+    log = tmp_path / "precificador.log"
+    log.write_text(
+        "2026-12-16 [WARNING] app: "
+        + json.dumps({
+            "event": "csp_violation",
+            "violated_directive": "script-src-elem",
+            "blocked_uri": "https://www.googletagmanager.com/gtm.js",
+            "document_uri": "https://loja.example/",
+        })
+        + "\n"
+        + json.dumps({
+            "event": "csp_violation",
+            "violated_directive": "img-src",
+            "blocked_uri": "https://cdn.example/image.png",
+            "document_uri": "https://loja.example/produto",
+        }),
+        encoding="utf-8",
+    )
+    events, invalid = read_events([log])
+    report = build_report(events, invalid)
+    assert report["total_events"] == 2
+    assert report["gtm_events"] == 1
+    assert report["by_directive"]["script-src-elem"] == 1
+    assert report["by_blocked_host"]["www.googletagmanager.com"] == 1
