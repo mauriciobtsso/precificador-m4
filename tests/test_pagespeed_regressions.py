@@ -903,6 +903,20 @@ def test_phase4_csp_script_and_style_origins_are_explicit():
     assert "'style-src': [\"'self'\", \"'unsafe-inline'\", 'https:']" not in init_source
 
 
+def test_p7_archived_code_and_templates_are_not_kept_in_app_tree():
+    legacy_paths = (
+        "app/loja/routes_auth_old.py",
+        "app/main/routes.py.bak",
+        "app/main/routes_old.py.bk",
+        "app/produtos/routes_old.rar",
+        "app/templates/clientes/detalhe_old.html",
+        "app/templates/clientes/form_old.html",
+        "app/templates/clientes/lista_old.html",
+        "app/templates/clientes/listar_old.html",
+    )
+    assert all(not (ROOT / path).exists() for path in legacy_paths)
+
+
 def test_phase4_csp_exposes_enforcement_and_report_only_policies(client):
     response = client.get('/login')
     assert response.status_code == 200

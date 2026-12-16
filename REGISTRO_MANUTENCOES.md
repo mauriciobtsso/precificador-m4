@@ -3076,3 +3076,19 @@ Foi adicionada cobertura regressiva que verifica a política efetiva de compress
 - `git diff --check` — aprovado.
 
 Com este bloco, os cinco itens planejados para a Fase P6 foram revisados: View Transitions, speculation rules, SSR como caminho principal, cache/compressão/preloads orientados por métricas e instrumentação mínima de INP.
+
+## 16/12/2026 — Fase P7, primeira entrega: limpeza de artefatos legados não referenciados
+
+Foi iniciado o bloco de governança estrutural com inventário dos arquivos `_old`, `.bak`, `.bk` e arquivos arquivados dentro de `app`. As referências foram verificadas por caminho literal em Git e por busca de uso em `render_template`, `include`, `extends`, `send_file` e `send_from_directory`, evitando conclusões baseadas apenas em fragmentos genéricos como `routes.py`.
+
+Foram removidos oito artefatos versionados sem referência operacional: `app/loja/routes_auth_old.py`, `app/main/routes.py.bak`, `app/main/routes_old.py.bk`, `app/produtos/routes_old.rar` e os templates antigos `detalhe_old.html`, `form_old.html`, `lista_old.html` e `listar_old.html`. Backups de banco e arquivos de dados fora de `app` não foram alterados. A remoção é rastreável pelo Git e não altera rotas ativas, templates utilizados ou regras de negócio.
+
+Foi adicionado teste regressivo para impedir o retorno desses artefatos ao diretório ativo da aplicação.
+
+### Validações
+
+- Auditoria de referências literais e descoberta de templates — aprovada.
+- Teste direcionado da limpeza P7 — **1 aprovado**.
+- `pytest -q` — **194 testes aprovados**, com 1 aviso não bloqueante já conhecido do Flask-Limiter sobre armazenamento de rate limit em memória.
+- `python3 -m py_compile $(find app migrations tests -type f -name '*.py' | sort)` — aprovado.
+- `git diff --check` — aprovado.
