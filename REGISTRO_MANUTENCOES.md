@@ -3139,3 +3139,25 @@ O plano P8 foi atualizado para manter P8.1–P8.5 planejadas. Não foram feitas 
 - `python3 -m pytest --noconftest -q tests/test_frontend_governance.py` — **6 testes aprovados**, incluindo ratchet monotônico e rejeição de aumento.
 - `python3 -m py_compile scripts/check_frontend_governance.py tests/test_frontend_governance.py` — aprovado.
 - `python3 -m json.tool package.json`, `node --check eslint.config.mjs` e `git diff --check` — aprovados.
+
+
+## 16/12/2026 — Fase P8.1: correção dos erros de parsing JavaScript
+
+O commit P8.0 `c46c39b` foi enviado para `origin/main`. Na P8.1, as referências confirmaram que os dois scripts são ativos: `alertas.html` carrega `app/static/js/alertas.js`, e a rota `sales_core.novo_pdv` renderiza `pdv_form.html`, que carrega `app/vendas/static/vendas/pdv_script.js`.
+
+Em `alertas.js`, um bloco CSS inválido no final do arquivo duplicava regras já carregadas por `app/static/css/alertas.css`; removi apenas essa cópia do JavaScript. Em `pdv_script.js`, removi as cercas Markdown e a cópia integral do template Jinja que estavam anexadas ao módulo. O código JavaScript original permaneceu no arquivo ativo e o template continuou sendo servido separadamente.
+
+Com o parsing restaurado, o ESLint revelou uma atribuição inicial redundante em `actionsHtml` e um argumento `cr` não utilizado em `selectClient`. Ambos foram eliminados sem alteração do carrinho, seleção de cliente, preços, cálculo, pagamento ou contratos de rota. Foi adicionado teste que verifica as inclusões dos scripts ativos, executa `node --check` e garante que o CSS permaneça em sua folha correta.
+
+O ratchet removeu da baseline somente os dois registros `parse-error`. O total ESLint caiu de 42 para 40; DjLint permaneceu em 307 e os achados semânticos em 226. Nenhuma tolerância foi aumentada.
+
+### Validações
+
+- `node --check` nos dois scripts — aprovado.
+- ESLint nos dois scripts — aprovado, sem erros ou avisos.
+- `npm run lint:frontend:ratchet` — aprovado; baseline reduzida apenas nos dois erros de parsing.
+- `npm run lint:frontend` — aprovado após a redução; DjLint 307, ESLint 40, semântica 226.
+- `python3 -m pytest --noconftest -q tests/test_frontend_governance.py` — **7 testes aprovados**.
+- `git diff --check` — aprovado.
+
+A P8.1 permanece local, sem commit ou push. A P8.2 continua planejada.

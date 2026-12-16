@@ -93,3 +93,42 @@ def test_ratchet_baseline_rejects_any_increase_without_returning_new_limits():
     assert problems == [
         ("semantic:app/templates/home.html", "cdn-sri", 0, 1),
     ]
+
+
+
+def test_active_alerts_and_pdv_scripts_are_included_and_parse():
+    import subprocess
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    cases = [
+        (
+            "app/static/js/alertas.js",
+            "app/alertas/templates/alertas.html",
+            "filename='js/alertas.js'",
+        ),
+        (
+            "app/vendas/static/vendas/pdv_script.js",
+            "app/vendas/templates/vendas/pdv_form.html",
+            "filename='vendas/pdv_script.js'",
+        ),
+    ]
+
+    for script, template, include in cases:
+        assert include in (root / template).read_text(encoding="utf-8")
+        result = subprocess.run(
+            ["node", "--check", script],
+            cwd=root,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        assert result.returncode == 0, f"{script}: {result.stderr}"
+
+    alertas_js = (root / "app/static/js/alertas.js").read_text(encoding="utf-8")
+    alertas_css = (root / "app/static/css/alertas.css").read_text(encoding="utf-8")
+    pdv_js = (root / "app/vendas/static/vendas/pdv_script.js").read_text(encoding="utf-8")
+    assert ".notificacao-item.lida" not in alertas_js
+    assert ".notificacao-item.lida" in alertas_css
+    assert "```" not in pdv_js
+    assert "{% extends" not in pdv_js

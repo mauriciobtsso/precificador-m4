@@ -235,17 +235,3 @@
 
     el.addEventListener("mouseleave", () => tooltip.remove(), { once: true });
   });
-/* ======================
-   NOTIFICAÇÕES - Estilo visual
-====================== */
-.notificacao-item.lida {
-  opacity: 0.6;
-  background-color: #f8f9fa;
-  transition: all 0.3s ease;
-}
-.notificacao-item .status {
-  font-size: 0.9em;
-  color: #777;
-}
-
-

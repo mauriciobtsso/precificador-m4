@@ -413,9 +413,6 @@
   "djlint:app/vendas/templates/vendas/print_documento.html": {
     "H043": 2
   },
-  "eslint:app/static/js/alertas.js": {
-    "parse-error": 1
-  },
   "eslint:app/static/js/armas.js": {
     "no-unused-vars": 1
   },
@@ -451,9 +448,6 @@
   "eslint:app/static/js/venda_form.js": {
     "no-undef": 1,
     "no-useless-assignment": 1
-  },
-  "eslint:app/vendas/static/vendas/pdv_script.js": {
-    "parse-error": 1
   },
   "semantic:app/admin/templates/admin/documento_form.html": {
     "form-control-label": 2

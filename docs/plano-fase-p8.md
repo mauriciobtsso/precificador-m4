@@ -1,6 +1,6 @@
 # Plano detalhado — Fase P8: redução incremental da dívida de frontend
 
-**Status:** P8.0 concluída localmente, sem commit/push; P8.1–P8.5 permanecem planejadas.
+**Status:** P8.0 enviada em `c46c39b`; P8.1 concluída localmente, sem commit/push; P8.2–P8.5 permanecem planejadas.
 **Base:** governança P7 enviada no commit `eb3ca8d` e baseline registrada em `docs/frontend-governance-baseline.json`.
 
 ## Objetivo
@@ -44,6 +44,8 @@ Antes de corrigir a dívida, adicionar um modo de redução segura da baseline o
 **Alvos:** `app/static/js/alertas.js` e `app/vendas/static/vendas/pdv_script.js`.
 
 **Ações:** localizar as inclusões dos dois arquivos; identificar a linha e causa do erro; verificar se a sintaxe é inválida ou incompatível com o parser configurado; aplicar a menor correção segura. Se um arquivo estiver sem uso, comprovar a ausência de referências antes de removê-lo. Não converter `var` nem refatorar os módulos como parte desta entrega.
+
+**Implementação P8.1:** `alertas.js` carregado por `alertas.html` continha um bloco CSS final duplicado já presente em `app/static/css/alertas.css`; somente a cópia inválida foi removida. `pdv_script.js`, carregado por `pdv_form.html` na rota `sales_core.novo_pdv`, continha cercas Markdown e uma cópia integral do template após o código executável; essas partes foram retiradas. Duas violações ESLint expostas após recuperar o parsing foram corrigidas sem alterar os fluxos.
 
 **Aceite:** zero erros de parsing nos scripts ativos, `node --check` e ESLint aprovados, além de teste de regressão do fluxo correspondente. Se um arquivo inativo for removido, a evidência de não uso deve constar na PR.
 
