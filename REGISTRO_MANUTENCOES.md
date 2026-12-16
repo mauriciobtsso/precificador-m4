@@ -2633,3 +2633,12 @@ No checkout, os campos de identificação e entrega receberam IDs e labels assoc
 As opções de frete receberam um nome de grupo acessível, o botão de busca de CEP ganhou rótulo explícito e as abas de pagamento passaram a declarar `role="tab"`, `aria-controls` e `aria-selected`. A lógica de PIX, frete, CSRF, payload JSON e pagamento permaneceu inalterada. Foi adicionado teste regressivo para os controles e estados principais.
 
 Validações parciais: teste específico de checkout — **1 passed**; `pytest -q tests/test_checkout_pix.py` — **13 passed**, 1 aviso esperado; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, nona entrega: foco e estados ARIA nos componentes Bootstrap
+
+Foi iniciada a revisão de componentes interativos pela loja pública. O botão do menu mobile passou a declarar `aria-controls` para o colapso de navegação. O modal de documentos da conta recebeu `aria-labelledby`, o botão que o abre declara `aria-controls` e as abas de documento pessoal/CRAF passaram a expor `aria-controls`, `aria-selected`, `aria-labelledby` e painéis focáveis com `tabindex="0"`.
+
+A alteração preserva o comportamento Bootstrap, os destinos dos componentes e a aparência existente. Foi adicionado teste regressivo estático para verificar os relacionamentos entre gatilhos, modais, abas e painéis. A revisão de componentes administrativos será feita em uma unidade posterior.
+
+Validação isolada: `pytest -q tests/test_pagespeed_regressions.py -k 'store_bootstrap_components'` — **1 passed**; `git diff --check` — aprovado.

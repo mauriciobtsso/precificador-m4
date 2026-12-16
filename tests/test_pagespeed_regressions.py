@@ -389,6 +389,20 @@ def test_checkout_form_has_associated_labels_and_payment_tab_states():
     assert 'aria-labelledby="frete_opcoes_label"' in checkout
 
 
+def test_store_bootstrap_components_expose_focus_and_aria_relationships():
+    base = (ROOT / "app/loja/templates/loja/base.html").read_text(encoding="utf-8")
+    documents = (ROOT / "app/loja/templates/loja/cliente/documentos.html").read_text(encoding="utf-8")
+    assert 'data-bs-target="#navMobileMenu"' in base
+    assert 'aria-controls="navMobileMenu"' in base
+    assert 'id="navMobileMenu"' in base
+    assert 'aria-labelledby="modalUploadLabel"' in documents
+    assert 'id="modalUploadLabel"' in documents
+    for panel_id, tab_id in (("docPanel", "doc-tab"), ("armaPanel", "arma-tab")):
+        assert f'aria-controls="{panel_id}"' in documents
+        assert f'aria-labelledby="{tab_id}"' in documents
+        assert 'tabindex="0"' in documents
+
+
 def test_detail_page_gallery_phase_three_has_tour360_and_accessories():
     detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
     for marker in (

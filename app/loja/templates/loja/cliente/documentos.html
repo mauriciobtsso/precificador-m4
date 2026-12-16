@@ -8,7 +8,7 @@
         <h4 class="fw-black mb-0">PASTA DIGITAL</h4>
         <p class="text-muted mb-0 small">Gerencie seus documentos e arsenal para assessoria.</p>
     </div>
-    <button class="btn btn-dark btn-sm fw-bold px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#modalUpload">
+    <button class="btn btn-dark btn-sm fw-bold px-3 shadow-sm" type="button" data-bs-toggle="modal" data-bs-target="#modalUpload" aria-controls="modalUpload">
         <i class="bi bi-cloud-arrow-up me-1"></i> ADICIONAR REGISTRO
     </button>
 </div>
@@ -150,23 +150,23 @@
 </div>
 
 <!-- Modal de Upload -->
-<div class="modal fade" id="modalUpload" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="modalUpload" tabindex="-1" aria-labelledby="modalUploadLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-dark text-white py-2">
-                <h6 class="modal-title fw-bold"><i class="bi bi-cloud-arrow-up me-2"></i>ADICIONAR REGISTRO</h6>
+                <h6 class="modal-title fw-bold" id="modalUploadLabel"><i class="bi bi-cloud-arrow-up me-2"></i>ADICIONAR REGISTRO</h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-0">
                 <!-- Nav tabs -->
                 <ul class="nav nav-tabs nav-fill bg-light" id="uploadTabs" role="tablist">
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link active fw-bold py-3 small" id="doc-tab" data-bs-toggle="tab" data-bs-target="#docPanel" type="button" role="tab">
+                        <button class="nav-link active fw-bold py-3 small" id="doc-tab" data-bs-toggle="tab" data-bs-target="#docPanel" type="button" role="tab" aria-controls="docPanel" aria-selected="true">
                             <i class="bi bi-file-earmark-person me-2"></i>DOCUMENTO PESSOAL
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
-                        <button class="nav-link fw-bold py-3 small" id="arma-tab" data-bs-toggle="tab" data-bs-target="#armaPanel" type="button" role="tab">
+                        <button class="nav-link fw-bold py-3 small" id="arma-tab" data-bs-toggle="tab" data-bs-target="#armaPanel" type="button" role="tab" aria-controls="armaPanel" aria-selected="false">
                             <i class="bi bi-shield-shaded me-2"></i>CRAF / ARMA
                         </button>
                     </li>
@@ -175,7 +175,7 @@
                 <!-- Tab panes -->
                 <div class="tab-content p-4">
                     {# Painel Documento Pessoal #}
-                    <div class="tab-pane fade show active" id="docPanel" role="tabpanel">
+                    <div class="tab-pane fade show active" id="docPanel" role="tabpanel" aria-labelledby="doc-tab" tabindex="0">
                         <form action="{{ url_for('loja.upload_documento') }}" method="POST" enctype="multipart/form-data">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <div class="row g-3">
@@ -230,7 +230,7 @@
                     </div>
 
                     {# Painel CRAF / Arma #}
-                    <div class="tab-pane fade" id="armaPanel" role="tabpanel">
+                    <div class="tab-pane fade" id="armaPanel" role="tabpanel" aria-labelledby="arma-tab" tabindex="0">
                         <form action="{{ url_for('loja.nova_arma') }}" method="POST" enctype="multipart/form-data">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <div class="row g-3">
