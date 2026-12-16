@@ -468,6 +468,19 @@ def test_dashboard_api_loader_uses_fetch_with_cancellation_and_status_check():
     assert "new XMLHttpRequest()" not in source
 
 
+def test_dashboard_v2_search_is_a_safe_static_module():
+    template = (ROOT / "app/templates/dashboard_v2.html").read_text(encoding="utf-8")
+    source = (ROOT / "app/static/js/dashboard_v2_search.js").read_text(encoding="utf-8")
+    assert "dashboard_v2_search.js" in template
+    assert "new AbortController()" in source
+    assert "fetch(url, { signal: requestController.signal })" in source
+    assert "if (!response.ok)" in source
+    assert '"/dashboard/api/search?q="' in source
+    assert "textContent" in source
+    assert "innerHTML" not in source
+    assert "XMLHttpRequest" not in template
+
+
 def test_product_comparator_actions_have_accessible_names():
     comparator = (LOJA_TEMPLATES / "comparador.html").read_text(encoding="utf-8")
     assert 'id="btn-comparar"' in comparator

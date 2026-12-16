@@ -2980,3 +2980,19 @@ A alteração preserva os métodos GET, URLs, autenticação, ordem de carregame
 - `pytest -q tests/test_pagespeed_regressions.py` — **54 testes aprovados**, com o aviso esperado do Flask-Limiter.
 - `pytest -q` — **189 testes aprovados**, com o mesmo aviso não bloqueante do Flask-Limiter.
 - Medição de INP — ainda não aplicável a este primeiro bloco; será estabelecido baseline no bloco de instrumentação e medição da P5.
+
+
+## 16/12/2026 — Fase P5, segundo bloco: busca global do dashboard V2 em módulo seguro
+
+A busca global de `app/templates/dashboard_v2.html` foi extraída do script inline para `app/static/js/dashboard_v2_search.js`. A chamada `XMLHttpRequest` para `/dashboard/api/search?q=...` foi migrada para `fetch()` com `AbortController`, cancelamento de requisições anteriores durante nova digitação, verificação de `response.ok` e tratamento de `AbortError`.
+
+A montagem dos resultados deixou de usar `innerHTML` com dados retornados pela API. Os links, ícones, títulos e subtítulos agora são criados como nós DOM, com os textos inseridos via `textContent`; o mapa de classes dos ícones permanece fechado em valores conhecidos. O endpoint, o parâmetro `q`, o atraso de 300 ms, a apresentação dos resultados e os tipos de resultado existentes foram preservados.
+
+Foi adicionado teste regressivo para confirmar a inclusão do módulo estático, o uso de `fetch`, `AbortController` e `response.ok`, a presença do endpoint original e a ausência de `innerHTML` e `XMLHttpRequest` nesse fluxo.
+
+### Validações
+
+- `node --check app/static/js/dashboard_v2_search.js` — aprovado.
+- `git diff --check` — aprovado.
+- `pytest -q tests/test_pagespeed_regressions.py` — **55 testes aprovados**, com o aviso esperado do Flask-Limiter.
+- `pytest -q` — **190 testes aprovados**, com o mesmo aviso não bloqueante do Flask-Limiter.

@@ -266,57 +266,5 @@
 {% block scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-becadf78b38e63a2ae218283966547e548819a021d075a047fba74d588161eeaa63877d9af7ef8fa8744bfdea7f6d342" crossorigin="anonymous"></script>
 <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
-<script>
-    // BUSCA GLOBAL V2.2
-    (function() {
-        var input = document.getElementById('global-search-v2');
-        var results = document.getElementById('search-results-v2');
-        var timer = null;
-
-        input.addEventListener('input', function() {
-            if (timer) clearTimeout(timer);
-            var query = this.value.trim();
-            if (query.length < 2) { results.style.display = 'none'; return; }
-
-            timer = setTimeout(function() {
-                var xhr = new XMLHttpRequest();
-                xhr.open('GET', '/dashboard/api/search?q=' + encodeURIComponent(query), true);
-                xhr.onreadystatechange = function() {
-                    if (xhr.readyState === 4 && xhr.status === 200) {
-                        var data = JSON.parse(xhr.responseText);
-                        results.innerHTML = '';
-                        if (data.length === 0) {
-                            results.innerHTML = '<div class="p-3 text-muted text-center x-small">Nada encontrado.</div>';
-                        } else {
-                            for (var i = 0; i < data.length; i++) {
-                                var item = data[i];
-                                var icon = 'fa-search';
-                                if (item.tipo === 'cliente') icon = 'fa-user text-primary';
-                                if (item.tipo === 'arma') icon = 'fa-gun text-danger';
-                                if (item.tipo === 'municao') icon = 'fa-bullseye text-warning';
-                                if (item.tipo === 'produto') icon = 'fa-tag text-info';
-
-                                var a = document.createElement('a');
-                                a.href = item.link;
-                                a.className = 'search-item-v2';
-                                a.innerHTML = '<i class="fas ' + icon + '"></i>' +
-                                              '<div>' +
-                                                '<div class="fw-bold">' + item.titulo + '</div>' +
-                                                '<div class="text-muted x-small">' + item.subtitulo + '</div>' +
-                                              '</div>';
-                                results.appendChild(a);
-                            }
-                        }
-                        results.style.display = 'block';
-                    }
-                };
-                xhr.send();
-            }, 300);
-        });
-
-        document.addEventListener('click', function(e) {
-            if (!input.contains(e.target) && !results.contains(e.target)) results.style.display = 'none';
-        });
-    })();
-</script>
+<script src="{{ url_for('static', filename='js/dashboard_v2_search.js') }}"></script>
 {% endblock %}
