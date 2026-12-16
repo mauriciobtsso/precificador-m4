@@ -1,5 +1,5 @@
 // ======================================================
-// DASHBOARD M4 – v7 (ES5 COMPATIBLE - NO FETCH/PROMISE)
+// DASHBOARD M4 – v8 (fetch com cancelamento por sincronização)
 // ======================================================
 
 (function() {
@@ -12,6 +12,7 @@
     var chartArmasCtx = document.getElementById("chartArmas");
 
     var chartDocs, chartArmas;
+    var dashboardController = null;
 
     var formatarValor = function(v) {
         return "R$ " + (v || 0).toFixed(2).replace('.', ',').replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1.');
@@ -27,19 +28,12 @@
         return dia + "/" + mes + " " + hora + ":" + min;
     };
 
-    var getJSON = function(url, callback) {
-        var xhr = new XMLHttpRequest();
-        xhr.open('GET', url, true);
-        xhr.onreadystatechange = function() {
-            if (xhr.readyState === 4) {
-                if (xhr.status === 200) {
-                    callback(null, JSON.parse(xhr.responseText));
-                } else {
-                    callback(new Error(xhr.statusText));
-                }
-            }
-        };
-        xhr.send();
+    var getJSON = async function(url, signal) {
+        var response = await fetch(url, { signal: signal });
+        if (!response.ok) {
+            throw new Error("Falha ao carregar " + url + " (HTTP " + response.status + ")");
+        }
+        return response.json();
     };
 
     var renderResumo = function(data) {
@@ -160,22 +154,21 @@
         }
     };
 
-    var initDashboard = function() {
+    var initDashboard = async function() {
+        if (dashboardController) dashboardController.abort();
+        dashboardController = new AbortController();
+        var signal = dashboardController.signal;
         log("🔄 Sincronizando dados...");
-        getJSON("/dashboard/api/resumo", function(err, resumo) {
-            if (err) {
-                console.error(err);
-                return;
-            }
+        try {
+            var resumo = await getJSON("/dashboard/api/resumo", signal);
             renderResumo(resumo);
             renderGraficos(resumo);
-            
-            getJSON("/dashboard/api/timeline", function(err, timeline) {
-                if (err) return;
-                renderTimeline(timeline);
-                log("✅ Dashboard sincronizado.");
-            });
-        });
+            var timeline = await getJSON("/dashboard/api/timeline", signal);
+            renderTimeline(timeline);
+            log("✅ Dashboard sincronizado.");
+        } catch (err) {
+            if (err.name !== "AbortError") console.error("Erro ao sincronizar dashboard:", err);
+        }
     };
 
     document.addEventListener("DOMContentLoaded", function() {

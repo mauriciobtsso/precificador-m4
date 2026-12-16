@@ -458,6 +458,16 @@ def test_icon_action_buttons_have_accessible_names():
     assert 'aria-label="Copiar parcelamento para o WhatsApp"' in installment
 
 
+def test_dashboard_api_loader_uses_fetch_with_cancellation_and_status_check():
+    source = (ROOT / "app/static/js/dashboard.js").read_text(encoding="utf-8")
+    assert "new AbortController()" in source
+    assert "fetch(url, { signal: signal })" in source
+    assert "if (!response.ok)" in source
+    assert 'getJSON("/dashboard/api/resumo", signal)' in source
+    assert 'getJSON("/dashboard/api/timeline", signal)' in source
+    assert "new XMLHttpRequest()" not in source
+
+
 def test_product_comparator_actions_have_accessible_names():
     comparator = (LOJA_TEMPLATES / "comparador.html").read_text(encoding="utf-8")
     assert 'id="btn-comparar"' in comparator

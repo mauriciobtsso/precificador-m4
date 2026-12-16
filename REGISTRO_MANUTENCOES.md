@@ -2963,3 +2963,20 @@ A conclusão da Fase P4 foi deliberadamente pausada após a implementação da o
 A decisão evita estreitar prematuramente `img-src`, `connect-src`, `frame-src` ou remover `'unsafe-inline'` sem evidência suficiente. Os logs atuais contêm somente eventos sintéticos dos testes e nenhum bloqueio real do Google Tag Manager. A retomada da fase ocorrerá após um período de tráfego real em homologação ou produção, quando será possível classificar as origens efetivamente utilizadas e concluir o refinamento da CSP com segurança.
 
 A Fase P4 permanece aberta e em estado de observação; nenhum comportamento funcional adicional foi alterado nesta pausa.
+
+
+## 16/12/2026 — Fase P5, primeiro bloco: dashboard com fetch e cancelamento de sincronização
+
+A Fase P5 foi iniciada com escopo de modernização JavaScript por módulo, sem reescrita ampla da árvore. O primeiro alvo foi o script isolado `app/static/js/dashboard.js`, que carregava sequencialmente `/dashboard/api/resumo` e `/dashboard/api/timeline` por `XMLHttpRequest`.
+
+As duas leituras GET foram migradas para `fetch()` com `AbortController` por ciclo de sincronização, cancelamento da sincronização anterior quando o usuário atualiza o dashboard novamente, verificação explícita de `response.ok`, propagação de erro HTTP com a URL e o status e tratamento silencioso de `AbortError` para cancelamentos esperados.
+
+A alteração preserva os métodos GET, URLs, autenticação, ordem de carregamento e contratos JSON existentes. Foi deliberadamente limitada ao módulo do dashboard: não houve conversão automática de `var` em toda a árvore, alteração de endpoints, mudança de payloads ou reescrita do fluxo de renderização. Foi adicionado teste regressivo estático confirmando o uso de `fetch`, `AbortController`, `response.ok`, os dois endpoints originais e a remoção de `XMLHttpRequest` desse módulo.
+
+### Validações
+
+- `node --check app/static/js/dashboard.js` — aprovado.
+- `git diff --check` — aprovado.
+- `pytest -q tests/test_pagespeed_regressions.py` — **54 testes aprovados**, com o aviso esperado do Flask-Limiter.
+- `pytest -q` — **189 testes aprovados**, com o mesmo aviso não bloqueante do Flask-Limiter.
+- Medição de INP — ainda não aplicável a este primeiro bloco; será estabelecido baseline no bloco de instrumentação e medição da P5.
