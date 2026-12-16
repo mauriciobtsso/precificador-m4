@@ -2579,3 +2579,12 @@ No parcial de preços do cadastro de produtos, os rótulos de promoção, custos
 Nenhum `name`, regra de cálculo, tipo numérico ou contrato de persistência foi alterado. Foi adicionado teste regressivo para garantir a presença das associações `label`/`for`/`id` em todos os campos prioritários do parcial.
 
 Validação isolada: `pytest -q tests/test_pagespeed_regressions.py -k 'product_prices_form'` — **1 passed**; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, terceira entrega: formulário técnico de produtos
+
+No parcial técnico, os rótulos de especificações, dados balísticos, documentação e classificação legal foram associados aos identificadores reais dos controles. Os campos dinâmicos de ficha técnica, que não possuem labels visuais próprios, receberam nomes acessíveis via `aria-label`, incluindo o botão de remoção de cada especificação.
+
+A alteração preserva os nomes dos campos, valores, serialização JavaScript e regras de classificação legal. Não foram alterados tipos de identificadores nem a aparência dos componentes. Foi adicionado teste regressivo para as associações `label`/`for`/`id` e para os nomes acessíveis dos controles dinâmicos.
+
+Validação isolada: `pytest -q tests/test_pagespeed_regressions.py -k 'product_technical_form'` — **1 passed**; `git diff --check` — aprovado.

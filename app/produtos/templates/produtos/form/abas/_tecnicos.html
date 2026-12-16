@@ -7,12 +7,12 @@
   <h5><i class="fas fa-info-circle me-2"></i>Especificações principais</h5>
   <div class="row g-4">
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label small fw-semibold">Número de série</label>
+      <label for="in_numero_serie" class="form-label small fw-semibold">Número de série</label>
       <input type="text" name="numero_serie" id="in_numero_serie" class="form-control" value="{{ produto.numero_serie or '' }}" placeholder="Ex.: ABC12345" maxlength="50">
     </div>
 
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label small fw-semibold">Tipo de arma</label>
+      <label for="in_tipo_produto" class="form-label small fw-semibold">Tipo de arma</label>
       <select name="tipo_produto" id="in_tipo_produto" class="form-select">
         <option value="">Selecione...</option>
         {% for t in ["Pistola", "Revólver", "Carabina", "Espingarda", "Rifle", "Pressão / Airsoft", "Acessório"] %}
@@ -22,12 +22,12 @@
     </div>
 
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label small fw-semibold">Calibre</label>
+      <label for="in_calibre" class="form-label small fw-semibold">Calibre</label>
       <input type="text" name="calibre" id="in_calibre" class="form-control" value="{{ produto.calibre or '' }}" placeholder="Ex.: 9 mm, .380 ACP">
     </div>
 
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label small fw-semibold">Funcionamento</label>
+      <label for="in_funcionamento" class="form-label small fw-semibold">Funcionamento</label>
       <select name="funcionamento" id="in_funcionamento" class="form-select">
         <option value="">Selecione...</option>
         {% for f in ["Semiautomática", "Repetição", "Ferrolho", "Simples ação", "Dupla ação", "SA/DA"] %}
@@ -37,12 +37,12 @@
     </div>
 
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label small fw-semibold">Capacidade (tiros)</label>
+      <label for="in_capacidade" class="form-label small fw-semibold">Capacidade (tiros)</label>
       <input type="number" name="capacidade" id="in_capacidade" class="form-control" value="{{ produto.capacidade or '' }}" min="1" placeholder="Ex.: 15">
     </div>
 
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label small fw-semibold">Origem / País</label>
+      <label for="in_origem" class="form-label small fw-semibold">Origem / País</label>
       <input type="text" name="origem" id="in_origem" class="form-control" value="{{ produto.origem or '' }}" placeholder="Ex.: Brasil, EUA...">
     </div>
   </div>
@@ -52,11 +52,11 @@
   <h5><i class="fas fa-bullseye me-2"></i>Dados balísticos / técnicos</h5>
   <div class="row g-4">
     <div class="col-12 col-sm-6 col-lg-3">
-      <label class="form-label small fw-semibold">Cano (mm)</label>
+      <label for="in_comprimento_cano" class="form-label small fw-semibold">Cano (mm)</label>
       <input type="number" step="0.1" name="comprimento_cano" id="in_comprimento_cano" class="form-control" value="{{ produto.comprimento_cano or '' }}">
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
-      <label class="form-label small fw-semibold">Comprimento total (mm)</label>
+      <label for="in_comprimento_total" class="form-label small fw-semibold">Comprimento total (mm)</label>
       <input type="number" step="0.1" name="comprimento_total" id="in_comprimento_total" class="form-control" value="{{ produto.comprimento_total or '' }}">
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
@@ -65,7 +65,7 @@
         O campo de peso para frete (em kg) fica na aba E-commerce.
         NÃO usar name="peso" aqui para não conflitar com o campo de frete.
       #}
-      <label class="form-label small fw-semibold">
+      <label for="in_peso_balistico" class="form-label small fw-semibold">
         Peso balístico (g)
         <span class="text-muted" style="font-size:0.7rem; font-weight:400;">— informativo</span>
       </label>
@@ -77,7 +77,7 @@
       </div>
     </div>
     <div class="col-12 col-sm-6 col-lg-3">
-      <label class="form-label small fw-semibold">Acabamento</label>
+      <label for="in_acabamento" class="form-label small fw-semibold">Acabamento</label>
       <input type="text" name="acabamento" id="in_acabamento" class="form-control" value="{{ produto.acabamento or '' }}">
     </div>
   </div>
@@ -98,13 +98,13 @@
       {% for chave, valor in produto.especificacoes_tecnicas.items() %}
         <div class="row g-2 mb-2 especificacao-row">
           <div class="col-5">
-            <input type="text" class="form-control form-control-sm espec-chave" placeholder="Ex: Mira" value="{{ chave }}">
+            <input type="text" class="form-control form-control-sm espec-chave" aria-label="Nome da especificação técnica" placeholder="Ex: Mira" value="{{ chave }}">
           </div>
           <div class="col-6">
-            <input type="text" class="form-control form-control-sm espec-valor" placeholder="Ex: Tritium" value="{{ valor }}">
+            <input type="text" class="form-control form-control-sm espec-valor" aria-label="Valor da especificação técnica" placeholder="Ex: Tritium" value="{{ valor }}">
           </div>
           <div class="col-1 text-end">
-            <button type="button" class="btn btn-sm btn-outline-danger border-0" onclick="this.closest('.especificacao-row').remove(); window.ProdutosForm.serializarEspecificacoes();">
+            <button type="button" class="btn btn-sm btn-outline-danger border-0" aria-label="Remover especificação técnica" onclick="this.closest('.especificacao-row').remove(); window.ProdutosForm.serializarEspecificacoes();">
               <i class="fas fa-times"></i>
             </button>
           </div>
@@ -124,19 +124,19 @@
   <h5><i class="fas fa-file-alt me-2"></i>Documentação e controle</h5>
   <div class="row g-4">
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label small fw-semibold">Registro SIGMA / CRAF</label>
+      <label for="in_registro_sigma" class="form-label small fw-semibold">Registro SIGMA / CRAF</label>
       <input type="text" name="registro_sigma" id="in_registro_sigma" class="form-control" value="{{ produto.registro_sigma or '' }}">
     </div>
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label small fw-semibold">Número do CR</label>
+      <label for="in_numero_cr" class="form-label small fw-semibold">Número do CR</label>
       <input type="text" name="numero_cr" id="in_numero_cr" class="form-control" value="{{ produto.numero_cr or '' }}">
     </div>
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label small fw-semibold">Validade</label>
+      <label for="in_validade_registro" class="form-label small fw-semibold">Validade</label>
       <input type="date" name="validade_registro" id="in_validade_registro" class="form-control" value="{{ produto.validade_registro.strftime('%Y-%m-%d') if (produto.validade_registro and produto.validade_registro.strftime) else '' }}">
     </div>
     <div class="col-12">
-      <label class="form-label small fw-semibold">Observações técnicas</label>
+      <label for="in_observacoes_tecnicas" class="form-label small fw-semibold">Observações técnicas</label>
       <textarea name="observacoes_tecnicas" id="in_observacoes_tecnicas" class="form-control" rows="3">{{ produto.observacoes_tecnicas or '' }}</textarea>
     </div>
   </div>

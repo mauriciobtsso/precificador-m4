@@ -218,6 +218,36 @@ def test_product_prices_form_labels_are_associated_with_controls():
         assert f'id="{field_id}"' in form
 
 
+def test_product_technical_form_labels_are_associated_with_controls():
+    form = (ROOT / "app/produtos/templates/produtos/form/abas/_tecnicos.html").read_text(encoding="utf-8")
+    for field_id in (
+        "in_numero_serie",
+        "in_tipo_produto",
+        "in_calibre",
+        "in_funcionamento",
+        "in_capacidade",
+        "in_origem",
+        "in_comprimento_cano",
+        "in_comprimento_total",
+        "in_peso_balistico",
+        "in_acabamento",
+        "in_registro_sigma",
+        "in_numero_cr",
+        "in_validade_registro",
+        "in_observacoes_tecnicas",
+        "in_classificacao_legal",
+        "in_classificacao_legal_data_revisao",
+        "in_classificacao_legal_fonte",
+        "in_classificacao_legal_referencia",
+        "in_classificacao_legal_observacao",
+    ):
+        assert f'for="{field_id}"' in form
+        assert f'id="{field_id}"' in form
+    assert 'aria-label="Nome da especificação técnica"' in form
+    assert 'aria-label="Valor da especificação técnica"' in form
+    assert 'aria-label="Remover especificação técnica"' in form
+
+
 def test_detail_page_gallery_phase_three_has_tour360_and_accessories():
     detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
     for marker in (
