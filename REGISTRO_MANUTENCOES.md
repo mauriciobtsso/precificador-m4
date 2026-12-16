@@ -2862,3 +2862,21 @@ Foi adicionado teste regressivo para exigir URL versionada, integridade SRI e `c
 
 - `git diff --check` — aprovado.
 - `pytest -q tests/test_pagespeed_regressions.py` — **48 testes aprovados**, com o aviso esperado do Flask-Limiter.
+
+## 16/12/2026 — Fase P4, quinto bloco: dependências restantes, ícones locais e CSP explícita
+
+Foi concluída a revisão dos carregamentos externos restantes nos templates ativos.
+
+- jQuery `3.6.0` recebeu SRI no `app/templates/base.html` e em `app/loja_admin/templates/loja_admin/base_admin.html`;
+- Select2 `4.1.0-rc.0`, o tema `select2-bootstrap-5-theme 1.3.0` e `jquery.mask 1.14.16` receberam SRI no template base administrativo;
+- as imagens de pagamento Visa, Mastercard e Pix, antes servidas pelo Icons8, foram baixadas e incorporadas em `app/static/img/payment`, com referências locais no template base da loja;
+- o carregamento dinâmico do Google Tag Manager foi mantido, pois é uma integração funcional de analytics e não um asset estático que possa receber SRI sem alterar o mecanismo de carregamento.
+
+A CSP foi refinada progressivamente: `script-src` agora lista apenas `'self'`, scripts inline legados e as origens efetivamente utilizadas por jQuery, jsDelivr, cdnjs e Google Tag Manager; `style-src` deixou de aceitar HTTPS genérico e mantém somente `'self'`, estilos inline legados e jsDelivr. As diretivas de imagens e conexões continuam permitindo HTTPS por causa de imagens de produtos/banners, APIs e integrações externas configuráveis.
+
+Foram adicionados testes regressivos para exigir SRI nas dependências, impedir o retorno do Icons8 no template ativo e confirmar as origens explícitas da CSP.
+
+### Validações
+
+- `git diff --check` — aprovado.
+- `pytest -q tests/test_pagespeed_regressions.py` — **50 testes aprovados**, com o aviso esperado do Flask-Limiter.

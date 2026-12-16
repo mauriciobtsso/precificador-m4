@@ -781,3 +781,29 @@ def test_phase4_external_javascript_versions_are_pinned_with_sri():
         assert versioned_url in source
         assert f'integrity="{integrity}"' in source
         assert 'crossorigin="anonymous"' in source
+
+
+def test_phase4_remaining_external_assets_are_pinned_or_localized():
+    base = (ROOT / "app/templates/base.html").read_text(encoding="utf-8")
+    loja_admin_base = (ROOT / "app/loja_admin/templates/loja_admin/base_admin.html").read_text(encoding="utf-8")
+    loja_base = (ROOT / "app/loja/templates/loja/base.html").read_text(encoding="utf-8")
+    jquery_sri = 'integrity="sha384-bed5d131ede61826ce798ee5df468883c1fda7719d7927b820594fe86f0931aee8ee55ef9f3dc614accfc7325d3df18a"'
+    assert base.count(jquery_sri) == 1
+    assert jquery_sri in loja_admin_base
+    assert 'integrity="sha384-397545d390d011edf5d69ea8854d753709675f4f05ccc0acca85f318e68bfbcddd2806f7a92d7bc9927111297c62b250"' in base
+    assert 'integrity="sha384-22b32bd0b16720c6bd1fa1e10b9555a95b96344230b299d12ca41cd125323e3e02cb8b34d838960d912824ea3958d2ba"' in base
+    assert 'integrity="sha384-7775078cf77326466e9391f7a8a60c2d1c962c040125b6f2db2af6439f215d7b40185f1148d3bd8e92c394a28fbf9bf7"' in base
+    assert 'integrity="sha384-e8bc0da467980e394e454d10e6b7f1102f1240eebf15387f55e71472f16f371d602cc757e5d9bccb563bdfd0f7945496"' in base
+    assert "img.icons8.com" not in loja_base
+    for filename in ("visa.png", "mastercard.png", "pix.png"):
+        assert f"img/payment/{filename}" in loja_base
+
+
+def test_phase4_csp_script_and_style_origins_are_explicit():
+    init_source = (ROOT / "app/__init__.py").read_text(encoding="utf-8")
+    assert "'https://code.jquery.com'" in init_source
+    assert "'https://cdn.jsdelivr.net'" in init_source
+    assert "'https://cdnjs.cloudflare.com'" in init_source
+    assert "'https://www.googletagmanager.com'" in init_source
+    assert "'script-src': [\"'self'\", \"'unsafe-inline'\", 'https:']" not in init_source
+    assert "'style-src': [\"'self'\", \"'unsafe-inline'\", 'https:']" not in init_source
