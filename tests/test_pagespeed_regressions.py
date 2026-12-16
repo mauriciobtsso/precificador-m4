@@ -248,6 +248,35 @@ def test_product_technical_form_labels_are_associated_with_controls():
     assert 'aria-label="Remover especificação técnica"' in form
 
 
+def test_authentication_forms_have_labels_and_mobile_friendly_autocomplete():
+    admin_login = (ROOT / "app/templates/login.html").read_text(encoding="utf-8")
+    forgot_password = (ROOT / "app/templates/esqueci_senha.html").read_text(encoding="utf-8")
+    store_login = (ROOT / "app/loja/templates/loja/auth/login.html").read_text(encoding="utf-8")
+
+    for field_id, autocomplete in (
+        ("username", "username"),
+        ("password", "current-password"),
+    ):
+        assert f'for="{field_id}"' in admin_login
+        assert f'id="{field_id}"' in admin_login
+        assert f'autocomplete="{autocomplete}"' in admin_login
+    assert 'enterkeyhint="go"' in admin_login
+
+    assert 'for="usuario"' in forgot_password
+    assert 'id="usuario"' in forgot_password
+    assert 'autocomplete="username"' in forgot_password
+    assert 'enterkeyhint="go"' in forgot_password
+
+    for field_id, autocomplete in (
+        ("login_email", "email"),
+        ("login_password", "current-password"),
+    ):
+        assert f'for="{field_id}"' in store_login
+        assert f'id="{field_id}"' in store_login
+        assert f'autocomplete="{autocomplete}"' in store_login
+    assert 'inputmode="email"' in store_login
+
+
 def test_detail_page_gallery_phase_three_has_tour360_and_accessories():
     detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
     for marker in (

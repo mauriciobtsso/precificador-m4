@@ -29,14 +29,14 @@
                         <form method="POST" action="{{ url_for('loja.login') }}">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <div class="mb-3">
-                                <label class="form-label small fw-bold">E-MAIL</label>
-                                <input type="email" name="email" class="form-control form-control-lg border-light bg-light"
-                                       placeholder="exemplo@email.com" required autocomplete="email">
+                                <label class="form-label small fw-bold" for="login_email">E-MAIL</label>
+                                <input type="email" id="login_email" name="email" class="form-control form-control-lg border-light bg-light"
+                                       placeholder="exemplo@email.com" required autocomplete="email" inputmode="email" enterkeyhint="next">
                             </div>
                             <div class="mb-3">
-                                <label class="form-label small fw-bold">SENHA</label>
-                                <input type="password" name="password" class="form-control form-control-lg border-light bg-light"
-                                       placeholder="********" required autocomplete="current-password">
+                                <label class="form-label small fw-bold" for="login_password">SENHA</label>
+                                <input type="password" id="login_password" name="password" class="form-control form-control-lg border-light bg-light"
+                                       placeholder="********" required autocomplete="current-password" enterkeyhint="go">
                             </div>
                             <div class="mb-4">
                                 <div class="form-check">

@@ -43,7 +43,8 @@
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
             <div class="mb-3">
-                <input type="text" class="form-control" name="usuario" placeholder="Usuário ou email" required>
+                <label class="visually-hidden" for="usuario">Usuário ou e-mail</label>
+                <input type="text" id="usuario" class="form-control" name="usuario" placeholder="Usuário ou email" autocomplete="username" enterkeyhint="go" required>
             </div>
             <button type="submit" class="btn btn-auth">
                 Enviar

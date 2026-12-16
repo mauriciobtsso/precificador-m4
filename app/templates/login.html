@@ -5,21 +5,29 @@
 <form method="POST" action="{{ url_for('main.login', next=request.args.get('next')) }}">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="mb-3">
+        <label class="visually-hidden" for="username">Usuário</label>
         <input 
             type="text" 
+            id="username"
             class="form-control" 
             name="username" 
             placeholder="Usuário" 
             value="{{ request.form.username or '' }}" 
+            autocomplete="username"
+            enterkeyhint="next"
             required
         >
     </div>
     <div class="mb-3">
+        <label class="visually-hidden" for="password">Senha</label>
         <input 
             type="password" 
+            id="password"
             class="form-control" 
             name="password" 
             placeholder="Senha" 
+            autocomplete="current-password"
+            enterkeyhint="go"
             required
         >
     </div>

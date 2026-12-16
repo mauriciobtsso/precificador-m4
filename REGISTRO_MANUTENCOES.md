@@ -2588,3 +2588,12 @@ No parcial técnico, os rótulos de especificações, dados balísticos, documen
 A alteração preserva os nomes dos campos, valores, serialização JavaScript e regras de classificação legal. Não foram alterados tipos de identificadores nem a aparência dos componentes. Foi adicionado teste regressivo para as associações `label`/`for`/`id` e para os nomes acessíveis dos controles dinâmicos.
 
 Validação isolada: `pytest -q tests/test_pagespeed_regressions.py -k 'product_technical_form'` — **1 passed**; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, quarta entrega: autenticação e login
+
+Os formulários de autenticação administrativa, recuperação de senha e login público da loja passaram a ter labels associados aos campos por `for`/`id`. Foram adicionados `autocomplete="username"`, `autocomplete="current-password"` ou `autocomplete="email"` conforme o campo, além de `inputmode="email"` no e-mail da loja e `enterkeyhint` para orientar o teclado móvel.
+
+Os nomes dos campos, rotas, tokens CSRF e contratos de autenticação foram preservados. A aparência visual não foi alterada; no login administrativo, os labels foram mantidos visualmente ocultos para preservar o layout existente. Foi adicionado teste regressivo cobrindo os três formulários.
+
+Validação isolada: `pytest -q tests/test_pagespeed_regressions.py -k 'authentication_forms'` — **1 passed**; `git diff --check` — aprovado.
