@@ -195,6 +195,29 @@ def test_product_ecommerce_form_labels_are_associated_with_controls():
         assert f'id="{field_id}"' in form
 
 
+def test_product_prices_form_labels_are_associated_with_controls():
+    form = (ROOT / "app/produtos/templates/produtos/form/abas/_precos.html").read_text(encoding="utf-8")
+    for field_id in (
+        "in_promo_preco",
+        "in_promo_inicio",
+        "in_promo_fim",
+        "in_preco_fornecedor",
+        "in_desconto",
+        "in_frete",
+        "in_margem",
+        "in_lucro_alvo",
+        "in_preco_final",
+        "in_ipi",
+        "in_difal",
+        "in_imposto_venda",
+        "out_custo_total",
+        "out_preco_a_vista",
+        "out_lucro_liquido",
+    ):
+        assert f'for="{field_id}"' in form
+        assert f'id="{field_id}"' in form
+
+
 def test_detail_page_gallery_phase_three_has_tour360_and_accessories():
     detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
     for marker in (

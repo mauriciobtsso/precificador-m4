@@ -2570,3 +2570,12 @@ No parcial de e-commerce, foram associados os rótulos dos checkboxes de publica
 Foram adicionados testes regressivos para verificar as associações `label`/`for`/`id` e a presença de `autocomplete`/`inputmode` nos campos prioritários. A identidade visual, a paleta M4 Tática e a lógica de persistência permaneceram inalteradas.
 
 Validações parciais: testes direcionados de acessibilidade dos formulários — **2 passed**; `git diff --check` — aprovado após remoção de espaços finais. A suíte completa e a publicação serão executadas após a conclusão desta entrega incremental.
+
+
+## 16/12/2026 — Fase P3, segunda entrega: formulário de preços
+
+No parcial de preços do cadastro de produtos, os rótulos de promoção, custos, impostos e valores calculados foram associados aos `id` reais dos respectivos controles. Também foram corrigidas três associações que apontavam para nomes de campos em vez dos identificadores HTML efetivamente renderizados (`in_promo_preco`, `in_promo_inicio` e `in_promo_fim`).
+
+Nenhum `name`, regra de cálculo, tipo numérico ou contrato de persistência foi alterado. Foi adicionado teste regressivo para garantir a presença das associações `label`/`for`/`id` em todos os campos prioritários do parcial.
+
+Validação isolada: `pytest -q tests/test_pagespeed_regressions.py -k 'product_prices_form'` — **1 passed**; `git diff --check` — aprovado.

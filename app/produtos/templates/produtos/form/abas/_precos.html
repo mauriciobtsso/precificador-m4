@@ -13,19 +13,19 @@
     </div>
 
     <div class="col-6 col-md-3">
-      <label for="promo_preco_fornecedor" class="form-label small fw-bold text-muted">Preço Promo (R$)</label>
+      <label for="in_promo_preco" class="form-label small fw-bold text-muted">Preço Promo (R$)</label>
       <input type="text" class="form-control" id="in_promo_preco" name="promo_preco_fornecedor"
              value="{{ produto.promo_preco_fornecedor or '' }}" placeholder="0,00">
     </div>
 
     <div class="col-6 col-md-3">
-      <label for="promo_data_inicio" class="form-label small fw-bold text-muted">Início</label>
+      <label for="in_promo_inicio" class="form-label small fw-bold text-muted">Início</label>
       <input type="datetime-local" class="form-control" id="in_promo_inicio" name="promo_data_inicio"
              value="{{ produto.promo_data_inicio.strftime('%Y-%m-%dT%H:%M') if produto.promo_data_inicio else '' }}">
     </div>
 
     <div class="col-6 col-md-4">
-      <label for="promo_data_fim" class="form-label small fw-bold text-muted">Fim</label>
+      <label for="in_promo_fim" class="form-label small fw-bold text-muted">Fim</label>
       <input type="datetime-local" class="form-control" id="in_promo_fim" name="promo_data_fim"
              value="{{ produto.promo_data_fim.strftime('%Y-%m-%dT%H:%M') if produto.promo_data_fim else '' }}">
     </div>
@@ -43,7 +43,7 @@
 
   <div class="row g-4">
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label fw-semibold small">Preço fornecedor (R$)</label>
+      <label for="in_preco_fornecedor" class="form-label fw-semibold small">Preço fornecedor (R$)</label>
       <input type="text" name="preco_fornecedor" id="in_preco_fornecedor" class="form-control" inputmode="decimal"
              value="{{ produto.preco_fornecedor }}">
       <div class="form-text text-muted text-end">
@@ -52,7 +52,7 @@
     </div>
 
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label fw-semibold small">Desconto fornecedor (%)</label>
+      <label for="in_desconto" class="form-label fw-semibold small">Desconto fornecedor (%)</label>
       <input type="text" name="desconto_fornecedor" id="in_desconto" class="form-control"
              value="{{ produto.desconto_fornecedor }}">
       <div class="form-text text-muted text-end">
@@ -63,7 +63,7 @@
     </div>
 
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label fw-semibold small">Frete (R$)</label>
+      <label for="in_frete" class="form-label fw-semibold small">Frete (R$)</label>
       <input type="text" name="frete" id="in_frete" class="form-control" inputmode="decimal"
              value="{{ produto.frete }}">
       <div class="form-text text-muted text-end">
@@ -72,25 +72,25 @@
     </div>
 
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label fw-semibold small">Margem (%)</label>
+      <label for="in_margem" class="form-label fw-semibold small">Margem (%)</label>
       <input type="text" name="margem" id="in_margem" class="form-control"
              value="{{ produto.margem }}">
     </div>
 
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label fw-semibold small">Lucro alvo (R$)</label>
+      <label for="in_lucro_alvo" class="form-label fw-semibold small">Lucro alvo (R$)</label>
       <input type="text" name="lucro_alvo" id="in_lucro_alvo" class="form-control" inputmode="decimal"
              value="{{ produto.lucro_alvo }}">
     </div>
 
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label fw-semibold small">Preço final desejado (R$)</label>
+      <label for="in_preco_final" class="form-label fw-semibold small">Preço final desejado (R$)</label>
       <input type="text" name="preco_final" id="in_preco_final" class="form-control" inputmode="decimal"
              value="{{ produto.preco_final }}">
     </div>
 
     <div class="col-12 col-sm-6 col-lg-3">
-      <label class="form-label fw-semibold small">IPI</label>
+      <label for="in_ipi" class="form-label fw-semibold small">IPI</label>
       <div class="input-group">
         <select name="ipi_tipo" id="in_ipi_tipo" class="form-select" style="max-width: 160px;">
           <option value="%_dentro" {% if (produto and produto.ipi_tipo=="%_dentro") or not produto %}selected{% endif %}>% embutido</option>
@@ -106,7 +106,7 @@
     </div>
 
     <div class="col-12 col-sm-6 col-lg-3">
-      <label class="form-label fw-semibold small">DIFAL (%)</label>
+      <label for="in_difal" class="form-label fw-semibold small">DIFAL (%)</label>
       <input type="text" name="difal" id="in_difal" class="form-control"
              value="{{ produto.difal }}">
       <div class="form-text text-muted text-end">
@@ -115,7 +115,7 @@
     </div>
 
     <div class="col-12 col-sm-6 col-lg-3">
-      <label class="form-label fw-semibold small">Imposto venda (%)</label>
+      <label for="in_imposto_venda" class="form-label fw-semibold small">Imposto venda (%)</label>
       <input type="text" name="imposto_venda" id="in_imposto_venda" class="form-control"
              value="{{ produto.imposto_venda }}">
       <div class="form-text text-muted text-end">
@@ -137,15 +137,15 @@
 
   <div class="row g-4 resumo-produto">
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label text-muted small mb-1">Custo total (estimado)</label>
+      <label for="out_custo_total" class="form-label text-muted small mb-1">Custo total (estimado)</label>
       <input type="text" id="out_custo_total" class="form-control fw-bold" value="R$ 0,00" readonly>
     </div>
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label text-muted small mb-1">Preço à vista (estimado)</label>
+      <label for="out_preco_a_vista" class="form-label text-muted small mb-1">Preço à vista (estimado)</label>
       <input type="text" id="out_preco_a_vista" class="form-control fw-bold text-primary" value="R$ 0,00" readonly>
     </div>
     <div class="col-12 col-sm-6 col-lg-4">
-      <label class="form-label text-muted small mb-1">Lucro líquido (estimado)</label>
+      <label for="out_lucro_liquido" class="form-label text-muted small mb-1">Lucro líquido (estimado)</label>
       <input type="text" id="out_lucro_liquido" class="form-control fw-bold" value="R$ 0,00" readonly>
     </div>
   </div>
