@@ -3059,3 +3059,20 @@ Quando existe uma interação lenta, o módulo registra um evento mínimo `m4_in
 - `pytest -q` — **192 testes aprovados**, com 1 aviso não bloqueante já conhecido do Flask-Limiter sobre armazenamento de rate limit em memória.
 - `python3 -m py_compile $(find app migrations tests -type f -name '*.py' | sort)` — aprovado.
 - `git diff --check` — aprovado.
+
+## 16/12/2026 — Encerramento da Fase P6: cache, compressão e preloads orientados por métricas
+
+Foi concluído o último bloco da P6 com a revisão da entrega de ativos públicos. A aplicação já possuía cache de um ano para `/static/` e Flask-Compress; a política de compressão agora fica explícita na fábrica Flask, priorizando Brotli, usando gzip como fallback, mantendo limiar mínimo de 500 bytes e nível de compressão 6.
+
+A revisão dos preloads confirmou que os recursos declarados existem e são críticos: logo WebP, banner LCP da home quando disponível e fonte de ícones. Não foi adicionado `immutable`, pois os nomes dos assets não são versionados por hash e essa diretiva poderia manter versões antigas após deploy. Também não foram adicionados preloads genéricos ou prerender.
+
+Foi adicionada cobertura regressiva que verifica a política efetiva de compressão, o cache público de um asset estático, a codificação negociada e os preloads críticos da vitrine.
+
+### Validações
+
+- Testes direcionados de navegação, cache e compressão — **2 aprovados**.
+- `pytest -q` — **193 testes aprovados**, com 1 aviso não bloqueante já conhecido do Flask-Limiter sobre armazenamento de rate limit em memória.
+- `python3 -m py_compile $(find app migrations tests -type f -name '*.py' | sort)` — aprovado.
+- `git diff --check` — aprovado.
+
+Com este bloco, os cinco itens planejados para a Fase P6 foram revisados: View Transitions, speculation rules, SSR como caminho principal, cache/compressão/preloads orientados por métricas e instrumentação mínima de INP.

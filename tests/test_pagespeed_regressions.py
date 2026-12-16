@@ -755,6 +755,24 @@ def test_public_navigation_uses_progressive_view_transitions_only_on_read_pages(
     assert "sendBeacon" not in rum
 
 
+def test_public_assets_use_cache_and_compression_policy(app, client):
+    assert app.config["COMPRESS_ALGORITHM"] == ["br", "gzip"]
+    assert app.config["COMPRESS_MIN_SIZE"] == 500
+    response = client.get(
+        "/static/js/p6-rum.js",
+        headers={"Accept-Encoding": "br, gzip"},
+    )
+    assert response.status_code == 200
+    cache_control = response.headers["Cache-Control"]
+    assert "public" in cache_control
+    assert "31536000" in cache_control
+    assert response.headers.get("Content-Encoding") in {"br", "gzip"}
+    base = (ROOT / "app/loja/templates/loja/base.html").read_text(encoding="utf-8")
+    assert 'rel="preload" as="image"' in base
+    assert "filename='img/logo.webp'" in base
+    assert 'fetchpriority="high"' in base
+
+
 def test_admin_configuration_pix_select_and_fields_have_accessible_associations():
     configuration = (ROOT / "app/admin/templates/admin/configuracoes.html").read_text(encoding="utf-8")
     for field_id, description_id in (

@@ -70,6 +70,13 @@ def create_app():
     app.config.from_object(Config)
 
     # 🚀 ATIVAÇÃO DA COMPRESSÃO (Crítico para PageSpeed)
+    # Brotli é preferido por navegadores compatíveis; gzip permanece como
+    # fallback. O limiar evita custo de compressão em respostas pequenas.
+    app.config.update(
+        COMPRESS_ALGORITHM=["br", "gzip"],
+        COMPRESS_MIN_SIZE=500,
+        COMPRESS_LEVEL=6,
+    )
     compress.init_app(app)
 
     # 🔧 Pasta de uploads
