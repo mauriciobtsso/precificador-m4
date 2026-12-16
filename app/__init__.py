@@ -3,6 +3,8 @@ from jinja2.runtime import Undefined
 from sqlalchemy import inspect
 from config import Config
 from dotenv import load_dotenv
+from datetime import datetime, timezone
+import json
 import os
 import logging
 import time
@@ -166,30 +168,33 @@ def create_app():
 
     @app.route('/csp-report', methods=['POST'])
     def csp_report():
-        """Recebe relatórios CSP sem persistir URLs ou payloads completos."""
+        """Recebe relatórios CSP e emite um evento JSON estruturado."""
         payload = request.get_json(silent=True) or {}
         report = payload.get('csp-report', payload)
         if not isinstance(report, dict):
             return '', 400
 
-        def _bounded(value):
+        def _bounded(value, limit=512):
             if isinstance(value, str):
-                return value[:512]
+                # Query strings podem carregar identificadores ou dados de usuário.
+                value = value.split('?', 1)[0].split('#', 1)[0]
+                return value[:limit]
             return value
 
-        summary = {
-            key: _bounded(report.get(key))
-            for key in (
-                'document-uri',
-                'violated-directive',
-                'blocked-uri',
-                'source-file',
-                'line-number',
-                'column-number',
-            )
-            if report.get(key) is not None
+        event = {
+            'event': 'csp_violation',
+            'mode': 'report-only',
+            'timestamp': datetime.now(timezone.utc).isoformat(),
+            'document_uri': _bounded(report.get('document-uri')),
+            'violated_directive': _bounded(report.get('violated-directive')),
+            'blocked_uri': _bounded(report.get('blocked-uri')),
+            'source_file': _bounded(report.get('source-file')),
+            'line_number': report.get('line-number'),
+            'column_number': report.get('column-number'),
+            'user_agent': _bounded(request.headers.get('User-Agent'), limit=256),
         }
-        app.logger.warning('Violação CSP Report-Only: %s', summary)
+        event = {key: value for key, value in event.items() if value is not None}
+        app.logger.warning(json.dumps(event, ensure_ascii=False, separators=(',', ':')))
         return '', 204
 
     csrf.exempt(csp_report)

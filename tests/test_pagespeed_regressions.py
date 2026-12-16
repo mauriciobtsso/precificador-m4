@@ -820,16 +820,28 @@ def test_phase4_csp_exposes_enforcement_and_report_only_policies(client):
     assert 'report-uri /csp-report' not in enforcement
 
 
-def test_phase4_csp_report_endpoint_accepts_violation_summary(client):
+def test_phase4_csp_report_endpoint_emits_structured_json(client, caplog):
+    caplog.set_level("WARNING", logger="app")
     response = client.post(
         '/csp-report',
         json={
             'csp-report': {
-                'document-uri': 'https://example.test/page',
+                'document-uri': 'https://example.test/page?session=secret#fragment',
                 'violated-directive': 'script-src-elem',
-                'blocked-uri': 'https://blocked.example.test/script.js',
-            }
+                'blocked-uri': 'https://blocked.example.test/script.js?token=secret',
+                'line-number': 12,
+            },
         },
+        headers={'User-Agent': 'CSP-Test-Agent/1.0'},
     )
     assert response.status_code == 204
     assert response.data == b''
+    events = [record.message for record in caplog.records if '"event":"csp_violation"' in record.message]
+    assert events
+    event = json.loads(events[-1])
+    assert event['event'] == 'csp_violation'
+    assert event['mode'] == 'report-only'
+    assert event['document_uri'] == 'https://example.test/page'
+    assert event['blocked_uri'] == 'https://blocked.example.test/script.js'
+    assert event['line_number'] == 12
+    assert event['user_agent'] == 'CSP-Test-Agent/1.0'

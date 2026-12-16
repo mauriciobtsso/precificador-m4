@@ -2911,3 +2911,26 @@ Foram adicionados testes regressivos para confirmar a presença simultânea dos 
 - `git diff --check` — aprovado.
 - `pytest -q tests/test_pagespeed_regressions.py` — **52 testes aprovados**, com o aviso esperado do Flask-Limiter.
 - `pytest -q` — **187 testes aprovados**, com o mesmo aviso não bloqueante.
+
+## 16/12/2026 — Fase P4, sétimo bloco: logs JSON estruturados para violações CSP
+
+O endpoint `POST /csp-report` passou a emitir uma linha JSON por violação em `app.logger`, facilitando ingestão por `jq`, Loki, ELK, CloudWatch ou outros coletores de logs.
+
+Cada evento contém, quando disponível:
+
+- `event`: sempre `csp_violation`;
+- `mode`: `report-only`;
+- `timestamp`: ISO 8601 em UTC;
+- `document_uri`, `violated_directive`, `blocked_uri` e `source_file`;
+- `line_number` e `column_number`;
+- `user_agent` limitado a 256 caracteres.
+
+Os campos textuais são limitados a 512 caracteres e query strings ou fragmentos são removidos de URLs antes do registro, reduzindo o risco de persistir tokens, identificadores ou dados inseridos pelo usuário. O payload completo não é armazenado.
+
+O teste regressivo agora decodifica o evento JSON emitido, confirma o agrupamento por evento/modo e verifica a sanitização de query strings. O formato permite consultas como contagem por `blocked_uri`, `violated_directive` e `document_uri` sem depender de parsing de texto livre.
+
+### Validações
+
+- `git diff --check` — aprovado.
+- `pytest -q tests/test_pagespeed_regressions.py` — **52 testes aprovados**, com o aviso esperado do Flask-Limiter.
+- `pytest -q` — **187 testes aprovados**, com o mesmo aviso não bloqueante.
