@@ -213,7 +213,7 @@
                     </div>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold">CEP de Origem</label>
+                    <label class="form-label small fw-bold" for="integ_melhorenvio_cep_origem">CEP de Origem</label>
                     <input type="text" name="integ_melhorenvio_cep_origem" id="integ_melhorenvio_cep_origem"
                            class="form-control form-control-integ"
                            placeholder="64000000"
@@ -282,7 +282,7 @@
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label small fw-bold">Chave Pública <span class="env-hint">pk_...</span></label>
+                    <label class="form-label small fw-bold" for="integ_pagarme_public_key">Chave Pública <span class="env-hint">pk_...</span></label>
                     <input type="text" name="integ_pagarme_public_key" id="integ_pagarme_public_key"
                            class="form-control form-control-integ"
                            placeholder="pk_live_..."
@@ -313,20 +313,20 @@
                 <p class="text-muted small mb-3">Caso o Pagar.me esteja desativado ou para exibição de chave direta no sucesso da compra.</p>
                 <div class="row g-2">
                     <div class="col-md-5">
-                        <label class="form-label x-small fw-bold mb-1">Chave PIX</label>
-                        <input type="text" name="integ_pix_chave" class="form-control form-control-integ"
+                        <label class="form-label x-small fw-bold mb-1" for="integ_pix_chave">Chave PIX</label>
+                        <input type="text" name="integ_pix_chave" id="integ_pix_chave" class="form-control form-control-integ"
                                placeholder="CNPJ, E-mail ou Chave Aleatória"
                                value="{{ configs.get('integ_pix_chave', '') }}">
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label x-small fw-bold mb-1">Beneficiário</label>
-                        <input type="text" name="integ_pix_beneficiario" class="form-control form-control-integ"
+                        <label class="form-label x-small fw-bold mb-1" for="integ_pix_beneficiario">Beneficiário</label>
+                        <input type="text" name="integ_pix_beneficiario" id="integ_pix_beneficiario" class="form-control form-control-integ"
                                placeholder="Nome da Empresa"
                                value="{{ configs.get('integ_pix_beneficiario', '') }}">
                     </div>
                     <div class="col-md-3">
-                        <label class="form-label x-small fw-bold mb-1">Cidade</label>
-                        <input type="text" name="integ_pix_cidade" class="form-control form-control-integ"
+                        <label class="form-label x-small fw-bold mb-1" for="integ_pix_cidade">Cidade</label>
+                        <input type="text" name="integ_pix_cidade" id="integ_pix_cidade" class="form-control form-control-integ"
                                placeholder="Cidade"
                                value="{{ configs.get('integ_pix_cidade', '') }}">
                     </div>
@@ -382,26 +382,26 @@
             </p>
             <div class="row g-3">
                 <div class="col-md-6">
-                    <label class="form-label small fw-bold">Servidor SMTP</label>
-                    <input type="text" name="integ_smtp_host" class="form-control form-control-integ"
+                    <label class="form-label small fw-bold" for="integ_smtp_host">Servidor SMTP</label>
+                    <input type="text" name="integ_smtp_host" id="integ_smtp_host" class="form-control form-control-integ"
                            placeholder="smtp.gmail.com ou smtp.sendgrid.net"
                            value="{{ configs.get('integ_smtp_host', '') }}">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold">Porta</label>
-                    <input type="text" name="integ_smtp_port" class="form-control form-control-integ"
+                    <label class="form-label small fw-bold" for="integ_smtp_port">Porta</label>
+                    <input type="text" name="integ_smtp_port" id="integ_smtp_port" class="form-control form-control-integ"
                            placeholder="587"
                            value="{{ configs.get('integ_smtp_port', '587') }}">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold">E-mail Remetente</label>
-                    <input type="email" name="integ_smtp_from" class="form-control form-control-integ"
+                    <label class="form-label small fw-bold" for="integ_smtp_from">E-mail Remetente</label>
+                    <input type="email" name="integ_smtp_from" id="integ_smtp_from" class="form-control form-control-integ"
                            placeholder="noreply@m4tatica.com.br"
                            value="{{ configs.get('integ_smtp_from', '') }}">
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label small fw-bold">Usuário SMTP</label>
-                    <input type="text" name="integ_smtp_user" class="form-control form-control-integ"
+                    <label class="form-label small fw-bold" for="integ_smtp_user">Usuário SMTP</label>
+                    <input type="text" name="integ_smtp_user" id="integ_smtp_user" class="form-control form-control-integ"
                            placeholder="seu@email.com"
                            value="{{ configs.get('integ_smtp_user', '') }}">
                 </div>
@@ -433,8 +433,8 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">WhatsApp Business (Número)</label>
-                            <input type="text" name="integ_whatsapp_numero" class="form-control form-control-integ"
+                            <label class="form-label small fw-bold" for="integ_whatsapp_numero">WhatsApp Business (Número)</label>
+                            <input type="text" name="integ_whatsapp_numero" id="integ_whatsapp_numero" class="form-control form-control-integ"
                                    placeholder="5511999999999"
                                    value="{{ configs.get('integ_whatsapp_numero', '') }}">
                         </div>

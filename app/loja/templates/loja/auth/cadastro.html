@@ -7,7 +7,7 @@
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm p-4 p-md-5">
                 <div class="text-center mb-5">
-                    <i class="bi bi-shield-check fs-1 text-gold"></i>
+                    <i class="bi bi-shield-check fs-1 text-gold" aria-hidden="true"></i>
                     <h2 class="fw-bold mt-2">Crie sua Conta Tática</h2>
                     <p class="text-muted">Rápido, seguro e pronto para suas operações.</p>
                 </div>
@@ -17,7 +17,7 @@
                         {% for category, message in messages %}
                             <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
                                 {{ message }}
-                                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar aviso"></button>
                             </div>
                         {% endfor %}
                     {% endif %}
@@ -28,37 +28,37 @@
                     <div class="row g-3">
 
                         <div class="col-12">
-                            <label class="form-label small fw-bold">
+                            <label class="form-label small fw-bold" for="cadastro-nome">
                                 NOME COMPLETO <span class="text-danger">*</span>
                             </label>
-                            <input type="text" name="nome" class="form-control border-0 bg-light py-3"
+                            <input type="text" name="nome" id="cadastro-nome" class="form-control border-0 bg-light py-3"
                                    placeholder="Como no seu RG/CR" required autocomplete="name">
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">
+                            <label class="form-label small fw-bold" for="cpf">
                                 CPF <span class="text-danger">*</span>
                             </label>
                             <input type="text" name="documento" id="cpf"
                                    class="form-control border-0 bg-light py-3"
                                    placeholder="000.000.000-00" maxlength="14"
-                                   required autocomplete="off">
-                            <div class="form-text small text-muted">
+                                   required autocomplete="off" aria-describedby="cadastro-documento-ajuda">
+                            <div id="cadastro-documento-ajuda" class="form-text small text-muted">
                                 <i class="bi bi-info-circle me-1"></i>
                                 Se você já é nosso cliente, seu histórico será vinculado automaticamente.
                             </div>
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">
+                            <label class="form-label small fw-bold" for="cadastro-email">
                                 E-MAIL <span class="text-danger">*</span>
                             </label>
-                            <input type="email" name="email" class="form-control border-0 bg-light py-3"
+                            <input type="email" name="email" id="cadastro-email" class="form-control border-0 bg-light py-3"
                                    placeholder="seu@email.com" required autocomplete="email">
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">
+                            <label class="form-label small fw-bold" for="senha">
                                 SENHA <span class="text-danger">*</span>
                             </label>
                             <input type="password" name="password" id="senha"
@@ -68,14 +68,14 @@
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">
+                            <label class="form-label small fw-bold" for="senha_confirm">
                                 CONFIRMAR SENHA <span class="text-danger">*</span>
                             </label>
                             <input type="password" name="password_confirm" id="senha_confirm"
                                    class="form-control border-0 bg-light py-3"
                                    placeholder="Repita a senha" required
-                                   autocomplete="new-password">
-                            <div class="invalid-feedback">As senhas não coincidem.</div>
+                                   autocomplete="new-password" aria-describedby="senha-confirm-feedback">
+                            <div id="senha-confirm-feedback" class="invalid-feedback">As senhas não coincidem.</div>
                         </div>
 
                         <div class="col-12 mt-2">

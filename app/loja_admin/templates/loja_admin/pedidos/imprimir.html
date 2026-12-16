@@ -28,7 +28,7 @@
     </style>
 </head>
 <body>
-    <div class="print-toolbar"><button onclick="window.print()">Imprimir</button><button onclick="window.close()">Fechar</button></div>
+    <div class="print-toolbar"><button type="button" onclick="window.print()" aria-label="Imprimir pedido">Imprimir</button><button type="button" onclick="window.close()" aria-label="Fechar impressão">Fechar</button></div>
     <header class="header">
         <div><h1>Pedido #{{ pedido.id }}</h1><div class="muted">M4 Tática</div></div>
         <div class="right"><strong>{{ pedido.criado_em.strftime('%d/%m/%Y %H:%M') }}</strong><br><span class="muted">Status: {{ pedido.status|upper }}</span></div>

@@ -2714,3 +2714,26 @@ Os filtros ativos do painel de notificações passaram a ter labels visualmente 
 Foi adicionado teste regressivo para garantir as associações dos quatro controles.
 
 Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'notification_filters'` — **1 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **40 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, décima oitava entrega: configurações, integrações e fluxos complementares
+
+Foi concluída a revisão de acessibilidade dos controles administrativos e públicos que estavam pendentes na sequência do redesign.
+
+- Em `app/templates/configuracoes.html`, os campos de ativação do PIX, percentual de débito e mensagem do WhatsApp receberam `id` estável, labels associados por `for` e descrições por `aria-describedby`. Os três botões de salvamento passaram a declarar `type="submit"`; os ícones decorativos receberam `aria-hidden="true"`.
+- Em `app/loja_admin/templates/loja_admin/integracoes.html`, foram associados labels e identificadores aos campos de sandbox, chave PIX, beneficiário, cidade, host, porta, usuário e remetente SMTP e número de WhatsApp. Todos os `name` e chaves de configuração foram preservados.
+- Em `app/carrinho/templates/carrinho/index.html`, os botões de remoção, decremento e incremento passaram a ter tipo explícito e nomes acessíveis específicos por produto; a quantidade passou a ser identificada para tecnologia assistiva; o CEP recebeu label associado e a remoção do frete recebeu nome acessível.
+- Em `app/loja/templates/loja/auth/cadastro.html`, os campos receberam labels associados e `autocomplete` já existente foi preservado; o CPF e a confirmação de senha passaram a referenciar mensagens de ajuda/validação; alertas receberam fechamento acessível e o ícone decorativo foi ocultado.
+- Nas telas de impressão de pedidos (`etiqueta.html` e `imprimir.html`), os botões de imprimir e fechar passaram a declarar `type="button"` e nomes acessíveis.
+
+A revisão foi sem alteração de rotas, handlers, payloads ou contrato de configuração. O botão de impressão do resumo do carrinho e o botão de cópia do sucesso já estavam com `type="button"`; os demais controles auditados já possuíam tipo explícito ou nome visível/ARIA adequado.
+
+### Validações
+
+- Dependências de `requirements.txt` instaladas com sucesso.
+- Parsing Jinja dos templates alterados — aprovado.
+- `git diff --check` — aprovado.
+- `pytest -q tests/test_pagespeed_regressions.py` — **40 testes aprovados**, com o aviso esperado do Flask-Limiter sobre armazenamento em memória.
+- `pytest -q` — **175 testes aprovados**, com o mesmo aviso não bloqueante.
+
+A fase P4 — inventário de CDNs, versões duplicadas, URLs externas, SRI e CSP — permanece fora desta etapa e não foi iniciada.

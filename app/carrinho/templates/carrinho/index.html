@@ -54,8 +54,8 @@
                                                 <div>
                                                     <h6 class="mb-0 fw-bold">{{ item.produto.nome_comercial or item.produto.nome }}</h6>
                                                     <small class="text-muted d-block">Cod: {{ item.produto.codigo }}</small>
-                                                    <button onclick="updateQty({{ item.id }}, 0)" class="btn btn-sm btn-link text-danger p-0 text-decoration-none mt-1">
-                                                        <i class="fas fa-trash-alt me-1"></i>Remover
+                                                    <button type="button" onclick="updateQty({{ item.id }}, 0)" class="btn btn-sm btn-link text-danger p-0 text-decoration-none mt-1" aria-label="Remover {{ item.produto.nome_comercial or item.produto.nome }} do carrinho">
+                                                        <i class="fas fa-trash-alt me-1" aria-hidden="true"></i>Remover
                                                     </button>
                                                     {% if item.produto.requer_documentacao %}
                                                         <br><span class="badge bg-warning text-dark mt-1">
@@ -67,9 +67,9 @@
                                         </td>
                                         <td class="text-center" style="width: 150px;">
                                             <div class="input-group input-group-sm justify-content-center">
-                                                <button class="btn btn-outline-secondary" type="button" onclick="updateQty({{ item.id }}, -1)">-</button>
-                                                <input type="text" class="form-control text-center bg-white qty-input" value="{{ item.quantidade }}" readonly style="max-width: 50px;">
-                                                <button class="btn btn-outline-secondary" type="button" onclick="updateQty({{ item.id }}, 1)">+</button>
+                                                <button class="btn btn-outline-secondary" type="button" onclick="updateQty({{ item.id }}, -1)" aria-label="Diminuir quantidade de {{ item.produto.nome_comercial or item.produto.nome }}">-</button>
+                                                <input type="text" class="form-control text-center bg-white qty-input" value="{{ item.quantidade }}" readonly style="max-width: 50px;" aria-label="Quantidade de {{ item.produto.nome_comercial or item.produto.nome }}">
+                                                <button class="btn btn-outline-secondary" type="button" onclick="updateQty({{ item.id }}, 1)" aria-label="Aumentar quantidade de {{ item.produto.nome_comercial or item.produto.nome }}">+</button>
                                             </div>
                                         </td>
                                         <td class="text-end pe-4">
@@ -113,6 +113,7 @@
                         <p class="small text-white-50 mb-2 fw-bold"><i class="bi bi-truck me-1"></i>Calcular Frete</p>
 
                         <div class="input-group input-group-sm mb-2">
+                            <label class="visually-hidden" for="cep_carrinho">CEP para cálculo do frete</label>
                             <input type="text" id="cep_carrinho"
                                    class="form-control bg-secondary border-0 text-white placeholder-white"
                                    placeholder="00000-000" maxlength="9" inputmode="numeric"
@@ -144,7 +145,7 @@
                                 <span class="fw-bold text-success small" id="frete_valor_display">
                                     {% if frete_sessao.valor %}R$ {{ "{:.2f}".format(frete_sessao.valor).replace('.', ',') }}{% else %}R$ 0,00{% endif %}
                                 </span>
-                                <button class="btn btn-link btn-sm text-white-50 p-0 ms-1" id="btnLimparFrete" title="Remover frete">
+                                <button type="button" class="btn btn-link btn-sm text-white-50 p-0 ms-1" id="btnLimparFrete" title="Remover frete" aria-label="Remover frete selecionado">
                                     <i class="bi bi-x-circle"></i>
                                 </button>
                             </div>
