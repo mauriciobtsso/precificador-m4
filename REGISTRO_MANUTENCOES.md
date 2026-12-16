@@ -2678,3 +2678,12 @@ O alerta fechável do layout administrativo principal passou a ter `aria-label="
 A alteração não modifica a lógica de tema, o comportamento dos alertas, a aparência ou os contratos da aplicação. O teste regressivo administrativo foi ampliado para cobrir os dois controles móveis e o alerta principal.
 
 Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'admin or dashboard'` — **3 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **37 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, décima quarta entrega: dropdowns da conta pública
+
+Os menus de ações com três pontos na área pública de documentos, armas/CRAF e endereços passaram a ter botões com `type="button"`, nomes acessíveis, `aria-expanded="false"` e `aria-controls`. Cada menu recebeu `id` próprio e `aria-labelledby` apontando para seu gatilho, preservando os itens de visualização, remoção e exclusão existentes.
+
+A alteração mantém o comportamento do Bootstrap, as rotas, as confirmações, os formulários e a identidade visual. O teste regressivo dos componentes Bootstrap públicos foi ampliado para garantir os relacionamentos dos três tipos de dropdown.
+
+Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'store_bootstrap'` — **1 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **37 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.

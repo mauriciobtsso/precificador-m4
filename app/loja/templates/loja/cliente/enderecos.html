@@ -35,10 +35,10 @@
                             <i class="bi bi-geo-alt fs-4 text-dark"></i>
                         </div>
                         <div class="dropdown">
-                            <button class="btn btn-link btn-sm text-muted p-0" data-bs-toggle="dropdown">
+                            <button id="acoesEndereco{{ end.id }}" class="btn btn-link btn-sm text-muted p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-controls="menuEndereco{{ end.id }}" aria-label="Ações do endereço {{ end.logradouro }} {{ end.numero }}">
                                 <i class="bi bi-three-dots-vertical"></i>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 small">
+                            <ul id="menuEndereco{{ end.id }}" class="dropdown-menu dropdown-menu-end shadow-sm border-0 small" aria-labelledby="acoesEndereco{{ end.id }}">
                                 <li>
                                     <form action="{{ url_for('loja.excluir_endereco', endereco_id=end.id) }}" method="POST" onsubmit="return confirm('Excluir este endereço?')">
                                         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">

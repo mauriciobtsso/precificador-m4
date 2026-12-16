@@ -44,10 +44,10 @@
                             </div>
                         </div>
                         <div class="dropdown">
-                            <button class="btn btn-link btn-sm text-muted p-0" data-bs-toggle="dropdown">
+                            <button id="acoesDocumento{{ doc.id }}" class="btn btn-link btn-sm text-muted p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-controls="menuDocumento{{ doc.id }}" aria-label="Ações do documento {{ doc.tipo }}">
                                 <i class="bi bi-three-dots-vertical"></i>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 small">
+                            <ul id="menuDocumento{{ doc.id }}" class="dropdown-menu dropdown-menu-end shadow-sm border-0 small" aria-labelledby="acoesDocumento{{ doc.id }}">
                                 <li><a class="dropdown-item" href="{{ gerar_link(doc.caminho_arquivo) }}" target="_blank"><i class="bi bi-eye me-2"></i>Ver Arquivo</a></li>
                                 {% if doc.categoria == 'loja' %}
                                 <li><hr class="dropdown-divider"></li>
@@ -99,10 +99,10 @@
                             </div>
                         </div>
                         <div class="dropdown">
-                            <button class="btn btn-link btn-sm text-muted p-0" data-bs-toggle="dropdown">
+                            <button id="acoesArma{{ arma_loop.id }}" class="btn btn-link btn-sm text-muted p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-controls="menuArma{{ arma_loop.id }}" aria-label="Ações da arma {{ arma_loop.marca or 'Arma' }} {{ arma_loop.modelo or '' }}">
                                 <i class="bi bi-three-dots-vertical"></i>
                             </button>
-                            <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0 small">
+                            <ul id="menuArma{{ arma_loop.id }}" class="dropdown-menu dropdown-menu-end shadow-sm border-0 small" aria-labelledby="acoesArma{{ arma_loop.id }}">
                                 {% if arma_loop.caminho_craf %}
                                 <li><a class="dropdown-item" href="{{ gerar_link(arma_loop.caminho_craf) }}" target="_blank"><i class="bi bi-eye me-2"></i>Ver CRAF</a></li>
                                 {% endif %}

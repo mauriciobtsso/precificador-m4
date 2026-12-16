@@ -414,6 +414,12 @@ def test_store_bootstrap_components_expose_focus_and_aria_relationships():
     assert 'id="modalNovoEnderecoLabel"' in addresses
     assert 'aria-label="Fechar aviso"' in addresses
     assert 'aria-label="Fechar"' in addresses
+    assert 'aria-controls="menuDocumento{{ doc.id }}"' in documents
+    assert 'aria-labelledby="acoesDocumento{{ doc.id }}"' in documents
+    assert 'aria-controls="menuArma{{ arma_loop.id }}"' in documents
+    assert 'aria-labelledby="acoesArma{{ arma_loop.id }}"' in documents
+    assert 'aria-controls="menuEndereco{{ end.id }}"' in addresses
+    assert 'aria-labelledby="acoesEndereco{{ end.id }}"' in addresses
     for panel_id, tab_id in (("docPanel", "doc-tab"), ("armaPanel", "arma-tab")):
         assert f'aria-controls="{panel_id}"' in documents
         assert f'aria-labelledby="{tab_id}"' in documents
