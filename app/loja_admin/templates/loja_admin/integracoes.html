@@ -161,7 +161,7 @@
     {% if messages %}{% for cat, msg in messages %}
         <div class="alert alert-{{ cat }} alert-dismissible fade show small">
             {{ msg }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar aviso"></button>
         </div>
     {% endfor %}{% endif %}
 {% endwith %}
@@ -207,7 +207,7 @@
                                class="form-control form-control-integ"
                                placeholder="eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1Ni..."
                                value="{{ configs.get('integ_melhorenvio_token', '') }}">
-                        <button type="button" class="toggle-secret border border-start-0 rounded-end" onclick="toggleSecret('integ_melhorenvio_token', this)">
+                        <button type="button" class="toggle-secret border border-start-0 rounded-end" aria-label="Mostrar ou ocultar token do Melhor Envio" onclick="toggleSecret('integ_melhorenvio_token', this)">
                             <i class="bi bi-eye"></i>
                         </button>
                     </div>
@@ -276,7 +276,7 @@
                                class="form-control form-control-integ"
                                placeholder="sk_live_..."
                                value="{{ configs.get('integ_pagarme_secret_key', '') }}">
-                        <button type="button" class="toggle-secret border border-start-0 rounded-end" onclick="toggleSecret('integ_pagarme_secret_key', this)">
+                        <button type="button" class="toggle-secret border border-start-0 rounded-end" aria-label="Mostrar ou ocultar chave secreta do Pagar.me" onclick="toggleSecret('integ_pagarme_secret_key', this)">
                             <i class="bi bi-eye"></i>
                         </button>
                     </div>
@@ -412,7 +412,7 @@
                                class="form-control form-control-integ"
                                placeholder="••••••••"
                                value="{{ configs.get('integ_smtp_password', '') }}">
-                        <button type="button" class="toggle-secret border border-start-0 rounded-end" onclick="toggleSecret('integ_smtp_password', this)">
+                        <button type="button" class="toggle-secret border border-start-0 rounded-end" aria-label="Mostrar ou ocultar senha SMTP" onclick="toggleSecret('integ_smtp_password', this)">
                             <i class="bi bi-eye"></i>
                         </button>
                     </div>
@@ -427,7 +427,7 @@
                                        class="form-control form-control-integ"
                                        placeholder="xkeysib-..."
                                        value="{{ configs.get('integ_brevo_api_key', '') }}">
-                                <button type="button" class="toggle-secret border border-start-0 rounded-end" onclick="toggleSecret('integ_brevo_api_key', this)">
+                                <button type="button" class="toggle-secret border border-start-0 rounded-end" aria-label="Mostrar ou ocultar chave da Brevo" onclick="toggleSecret('integ_brevo_api_key', this)">
                                     <i class="bi bi-eye"></i>
                                 </button>
                             </div>

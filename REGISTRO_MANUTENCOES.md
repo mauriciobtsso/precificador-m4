@@ -2642,3 +2642,12 @@ Foi iniciada a revisão de componentes interativos pela loja pública. O botão 
 A alteração preserva o comportamento Bootstrap, os destinos dos componentes e a aparência existente. Foi adicionado teste regressivo estático para verificar os relacionamentos entre gatilhos, modais, abas e painéis. A revisão de componentes administrativos será feita em uma unidade posterior.
 
 Validação isolada: `pytest -q tests/test_pagespeed_regressions.py -k 'store_bootstrap_components'` — **1 passed**; `git diff --check` — aprovado.
+
+
+## 16/12/2026 — Fase P3, décima entrega: componentes ARIA administrativos
+
+O painel administrativo recebeu uma revisão incremental dos controles interativos. O botão de alternância de tema e o menu do usuário no dashboard passaram a expor nomes, estados e relacionamentos ARIA explícitos. Os botões de fechamento dos alertas no layout administrativo e na tela de integrações agora possuem `aria-label="Fechar aviso"`.
+
+Os botões que alternam a visibilidade de tokens e chaves de integração também receberam nomes acessíveis específicos, mantendo `type="button"`, os handlers existentes e o comportamento visual. Não foram alteradas rotas, nomes enviados por formulários, regras de negócio ou paleta M4 Tática. Foi adicionado teste regressivo estático para os estados e relacionamentos administrativos.
+
+Validações: `pytest -q tests/test_pagespeed_regressions.py -k 'admin or dashboard or bootstrap'` — **4 passed**; `pytest -q tests/test_pagespeed_regressions.py` — **36 passed**, 1 aviso esperado do Flask-Limiter; compilação Python — aprovada; `git diff --check` — aprovado.

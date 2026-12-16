@@ -139,14 +139,14 @@
         </div>
 
         <div class="d-none d-md-flex align-items-center gap-3">
-            <button id="toggleThemeMain" class="btn btn-white shadow-sm rounded-circle">
+            <button id="toggleThemeMain" class="btn btn-white shadow-sm rounded-circle" type="button" aria-label="Alternar tema">
                 <i class="fas fa-moon"></i>
             </button>
             <div class="dropdown">
-                <button class="btn btn-white shadow-sm rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                <button id="dashboardUserMenu" class="btn btn-white shadow-sm rounded-pill px-3 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-controls="dashboardUserMenuItems">
                     <i class="fas fa-user-circle me-2"></i> {{ current_user.username }}
                 </button>
-                <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                <ul id="dashboardUserMenuItems" class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="dashboardUserMenu">
                     <li><a class="dropdown-item" href="{{ url_for('main.logout') }}"><i class="fas fa-sign-out-alt me-2"></i> Sair</a></li>
                 </ul>
             </div>

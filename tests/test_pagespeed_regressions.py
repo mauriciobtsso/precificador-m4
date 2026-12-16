@@ -403,6 +403,23 @@ def test_store_bootstrap_components_expose_focus_and_aria_relationships():
         assert 'tabindex="0"' in documents
 
 
+def test_admin_components_have_explicit_states_and_accessible_buttons():
+    base = (ROOT / "app/templates/base.html").read_text(encoding="utf-8")
+    dashboard = (ROOT / "app/templates/dashboard.html").read_text(encoding="utf-8")
+    admin_base = (ROOT / "app/loja_admin/templates/loja_admin/base_admin.html").read_text(encoding="utf-8")
+    integrations = (ROOT / "app/loja_admin/templates/loja_admin/integracoes.html").read_text(encoding="utf-8")
+    for submenu in ("submenuProdutos", "submenuCompras", "submenuEstoque"):
+        assert f'aria-controls="{submenu}"' in base
+        assert f'id="{submenu}"' in base
+        assert 'aria-expanded=' in base
+    assert 'aria-label="Alternar tema"' in dashboard
+    assert 'aria-controls="dashboardUserMenuItems"' in dashboard
+    assert 'aria-labelledby="dashboardUserMenu"' in dashboard
+    assert 'aria-label="Fechar aviso"' in admin_base
+    assert integrations.count('aria-label="Mostrar ou ocultar') == 4
+    assert 'aria-label="Fechar aviso"' in integrations
+
+
 def test_detail_page_gallery_phase_three_has_tour360_and_accessories():
     detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
     for marker in (
