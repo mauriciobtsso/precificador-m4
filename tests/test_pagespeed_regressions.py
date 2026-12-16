@@ -737,3 +737,12 @@ def test_public_registration_terms_and_residual_admin_fields_are_associated():
     for field_id in ("numero_parcelas", "juros"):
         assert f'for="{field_id}"' in rates
         assert f'id="{field_id}"' in rates
+
+
+def test_phase4_parcelamento_does_not_duplicate_base_cdn_dependencies():
+    base = (ROOT / "app/templates/base.html").read_text(encoding="utf-8")
+    parcelamento = (ROOT / "app/templates/parcelamento_index.html").read_text(encoding="utf-8")
+    assert "jquery-3.6.0.min.js" in base
+    assert "select2@4.1.0-rc.0" in base
+    assert "cdnjs.cloudflare.com/ajax/libs/jquery/3.6.4" not in parcelamento
+    assert "cdnjs.cloudflare.com/ajax/libs/select2/4.1.0-rc.0" not in parcelamento
