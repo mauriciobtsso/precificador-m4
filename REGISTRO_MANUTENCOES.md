@@ -2880,3 +2880,18 @@ Foram adicionados testes regressivos para exigir SRI nas dependências, impedir 
 
 - `git diff --check` — aprovado.
 - `pytest -q tests/test_pagespeed_regressions.py` — **50 testes aprovados**, com o aviso esperado do Flask-Limiter.
+
+## 16/12/2026 — Fase P4, validação runtime da CSP e do Google Tag Manager
+
+Foi realizada validação em execução com uma instância Flask temporária, SQLite efêmero e chave de configuração exclusiva do processo de teste. O cabeçalho HTTP emitido confirmou a CSP refinada, incluindo `https://www.googletagmanager.com` em `script-src` e sem retorno de HTTPS genérico nessa diretiva.
+
+A tela de login foi renderizada normalmente no navegador, sem mensagens de violação CSP no console. Como a página pública completa da loja depende de dados de catálogo e não pode ser reproduzida em um SQLite vazio sem carga de dados, foi executado um probe efêmero contendo o mesmo carregador inline do GTM utilizado em `app/loja/templates/loja/base.html`.
+
+No probe, o navegador confirmou:
+
+- `window.dataLayer` criado com o evento `gtm.js`;
+- script `https://www.googletagmanager.com/gtm.js?id=GTM-W786W67Z` injetado no DOM;
+- recurso GTM registrado na Performance API;
+- nenhuma mensagem de bloqueio ou violação CSP no console.
+
+A validação confirmou que a origem declarada para o carregador do GTM está autorizada pela política atual. A carga de tags adicionais configuradas dentro do container GTM permanece dependente da configuração externa do próprio container e deve continuar sendo observada no ambiente de produção.
