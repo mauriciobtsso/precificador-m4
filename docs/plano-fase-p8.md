@@ -1,6 +1,6 @@
 # Plano detalhado — Fase P8: redução incremental da dívida de frontend
 
-**Status:** P8.0 enviada em `c46c39b`; P8.1 enviada em `a0c34b1`; P8.2 enviada em `eeddc86`; P8.3 concluída e validada; P8.4–P8.5 permanecem planejadas.
+**Status:** P8.0 enviada em `c46c39b`; P8.1 enviada em `a0c34b1`; P8.2 enviada em `eeddc86`; P8.3 e P8.4 concluídas e validadas; P8.5 permanece planejada.
 **Base:** governança P7 enviada no commit `eb3ca8d` e baseline registrada em `docs/frontend-governance-baseline.json`.
 
 ## Objetivo
@@ -84,6 +84,12 @@ Os testes renderizam as tags Jinja e executam `renderCardGrid` em Node para veri
 **Ações:** revisar todos os scripts e estilos CDN nos templates ativos. Classificar primeiro as cópias datadas e duplicadas, pois parte dos achados está concentrada nesses arquivos. Para cada recurso mantido, fixar uma versão imutável, conferir SRI SHA-384 do conteúdo correspondente, declarar `crossorigin="anonymous"` e uma política permitida de `referrerpolicy`. Quando não houver versão estável ou SRI confiável, avaliar servir localmente ou remover após comprovar que não é usado.
 
 **Aceite:** zero violações CDN nas tags ativas cobertas pela auditoria; versões e hashes validados; nenhuma origem necessária removida da CSP sem teste de uso. O inventário registra recursos removidos, locais ou mantidos com justificativa.
+
+**Implementação P8.4:** foram revisados nove templates da área, com dez tags CDN ativas e uma tag em `app/templates/dashboard.html`, variante legada sem rota ou include de referência. Essa variante foi mantida e protegida, mas não classificada como fluxo ativo. Os dois templates datados foram confirmados como snapshots de backup sem referência atual e foram preservados intactos. O inventário agora documenta as versões, URLs e hashes de cada recurso mantido.
+
+Os onze usos revisados apontam para oito URLs versionadas. Os bytes servidos por cada URL responderam HTTP 200; o SHA-384 recalculado em base64 coincidiu com a tag. A verificação encontrou os SRI antigos em hexadecimal, que não eram os valores base64 válidos do conteúdo; todos foram corrigidos. Cada tag mantida usa `crossorigin="anonymous"` e `referrerpolicy="strict-origin-when-cross-origin"`. Foram removidas duas inclusões jQuery redundantes: a cópia 3.6.4 no parcial de cliente (máscara em JavaScript nativo) e a cópia 3.6.0 do formulário de produto (já fornecida pela base antes do bloco de scripts). Nenhuma origem da CSP foi removida.
+
+O teste de governança cobre a lista fechada de URLs e atributos, e a baseline semântica caiu de 159 para 143. Doze testes isolados passaram; `npm run lint:frontend` e o ratchet passaram com DjLint 307 e ESLint 40. A suíte PageSpeed não pôde ser coletada neste sandbox por `ModuleNotFoundError: No module named 'sqlalchemy'`; esse bloqueio está registrado, sem alegar validação de navegador.
 
 ### P8.5 — Repetir a matriz e encerrar a fase
 

@@ -96,9 +96,6 @@
     SCRIPTS - VERSÃO BLINDADA (SINCRO-M4)
 ============================================================ #}
 {% block scripts %}
-  {# 1. JQUERY PRIMEIRO - Fundamental para evitar erros de "ReferenceError: $ is not defined" #}
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  
   {{ super() }}
 
   <link rel="stylesheet" href="{{ url_for('static', filename='css/produtos_form.css') }}">

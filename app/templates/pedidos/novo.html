@@ -125,7 +125,7 @@
   </form>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/imask@7.6.1/dist/imask.min.js" integrity="sha384-50ef18c0fbfffc68f01e3f77665c17703363bf7052c5d045501da3b623ae2f777f6b4912f44f2c62f1e34c191023cbbc" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/imask@7.6.1/dist/imask.min.js" integrity="sha384-UO8YwPv//GjwHj93ZlwXcDNjv3BSxdBFUB2jtiOuL3d/a0kS9E8sYvHjTBkQI8u8" crossorigin="anonymous" referrerpolicy="strict-origin-when-cross-origin"></script>
 <script>
 function atualizarModo() { const unico = document.getElementById('modo_unico').checked; document.getElementById('grupo_unico').classList.toggle('d-none', !unico); document.getElementById('grupo_por_tipo').classList.toggle('d-none', unico); atualizarTotais(); }
 document.querySelectorAll('input[name="modo_desconto"]').forEach(r => r.addEventListener('change', atualizarModo));

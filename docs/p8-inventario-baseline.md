@@ -8,11 +8,11 @@ A classificação foi feita em 16/12/2026 com referências literais a caminhos c
 
 | Classificação | Arquivos | Interpretação |
 | --- | ---: | --- |
-| Ativa por referência estática | 42 | Há uma chamada/diretiva com caminho correspondente; revisar como tela utilizável na P8. |
-| Cópia datada candidata a arquivo | 2 | Nome contém data e não foi localizada referência estática direta; preservar até confirmar histórico/uso. |
-| Revisão manual pendente | 15 | Não foi localizada referência estática direta; pode haver referência dinâmica ou uso indireto. |
+| Ativa por referência estática | 41 | Há uma chamada/diretiva com caminho correspondente; revisar como tela utilizável na P8. |
+| Cópia histórica datada confirmada | 2 | Os nomes e commits `backup:` indicam snapshots antigos; sem referência atual no código e preservados como histórico. |
+| Revisão manual pendente | 16 | Não foi localizada referência estática direta; pode haver referência dinâmica ou uso indireto. |
 
-O auditor P7 analisa HTML/Jinja literal. HTML criado em JavaScript não aparece como arquivo/achado nesta baseline e exige teste de componente próprio. Nenhum template foi removido nem classificado como definitivamente órfão nesta entrega.
+O auditor P7 analisa HTML/Jinja literal. HTML criado em JavaScript não aparece como arquivo/achado nesta baseline e exige teste de componente próprio. Nenhum template foi removido nem classificado como definitivamente órfão nesta triagem. A P8.4 também confirmou que `app/templates/dashboard.html` não tem referência de rota/include: `/dashboard` renderiza `dashboard_v2.html`; a referência em `app/loja/routes_auth.py:192` corresponde a outro arquivo, `loja/cliente/dashboard.html`.
 
 ## Contagem por regra
 
@@ -67,7 +67,6 @@ Prioridade alta cobre fluxos públicos, checkout, formulários de maior risco, c
 | `app/produtos/templates/produtos/modal_visualizar.html` | img-dimensions=1 | `app/produtos/templates/produtos/index.html:528` | Média | `tests/test_frontend_governance.py` (auditoria semântica genérica); teste de renderização específico não vinculado nesta triagem |
 | `app/templates/base.html` | cdn-referrerpolicy=5, img-dimensions=2 | `app/admin/templates/admin/configuracao_form.html:1`<br>`app/admin/templates/admin/configuracoes.html:1`<br>`app/admin/templates/admin/documento_form.html:1`<br>`app/admin/templates/admin/documentos.html:1`<br>+89 referência(s) | Alta | `tests/test_frontend_governance.py` (auditoria semântica genérica); teste de renderização específico não vinculado nesta triagem |
 | `app/templates/base_auth.html` | img-dimensions=1 | `app/templates/esqueci_senha.html:1`<br>`app/templates/login.html:1` | Média | `tests/test_frontend_governance.py` (auditoria semântica genérica); teste de renderização específico não vinculado nesta triagem |
-| `app/templates/dashboard.html` | cdn-referrerpolicy=1 | `app/loja/routes_auth.py:192` | Alta | `tests/test_frontend_governance.py` (auditoria semântica genérica); teste de renderização específico não vinculado nesta triagem |
 | `app/templates/dashboard_v2.html` | cdn-referrerpolicy=1 | `app/main/routes.py:101` | Alta | `tests/test_frontend_governance.py` (auditoria semântica genérica); teste de renderização específico não vinculado nesta triagem |
 | `app/templates/pedidos/novo.html` | cdn-referrerpolicy=1 | `app/pedidos/routes.py:150`<br>`app/pedidos/routes.py:97` | Alta | `tests/test_frontend_governance.py` (auditoria semântica genérica); teste de renderização específico não vinculado nesta triagem |
 | `app/vendas/templates/vendas/detalhe.html` | form-control-label=1 | `app/vendas/routes.py:103`<br>`app/vendas/routes/sales_core.py:142` | Média | `tests/test_frontend_governance.py` (auditoria semântica genérica); teste de renderização específico não vinculado nesta triagem |
@@ -80,8 +79,9 @@ A ausência de referência estática não comprova inatividade. Confirmar chamad
 
 | Template | Classificação | Regra e contagem | Ação P8 |
 | --- | --- | --- | --- |
-| `app/templates/base - 13102025 0945.html` | cópia datada candidata a arquivo | cdn-crossorigin=5, cdn-referrerpolicy=5, cdn-sri=5, img-dimensions=1 | Confirmar se é backup histórico; não corrigir como página ativa nem remover sem prova. |
-| `app/templates/dashboard - 13102025 0945.html` | cópia datada candidata a arquivo | cdn-crossorigin=1, cdn-referrerpolicy=1, cdn-sri=1, cdn-version=1 | Confirmar se é backup histórico; não corrigir como página ativa nem remover sem prova. |
+| `app/templates/base - 13102025 0945.html` | cópia histórica datada confirmada | cdn-crossorigin=5, cdn-referrerpolicy=5, cdn-sri=5, img-dimensions=1 | Sem referências no código atual; o histórico inclui `d4ca6f0` (`backup: snapshot completo...`). Preservada sem alterações por ser cópia arquivística. |
+| `app/templates/dashboard - 13102025 0945.html` | cópia histórica datada confirmada | cdn-crossorigin=1, cdn-referrerpolicy=1, cdn-sri=1, cdn-version=1 | Sem referências no código atual; aparece em commits `backup:` (`b47946c`, `d4ca6f0`). Preservada sem alterações por ser cópia arquivística. |
+| `app/templates/dashboard.html` | revisão manual: variante legada sem referência direta | cdn-referrerpolicy=1 (baseline inicial) | `/dashboard` usa `dashboard_v2.html`; recurso antigo foi protegido, mas o template permanece até confirmação operacional e não é contado como rota ativa. |
 | `app/compras/templates/compras/view.html` | revisão manual: sem referência estática direta | form-control-label=2 | Localizar rota/uso dinâmico ou confirmar se é legado; manter até fechar a revisão. |
 | `app/estoque/templates/estoque/armas/form.html` | revisão manual: sem referência estática direta | form-control-label=9 | Localizar rota/uso dinâmico ou confirmar se é legado; manter até fechar a revisão. |
 | `app/estoque/templates/estoque/armas/listar.html` | revisão manual: sem referência estática direta | form-control-label=2 | Localizar rota/uso dinâmico ou confirmar se é legado; manter até fechar a revisão. |
@@ -107,3 +107,21 @@ Sequência sugerida: documentos e endereços da conta da loja; formulário de ve
 ## Observação sobre ESLint
 
 A triagem semântica acima não classifica os dois erros de parsing JavaScript. `app/static/js/alertas.js` e `app/vendas/static/vendas/pdv_script.js` permanecem para a P8.1, após confirmação das inclusões e rotas que os carregam.
+
+
+## P8.4 — Recursos externos revisados (17/12/2026)
+
+Os hashes abaixo foram calculados em SHA-384/base64 a partir dos bytes baixados das URLs imutáveis correspondentes; cada resposta foi HTTP 200 e os 11 usos verificados coincidiram com o conteúdo. Dez usos estão em templates com referência de rota/include e um uso está na variante legada `app/templates/dashboard.html`, mantida sem referência operacional conhecida e também protegida. A variante legada aparece separadamente para não ser confundida com o fluxo ativo.
+
+| Recurso mantido | URL imutável | SRI SHA-384 base64 verificado | Uso/decisão |
+| --- | --- | --- | --- |
+| IMask 7.6.1 | `https://cdn.jsdelivr.net/npm/imask@7.6.1/dist/imask.min.js` | `sha384-UO8YwPv//GjwHj93ZlwXcDNjv3BSxdBFUB2jtiOuL3d/a0kS9E8sYvHjTBkQI8u8` | Checkout da loja e formulário de pedido; mantido. |
+| Marked 12.0.2 | `https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js` | `sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi` | Comparador técnico; mantido. |
+| jQuery 3.6.0 | `https://code.jquery.com/jquery-3.6.0.min.js` | `sha384-vtXRMe3mGCbOeY7l30aIg8H9p3GdeSe4IFlP6G8JMa7o7lXvnz3GFKzPxzJdPfGK` | Base da aplicação e base administrativa da loja; mantido. |
+| Select2 CSS 4.1.0-rc.0 | `https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css` | `sha384-OXVF05DQEe311p6ohU11NwlnX08FzMCsyoXzGOaL+83dKAb3qS17yZJxESl8YrJQ` | Base principal; mantido. |
+| Select2 JavaScript 4.1.0-rc.0 | `https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js` | `sha384-d3UHjPdzJkZuk5H3qKYMLRyWLAQBJbby2yr2Q58hXXtAGF8RSNO9jpLDlKKPv5v3` | Base principal; mantido. |
+| Select2 Bootstrap 5 Theme 1.3.0 | `https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css` | `sha384-IrMr0LFnIMa9H6HhC5VVqVuWNEIwspnRLKQc0SUyPj4Cy4s02DiWDZEoJOo5WNK6` | Base principal; mantido. |
+| jquery.mask 1.14.16 | `https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js` | `sha384-6LwNpGeYDjlORU0Q5rfxEC8SQO6/FTh/VecUcvFvNx1gLMdX5dm8y1Y739D3lFSW` | Base principal; mantido junto ao jQuery compatível. |
+| Chart.js 4.4.7 | `https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js` | `sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC` | Dashboard ativo `dashboard_v2.html` e variante legada mantida; versão fixada. |
+
+Foram retiradas as inclusões adicionais de jQuery 3.6.4 em `clientes/form_cliente.html` e 3.6.0 em `produtos/form/produto_form.html`: a primeira só precedia código vanilla, e a segunda repetia a dependência já carregada por `base.html` antes do bloco `scripts`. As cópias históricas datadas `base - 13102025 0945.html` e `dashboard - 13102025 0945.html` não foram alteradas nem removidas. As origens ainda necessárias (`code.jquery.com`, `cdn.jsdelivr.net` e `cdnjs.cloudflare.com`) permanecem na CSP.

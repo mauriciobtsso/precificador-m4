@@ -3194,3 +3194,23 @@ Os dois testes PageSpeed existentes para redimensionamento e entrega responsiva 
 - `git diff --check` — aprovado.
 
 Não havia ambiente válido de medição LCP/CLS nesta execução. A comparação dessas métricas permanece sem medição, sem valores estimados.
+
+
+## 17/12/2026 — Fase P8.4: proteção e racionalização de recursos externos
+
+A auditoria verificou os scripts e estilos CDN dos templates da aplicação. As duas cópias datadas de `base` e `dashboard` foram confirmadas como snapshots históricos: não há referência a seus caminhos no código atual e os commits correspondentes têm mensagens `backup:`. Foram preservadas intactas. A variante `app/templates/dashboard.html` também não tem referência de rota/include; `/dashboard` renderiza `dashboard_v2.html`, e a ocorrência em `app/loja/routes_auth.py` corresponde a outro caminho (`loja/cliente/dashboard.html`). O dashboard legado foi mantido e protegido, sem tratá-lo como fluxo ativo.
+
+Dois downloads jQuery redundantes foram retirados sem mudar os fluxos: `clientes/form_cliente.html` usava apenas APIs DOM nativas na máscara, e `produtos/form/produto_form.html` já herda jQuery de `base.html` antes do próprio bloco `scripts`. Os demais recursos foram mantidos nas versões fixadas. Nenhuma origem CSP foi retirada e nenhum asset local foi criado, pois as dependências CDN mantidas têm URLs versionadas estáveis.
+
+Onze tags revisadas correspondem a oito URLs versionadas: IMask 7.6.1, Marked 12.0.2, jQuery 3.6.0, Select2 4.1.0-rc.0 (CSS e JS), Select2 Bootstrap 5 Theme 1.3.0, jquery.mask 1.14.16 e Chart.js 4.4.7. Cada URL respondeu HTTP 200; o SHA-384/base64 recalculado dos bytes servidos coincidiu com o hash novo fixado. Os SRI anteriores de SHA-384 estavam em hexadecimal, não eram hashes base64 correspondentes aos bytes; todos foram substituídos. As tags mantidas declaram `crossorigin="anonymous"` e `referrerpolicy="strict-origin-when-cross-origin"`. A tabela completa de URLs e hashes está em `docs/p8-inventario-baseline.md`.
+
+### Validações
+
+- `python3 -m pytest --noconftest -q tests/test_frontend_governance.py` — **12 testes aprovados**, incluindo conferência das URLs, quantidades, hashes base64, `crossorigin`, `referrerpolicy` e remoção das duplicações.
+- Verificação HTTP dos recursos — **11 de 11 usos coincidiram com SHA-384 recalculado**, sem mismatch.
+- `npm run lint:frontend:ratchet` — aprovado; baseline semântica reduzida de 159 para 143 sem aumento de qualquer tolerância.
+- `npm run lint:frontend` — aprovado: DjLint 307, ESLint 40 e semântica 143.
+- `python3 -m py_compile tests/test_pagespeed_regressions.py tests/test_frontend_governance.py` e `git diff --check` — aprovados.
+- A suíte PageSpeed não pôde ser coletada: `ModuleNotFoundError: No module named 'sqlalchemy'` ao importar os módulos da aplicação. Não foi alegado teste de navegador ou funcionalidade visual.
+
+A P8.4 não alterou rotas, contratos, CSP ou regras comerciais. A P8.5 permanece planejada.

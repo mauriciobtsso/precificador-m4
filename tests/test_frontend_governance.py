@@ -345,3 +345,108 @@ def test_armas_edit_templates_render_unique_ids_and_matching_labels():
         assert not duplicates, f"{relative_path}: IDs repetidos {duplicates}"
         assert set(markup.label_targets).issubset(markup.ids), relative_path
         assert preserved_names.issubset(markup.names), relative_path
+
+
+def test_reviewed_cdn_assets_have_exact_base64_sha384_and_referrer_policy():
+    import base64
+    from collections import Counter
+    from html.parser import HTMLParser
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    expected_assets = {
+        "https://cdn.jsdelivr.net/npm/imask@7.6.1/dist/imask.min.js": (
+            "sha384-UO8YwPv//GjwHj93ZlwXcDNjv3BSxdBFUB2jtiOuL3d/a0kS9E8sYvHjTBkQI8u8",
+            2,
+        ),
+        "https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js": (
+            "sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi",
+            1,
+        ),
+        "https://code.jquery.com/jquery-3.6.0.min.js": (
+            "sha384-vtXRMe3mGCbOeY7l30aIg8H9p3GdeSe4IFlP6G8JMa7o7lXvnz3GFKzPxzJdPfGK",
+            2,
+        ),
+        "https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css": (
+            "sha384-OXVF05DQEe311p6ohU11NwlnX08FzMCsyoXzGOaL+83dKAb3qS17yZJxESl8YrJQ",
+            1,
+        ),
+        "https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css": (
+            "sha384-IrMr0LFnIMa9H6HhC5VVqVuWNEIwspnRLKQc0SUyPj4Cy4s02DiWDZEoJOo5WNK6",
+            1,
+        ),
+        "https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js": (
+            "sha384-d3UHjPdzJkZuk5H3qKYMLRyWLAQBJbby2yr2Q58hXXtAGF8RSNO9jpLDlKKPv5v3",
+            1,
+        ),
+        "https://cdnjs.cloudflare.com/ajax/libs/jquery.mask/1.14.16/jquery.mask.min.js": (
+            "sha384-6LwNpGeYDjlORU0Q5rfxEC8SQO6/FTh/VecUcvFvNx1gLMdX5dm8y1Y739D3lFSW",
+            1,
+        ),
+        "https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js": (
+            "sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC",
+            2,
+        ),
+    }
+    # dashboard.html has no current route reference but is retained as a legacy variant.
+    reviewed_templates = (
+        "app/carrinho/templates/carrinho/checkout.html",
+        "app/clientes/templates/clientes/form_cliente.html",
+        "app/loja/templates/loja/comparador.html",
+        "app/loja_admin/templates/loja_admin/base_admin.html",
+        "app/produtos/templates/produtos/form/produto_form.html",
+        "app/templates/base.html",
+        "app/templates/dashboard.html",
+        "app/templates/dashboard_v2.html",
+        "app/templates/pedidos/novo.html",
+    )
+
+    class ExternalResourceParser(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.resources = []
+
+        def handle_starttag(self, tag, attrs):
+            attributes = {name: value or "" for name, value in attrs}
+            if tag == "script":
+                url = attributes.get("src", "")
+            elif tag == "link" and "stylesheet" in attributes.get("rel", "").lower().split():
+                url = attributes.get("href", "")
+            else:
+                return
+            if url.startswith(("https://", "http://")):
+                self.resources.append((url, attributes))
+
+    resources = []
+    for template in reviewed_templates:
+        parser = ExternalResourceParser()
+        parser.feed((root / template).read_text(encoding="utf-8"))
+        resources.extend(parser.resources)
+
+    assert Counter(url for url, _ in resources) == Counter(
+        {url: count for url, (_, count) in expected_assets.items()}
+    )
+    for url, attributes in resources:
+        integrity, _ = expected_assets[url]
+        assert attributes.get("integrity") == integrity
+        assert attributes.get("crossorigin", "").lower() == "anonymous"
+        assert attributes.get("referrerpolicy", "").lower() == "strict-origin-when-cross-origin"
+        assert len(base64.b64decode(integrity.removeprefix("sha384-"), validate=True)) == 48
+
+
+def test_customer_and_product_forms_do_not_reload_base_jquery():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    base = (root / "app/templates/base.html").read_text(encoding="utf-8")
+    customer = (root / "app/clientes/templates/clientes/form_cliente.html").read_text(encoding="utf-8")
+    customer_edit = (root / "app/clientes/templates/clientes/editar.html").read_text(encoding="utf-8")
+    product = (root / "app/produtos/templates/produtos/form/produto_form.html").read_text(encoding="utf-8")
+
+    assert base.count("jquery-3.6.0.min.js") == 1
+    assert "jquery-3.6.4.min.js" not in customer
+    assert "document.addEventListener(\"DOMContentLoaded\"" in customer
+    assert "{% include \"clientes/form_cliente.html\" %}" in customer_edit
+    assert '{% extends "base.html" %}' in customer_edit
+    assert '{% extends "base.html" %}' in product
+    assert "jquery-3.6.0.min.js" not in product

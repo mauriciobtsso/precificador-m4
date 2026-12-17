@@ -864,30 +864,31 @@ def test_phase4_sales_print_template_uses_local_assets():
 
 def test_phase4_external_javascript_versions_are_pinned_with_sri():
     expectations = {
-        ROOT / "app/templates/dashboard.html": ("chart.js@4.4.7/dist/chart.umd.min.js", "sha384-becadf78b38e63a2ae218283966547e548819a021d075a047fba74d588161eeaa63877d9af7ef8fa8744bfdea7f6d342"),
-        ROOT / "app/templates/dashboard_v2.html": ("chart.js@4.4.7/dist/chart.umd.min.js", "sha384-becadf78b38e63a2ae218283966547e548819a021d075a047fba74d588161eeaa63877d9af7ef8fa8744bfdea7f6d342"),
-        ROOT / "app/loja/templates/loja/comparador.html": ("marked@12.0.2/marked.min.js", "sha384-fd341bb4b0807ab0b78e06a29be37bf116520d857baf27a804256a4eecd1ac579cd9a91f0641d2ec0090dcf421bcc562"),
-        ROOT / "app/templates/pedidos/novo.html": ("imask@7.6.1/dist/imask.min.js", "sha384-50ef18c0fbfffc68f01e3f77665c17703363bf7052c5d045501da3b623ae2f777f6b4912f44f2c62f1e34c191023cbbc"),
-        ROOT / "app/carrinho/templates/carrinho/checkout.html": ("imask@7.6.1/dist/imask.min.js", "sha384-50ef18c0fbfffc68f01e3f77665c17703363bf7052c5d045501da3b623ae2f777f6b4912f44f2c62f1e34c191023cbbc"),
+        ROOT / "app/templates/dashboard.html": ("chart.js@4.4.7/dist/chart.umd.min.js", "sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC"),
+        ROOT / "app/templates/dashboard_v2.html": ("chart.js@4.4.7/dist/chart.umd.min.js", "sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC"),
+        ROOT / "app/loja/templates/loja/comparador.html": ("marked@12.0.2/marked.min.js", "sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi"),
+        ROOT / "app/templates/pedidos/novo.html": ("imask@7.6.1/dist/imask.min.js", "sha384-UO8YwPv//GjwHj93ZlwXcDNjv3BSxdBFUB2jtiOuL3d/a0kS9E8sYvHjTBkQI8u8"),
+        ROOT / "app/carrinho/templates/carrinho/checkout.html": ("imask@7.6.1/dist/imask.min.js", "sha384-UO8YwPv//GjwHj93ZlwXcDNjv3BSxdBFUB2jtiOuL3d/a0kS9E8sYvHjTBkQI8u8"),
     }
     for path, (versioned_url, integrity) in expectations.items():
         source = path.read_text(encoding="utf-8")
         assert versioned_url in source
         assert f'integrity="{integrity}"' in source
         assert 'crossorigin="anonymous"' in source
+        assert 'referrerpolicy="strict-origin-when-cross-origin"' in source
 
 
 def test_phase4_remaining_external_assets_are_pinned_or_localized():
     base = (ROOT / "app/templates/base.html").read_text(encoding="utf-8")
     loja_admin_base = (ROOT / "app/loja_admin/templates/loja_admin/base_admin.html").read_text(encoding="utf-8")
     loja_base = (ROOT / "app/loja/templates/loja/base.html").read_text(encoding="utf-8")
-    jquery_sri = 'integrity="sha384-bed5d131ede61826ce798ee5df468883c1fda7719d7927b820594fe86f0931aee8ee55ef9f3dc614accfc7325d3df18a"'
+    jquery_sri = 'integrity="sha384-vtXRMe3mGCbOeY7l30aIg8H9p3GdeSe4IFlP6G8JMa7o7lXvnz3GFKzPxzJdPfGK"'
     assert base.count(jquery_sri) == 1
     assert jquery_sri in loja_admin_base
-    assert 'integrity="sha384-397545d390d011edf5d69ea8854d753709675f4f05ccc0acca85f318e68bfbcddd2806f7a92d7bc9927111297c62b250"' in base
-    assert 'integrity="sha384-22b32bd0b16720c6bd1fa1e10b9555a95b96344230b299d12ca41cd125323e3e02cb8b34d838960d912824ea3958d2ba"' in base
-    assert 'integrity="sha384-7775078cf77326466e9391f7a8a60c2d1c962c040125b6f2db2af6439f215d7b40185f1148d3bd8e92c394a28fbf9bf7"' in base
-    assert 'integrity="sha384-e8bc0da467980e394e454d10e6b7f1102f1240eebf15387f55e71472f16f371d602cc757e5d9bccb563bdfd0f7945496"' in base
+    assert 'integrity="sha384-OXVF05DQEe311p6ohU11NwlnX08FzMCsyoXzGOaL+83dKAb3qS17yZJxESl8YrJQ"' in base
+    assert 'integrity="sha384-IrMr0LFnIMa9H6HhC5VVqVuWNEIwspnRLKQc0SUyPj4Cy4s02DiWDZEoJOo5WNK6"' in base
+    assert 'integrity="sha384-d3UHjPdzJkZuk5H3qKYMLRyWLAQBJbby2yr2Q58hXXtAGF8RSNO9jpLDlKKPv5v3"' in base
+    assert 'integrity="sha384-6LwNpGeYDjlORU0Q5rfxEC8SQO6/FTh/VecUcvFvNx1gLMdX5dm8y1Y739D3lFSW"' in base
     assert "img.icons8.com" not in loja_base
     for filename in ("visa.png", "mastercard.png", "pix.png"):
         assert f"img/payment/{filename}" in loja_base
