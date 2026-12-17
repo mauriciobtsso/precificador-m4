@@ -1,6 +1,6 @@
 # Plano detalhado — Fase P8: redução incremental da dívida de frontend
 
-**Status:** P8.0 enviada em `c46c39b`; P8.1 enviada em `a0c34b1`; P8.2 implementada e validada localmente, aguardando autorização para commit/push; P8.3–P8.5 permanecem planejadas.
+**Status:** P8.0 enviada em `c46c39b`; P8.1 enviada em `a0c34b1`; P8.2 enviada em `eeddc86`; P8.3 concluída e validada; P8.4–P8.5 permanecem planejadas.
 **Base:** governança P7 enviada no commit `eb3ca8d` e baseline registrada em `docs/frontend-governance-baseline.json`.
 
 ## Objetivo
@@ -63,7 +63,7 @@ O baseline não aponta labels ausentes nos templates atuais de login, checkout n
 
 A baseline caiu em 59 achados `form-control-label`, de 226 para 167 achados semânticos totais. DjLint permaneceu em 307 e ESLint em 40. Os testes verificam os cinco templates, renderizam a aba de armas com dois registros e o formulário individual para validar unicidade de IDs, referências de labels e preservação dos nomes. Não houve ensaio manual de teclado/foco visual nesta entrega.
 
-**Situação de entrega:** as alterações da P8.2 estão locais e validadas; commit e push dependem de autorização específica.
+**Situação de entrega:** P8.2 commitada e enviada em `eeddc86`.
 
 ### P8.3 — Estabilizar imagens nas páginas de catálogo e produto
 
@@ -72,6 +72,12 @@ A baseline caiu em 59 achados `form-control-label`, de 226 para 167 achados sem�
 **Ações:** declarar `width`/`height` ou `aspect-ratio` coerente para reservar espaço; respeitar a proporção original em `srcset`; manter lazy loading nas imagens fora da primeira dobra; não aplicar lazy loading à imagem LCP; usar prioridade alta apenas quando a medição da tela identificar a imagem como LCP.
 
 **Aceite:** zero achados de dimensão nos templates ativos priorizados; sem distorção visual nem aumento de CLS; testes regressivos confirmam atributos e comportamento responsivo. Comparar LCP/CLS da tela antes e depois quando houver ambiente de medição disponível.
+
+**Implementação P8.3:** os quatro cards SSR do índice do catálogo, o card de categoria produzido por JavaScript, a imagem principal e as miniaturas/relacionados do detalhe do catálogo e a imagem dinâmica do lightbox da loja passaram a usar `aspect-ratio: auto 1 / 1`. A proporção quadrada é apenas o fallback do slot; o navegador adota a proporção intrínseca depois que a imagem carrega. Os slots existentes já reservam espaço e usam `object-fit: contain`, sem crop ou distorção.
+
+As imagens `t280` são geradas preservando a proporção original, então não receberam dimensões fixas inventadas. O `srcset` 800w/1200w, o comportamento atual de lazy/eager loading e as prioridades existentes foram mantidos. Nenhum `fetchpriority="high"` foi adicionado. A baseline retirou os oito achados desses três templates e caiu de 167 para 159 achados semânticos totais.
+
+Os testes renderizam as tags Jinja e executam `renderCardGrid` em Node para verificar o HTML dinâmico. Também conferem os slots e regras responsivas existentes. Não houve ambiente de medição válido para comparar LCP/CLS nesta execução.
 
 ### P8.4 — Proteger e racionalizar recursos externos
 

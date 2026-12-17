@@ -770,6 +770,7 @@
                         id="fotoMain"
                         src="{{ foto_inicial_full }}"
                         alt="{{ nome_display }}"
+                        style="aspect-ratio: auto 1 / 1;"
                         loading="eager"
                         fetchpriority="high"
                         decoding="async"
@@ -793,7 +794,7 @@
                     {% set foto_full = convert_image_url(foto.url) %}
                     {% set foto_thumb = convert_thumb_url(foto.url, 't280') %}
                     <button type="button" class="cat-gallery-thumb{% if loop.first %} active{% endif %}" data-index="{{ loop.index0 }}" data-image="{{ foto_full }}" data-original="{{ foto.url }}" data-fallback="{{ foto_full }}" aria-label="Ver foto {{ loop.index }} de {{ fotos_catalogo|length }}" aria-current="{{ 'true' if loop.first else 'false' }}">
-                        <img {% if loop.first %}src="{{ foto_thumb }}"{% else %}src="/static/img/placeholder.jpg" data-src="{{ foto_thumb }}" class="catalogo-detalhe-thumb-lazy"{% endif %} alt="" loading="lazy" onerror="this.onerror=function(){this.onerror=null;this.src='/static/img/placeholder.jpg';};this.src='{{ foto_full }}';">
+                        <img {% if loop.first %}src="{{ foto_thumb }}"{% else %}src="/static/img/placeholder.jpg" data-src="{{ foto_thumb }}" class="catalogo-detalhe-thumb-lazy"{% endif %} alt="" style="aspect-ratio: auto 1 / 1;" loading="lazy" onerror="this.onerror=function(){this.onerror=null;this.src='/static/img/placeholder.jpg';};this.src='{{ foto_full }}';">
                     </button>
                 {% endfor %}
             </div>
@@ -1025,6 +1026,7 @@
                     <img
                         src="{{ thumb }}"
                         alt="{{ p.nome_comercial or p.nome }}"
+                        style="aspect-ratio: auto 1 / 1;"
                         loading="lazy"
                         onerror="this.onerror=null;this.src='{{ convert_image_url(p.foto_url) if p.foto_url else '/static/img/placeholder.jpg' }}';"
                     >

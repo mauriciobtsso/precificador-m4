@@ -481,7 +481,7 @@
             {% set fallback = convert_image_url(p.foto_url) if p.foto_url else '/static/img/placeholder.jpg' %}
             <a href="{{ url_for('catalogo.produto', slug=p.slug) }}" class="cat-product-card" aria-label="{{ p.nome_comercial or p.nome }}">
                 <div class="cat-product-img">
-                    <img src="{{ thumb }}" alt="{{ p.nome_comercial or p.nome }}" loading="lazy" onerror="this.onerror=function(){this.onerror=null;this.src='/static/img/placeholder.jpg';};this.src='{{ fallback }}';">
+                    <img src="{{ thumb }}" alt="{{ p.nome_comercial or p.nome }}" style="aspect-ratio: auto 1 / 1;" loading="lazy" onerror="this.onerror=function(){this.onerror=null;this.src='/static/img/placeholder.jpg';};this.src='{{ fallback }}';">
                 </div>
                 <div class="cat-product-body">
                     {% if p.marca_rel %}<span class="cat-product-marca">{{ p.marca_rel.nome }}</span>{% endif %}
@@ -568,6 +568,7 @@
                     <img
                         {% if loop.index <= 3 %}src="{{ thumb }}"{% else %}src="/static/img/placeholder.jpg" data-src="{{ thumb }}" class="catalogo-lazy-img"{% endif %}
                         alt="{{ p.nome_comercial or p.nome }}"
+                        style="aspect-ratio: auto 1 / 1;"
                         loading="{{ 'eager' if loop.index <= 3 else 'lazy' }}"
                         onerror="this.onerror=function(){this.onerror=null;this.src='/static/img/placeholder.jpg';};this.src='{{ fallback }}';"
                     >
@@ -610,6 +611,7 @@
                     <img
                         src="/static/img/placeholder.jpg"{% if p.foto_url %} data-src="{{ thumb }}" class="catalogo-lazy-img"{% endif %}
                         alt="{{ p.nome_comercial or p.nome }}"
+                        style="aspect-ratio: auto 1 / 1;"
                         loading="lazy"
                         onerror="this.onerror=function(){this.onerror=null;this.src='/static/img/placeholder.jpg';};this.src='{{ fallback }}';"
                     >
@@ -651,6 +653,7 @@
                     <img
                         src="/static/img/placeholder.jpg"{% if p.foto_url %} data-src="{{ thumb }}" class="catalogo-lazy-img"{% endif %}
                         alt="{{ p.nome_comercial or p.nome }}"
+                        style="aspect-ratio: auto 1 / 1;"
                         loading="lazy"
                         onerror="this.onerror=function(){this.onerror=null;this.src='/static/img/placeholder.jpg';};this.src='{{ fallback }}';"
                     >
@@ -748,7 +751,7 @@
             html += '<li class="cat-dynamic-item" role="listitem">' +
                 '<a href="' + PROD_URL + encodeURIComponent(p.slug) + '" class="cat-product-card" aria-label="' + p.nome + '">' +
                     '<div class="cat-product-img">' +
-                        '<img src="/static/img/placeholder.jpg" data-src="' + p.foto + '" class="catalogo-lazy-img" alt="' + p.nome + '" loading="lazy" onerror="this.onerror=null;this.src=\'/static/img/placeholder.jpg\';">' +
+                        '<img src="/static/img/placeholder.jpg" data-src="' + p.foto + '" class="catalogo-lazy-img" alt="' + p.nome + '" style="aspect-ratio: auto 1 / 1;" loading="lazy" onerror="this.onerror=null;this.src=\'/static/img/placeholder.jpg\';">' +
                     '</div>' +
                     '<div class="cat-product-body">' +
                         (p.marca ? '<span class="cat-product-marca">' + p.marca + '</span>' : '') +

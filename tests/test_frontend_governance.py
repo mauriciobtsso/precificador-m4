@@ -152,6 +152,104 @@ def test_prioritized_active_templates_have_no_unlabelled_controls():
         assert findings.get("form-control-label", 0) == 0, relative_path
 
 
+def test_prioritized_image_templates_render_reserved_slots_and_lazy_images():
+    import re
+    import subprocess
+    from pathlib import Path
+    from types import SimpleNamespace
+
+    from jinja2 import Environment
+
+    root = Path(__file__).resolve().parents[1]
+    index_path = "app/catalogo/templates/catalogo/index.html"
+    catalog_product_path = "app/catalogo/templates/catalogo/produto.html"
+    store_product_path = "app/loja/templates/loja/produto_detalhe.html"
+    image_style = 'style="aspect-ratio: auto 1 / 1;"'
+    environment = Environment(autoescape=True)
+    environment.globals.update(
+        convert_image_url=lambda url, *_: url or "/static/img/placeholder.jpg",
+        convert_thumb_url=lambda url, *_: url or "/static/img/placeholder.jpg",
+        gerar_link=lambda url: url or "/static/img/placeholder.jpg",
+        imagem_otimizada=lambda url, width: f"{url}?w={width}",
+        url_for=lambda *_args, **_kwargs: "/",
+    )
+    item = SimpleNamespace(
+        nome="Produto teste",
+        nome_comercial="Produto teste",
+        foto_url="/static/img/produto.webp",
+        slug="produto-teste",
+    )
+    context = {
+        "p": item,
+        "produto": item,
+        "foto": SimpleNamespace(url=item.foto_url),
+        "loop": SimpleNamespace(index=1, index0=0, first=True),
+        "thumb": item.foto_url,
+        "fallback": item.foto_url,
+        "foto_full": item.foto_url,
+        "foto_thumb": item.foto_url,
+        "foto_inicial_full": item.foto_url,
+        "nome_display": item.nome,
+        "fotos_catalogo": [SimpleNamespace(url=item.foto_url)],
+        "fotos_loja": [SimpleNamespace(url=item.foto_url)],
+        "url_detalhe_original": item.foto_url,
+        "youtube_id": "dQw4w9WgXcQ",
+        "video": SimpleNamespace(titulo="Vídeo", url=item.foto_url),
+        "tour360_frames": [item.foto_url],
+    }
+
+    for relative_path in (index_path, catalog_product_path, store_product_path):
+        source = (root / relative_path).read_text(encoding="utf-8")
+        assert audit(source).get("img-dimensions", 0) == 0, relative_path
+        source_markup = source.split("{% block extra_js %}", 1)[0]
+        image_tags = re.findall(r"<img\b[^>]*>", source_markup)
+        rendered_tags = [
+            environment.from_string(tag).render(**context)
+            for tag in image_tags
+            if image_style in tag
+        ]
+        assert rendered_tags, f"{relative_path}: nenhuma imagem responsiva foi renderizada"
+        assert audit("".join(rendered_tags)).get("img-dimensions", 0) == 0, relative_path
+
+    index = (root / index_path).read_text(encoding="utf-8")
+    assert 'loading="lazy"' in index
+    catalog_base = (root / "app/catalogo/templates/catalogo/base.html").read_text(encoding="utf-8")
+    catalog_product = (root / catalog_product_path).read_text(encoding="utf-8")
+    store_product = (root / store_product_path).read_text(encoding="utf-8")
+    assert "aspect-ratio: 1;" in catalog_base
+    assert "height: 220px;" in catalog_base and "height: 230px;" in catalog_base
+    assert "object-fit: contain;" in catalog_base
+    assert "aspect-ratio: 1;" in catalog_product
+    assert "height: 300px;" in catalog_product
+    assert ".cat-gallery-main { height: 420px; }" in catalog_product
+    assert "object-fit: contain;" in catalog_product
+    assert 'sizes="(max-width: 991px) 100vw, 58vw"' in store_product
+    assert "object-fit: contain;" in store_product
+    assert ".produto-lightbox-dialog { height: 84vh; }" in store_product
+
+    renderer = re.search(r"function renderCardGrid\(produtos\) \{[\s\S]*?\n    \}", index)
+    assert renderer, "renderCardGrid não encontrado"
+    javascript = "\n".join(
+        (
+            "const PROD_URL = '/produto/';",
+            "function fmtPreco(value) { return String(value); }",
+            renderer.group(0),
+            "process.stdout.write(renderCardGrid([{slug:'teste',foto:'/produto.webp',nome:'Teste',preco:0}]));",
+        )
+    )
+    result = subprocess.run(
+        ["node", "-e", javascript],
+        cwd=root,
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert image_style in result.stdout
+    assert 'loading="lazy"' in result.stdout
+    assert 'data-src="/produto.webp"' in result.stdout
+
+
 def test_armas_edit_templates_render_unique_ids_and_matching_labels():
     from collections import Counter
     from html.parser import HTMLParser

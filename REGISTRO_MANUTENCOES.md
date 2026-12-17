@@ -3176,4 +3176,21 @@ O ratchet reduziu em 59 os achados `form-control-label`, de 226 para 167 achados
 - `npm run lint:frontend:ratchet` — aprovado; baseline reduzida de forma monotônica.
 - `git diff --check` — aprovado.
 
-Não foi realizado ensaio manual de teclado e foco visual. As alterações da P8.2 estão locais; commit e push aguardam autorização específica.
+Não foi realizado ensaio manual de teclado e foco visual. A P8.2 foi enviada em `eeddc86`.
+
+## 17/12/2026 — Fase P8.3: estabilidade de imagens do catálogo e produto
+
+Os slots das imagens prioritárias passaram a declarar `aspect-ratio: auto 1 / 1` como fallback. O navegador usa a proporção intrínseca da imagem quando ela carrega. A correção abrange quatro cards SSR e os cards dinâmicos por categoria no índice do catálogo, a imagem principal, as miniaturas e os produtos relacionados do detalhe do catálogo, e a imagem do lightbox público da loja.
+
+Os slots quadrados existentes e `object-fit: contain` foram preservados. As miniaturas `t280` mantêm a proporção original porque o gerador limita a caixa máxima sem recortar a imagem. O `srcset` responsivo 800w/1200w e o lazy loading existente foram mantidos. Nenhuma prioridade alta foi adicionada e nenhuma rota, regra comercial ou contrato foi alterado.
+
+Os dois testes PageSpeed existentes para redimensionamento e entrega responsiva não puderam ser coletados: `tests/conftest.py` importa SQLAlchemy, ausente neste sandbox. A verificação específica de P8.3 executada sem `conftest.py` passou.
+
+### Validações
+
+- `python3 -m pytest --noconftest -q tests/test_frontend_governance.py` — **10 testes aprovados**, incluindo renderização Jinja e execução Node do HTML dos cards dinâmicos.
+- `npm run lint:frontend:ratchet` — aprovado; baseline reduzida monotonicamente de 167 para 159 achados semânticos.
+- `npm run lint:frontend` — aprovado: DjLint 307, ESLint 40 e semântica 159.
+- `git diff --check` — aprovado.
+
+Não havia ambiente válido de medição LCP/CLS nesta execução. A comparação dessas métricas permanece sem medição, sem valores estimados.

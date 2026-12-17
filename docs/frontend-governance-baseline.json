@@ -464,12 +464,6 @@
   "semantic:app/carrinho/templates/carrinho/sucesso.html": {
     "img-dimensions": 1
   },
-  "semantic:app/catalogo/templates/catalogo/index.html": {
-    "img-dimensions": 4
-  },
-  "semantic:app/catalogo/templates/catalogo/produto.html": {
-    "img-dimensions": 3
-  },
   "semantic:app/certidoes/templates/certidoes/index.html": {
     "form-control-label": 4
   },
@@ -535,9 +529,6 @@
     "cdn-referrerpolicy": 1
   },
   "semantic:app/loja/templates/loja/index.html": {
-    "img-dimensions": 1
-  },
-  "semantic:app/loja/templates/loja/produto_detalhe.html": {
     "img-dimensions": 1
   },
   "semantic:app/loja_admin/templates/loja_admin/banners/form.html": {
