@@ -1,0 +1,82 @@
+{% set cliente_sinarm = cliente if cliente is defined and cliente else none %}
+{% set end_prof = (cliente_sinarm.enderecos | selectattr('tipo', 'equalto', 'profissional') | list | first) if cliente_sinarm else none %}
+{% set tel_prof = (cliente_sinarm.contatos | selectattr('tipo', 'equalto', 'telefone_comercial') | map(attribute='valor') | list | first) if cliente_sinarm else '' %}
+<details class="card border-primary-subtle mt-4">
+  <summary class="card-header text-primary fw-semibold" style="cursor:pointer">
+    <i class="fas fa-id-card me-1"></i> Complementos para SINARM (opcionais)
+  </summary>
+  <div class="card-body">
+    <p class="form-text">Preencha apenas os dados aplicáveis. O conteúdo será salvo no cadastro do cliente para revisão antes do uso no portal.</p>
+
+    <h6 class="mb-3">Identificação e nascimento</h6>
+    <div class="row">
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="nacionalidade">Nacionalidade</label>
+        <input class="form-control" id="nacionalidade" name="nacionalidade" value="{{ cliente_sinarm.nacionalidade or '' if cliente_sinarm else '' }}">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="pais_nascimento">País de nascimento</label>
+        <input class="form-control" id="pais_nascimento" name="pais_nascimento" value="{{ cliente_sinarm.pais_nascimento or '' if cliente_sinarm else '' }}">
+      </div>
+      <div class="col-md-2 mb-3">
+        <label class="form-label" for="uf_nascimento">UF de nascimento</label>
+        <input class="form-control text-uppercase" id="uf_nascimento" name="uf_nascimento" maxlength="2" value="{{ cliente_sinarm.uf_nascimento or '' if cliente_sinarm else '' }}">
+      </div>
+      <div class="col-md-2 mb-3">
+        <label class="form-label" for="rg_uf_emissao">UF do RG</label>
+        <input class="form-control text-uppercase" id="rg_uf_emissao" name="rg_uf_emissao" maxlength="2" value="{{ cliente_sinarm.uf_rg_emissao or '' if cliente_sinarm else '' }}">
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="municipio_nascimento">Município de nascimento</label>
+        <input class="form-control" id="municipio_nascimento" name="municipio_nascimento" value="{{ cliente_sinarm.municipio_nascimento or '' if cliente_sinarm else '' }}">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="titulo_eleitoral">Título eleitoral</label>
+        <input class="form-control" id="titulo_eleitoral" name="titulo_eleitoral" inputmode="numeric" value="{{ cliente_sinarm.titulo_eleitoral or '' if cliente_sinarm else '' }}">
+      </div>
+      <div class="col-md-2 mb-3 d-flex align-items-end">
+        <div class="form-check mb-2">
+          <input class="form-check-input" type="checkbox" id="aposentado" name="aposentado" {% if cliente_sinarm and cliente_sinarm.aposentado %}checked{% endif %}>
+          <label class="form-check-label" for="aposentado">Aposentado</label>
+        </div>
+      </div>
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="categoria_sinarm">Categoria no SINARM</label>
+        <input class="form-control" id="categoria_sinarm" name="categoria_sinarm" placeholder="Informe conforme as opções exibidas no portal" value="{{ cliente_sinarm.categoria_sinarm or '' if cliente_sinarm else '' }}">
+      </div>
+    </div>
+
+    <hr>
+    <h6 class="mb-3">Procurador (se aplicável)</h6>
+    <div class="form-check mb-3">
+      <input class="form-check-input" type="checkbox" id="procurador_ativo" name="procurador_ativo" {% if cliente_sinarm and cliente_sinarm.procurador_ativo %}checked{% endif %}>
+      <label class="form-check-label" for="procurador_ativo">O requerimento será feito por procurador</label>
+    </div>
+    <div class="row">
+      <div class="col-md-4 mb-3"><label class="form-label" for="procurador_nome">Nome do procurador</label><input class="form-control" id="procurador_nome" name="procurador_nome" value="{{ cliente_sinarm.procurador_nome or '' if cliente_sinarm else '' }}"></div>
+      <div class="col-md-4 mb-3"><label class="form-label" for="procurador_cpf">CPF do procurador</label><input class="form-control" id="procurador_cpf" name="procurador_cpf" value="{{ cliente_sinarm.procurador_cpf or '' if cliente_sinarm else '' }}"></div>
+      <div class="col-md-4 mb-3"><label class="form-label" for="procurador_email">E-mail do procurador</label><input class="form-control" type="email" id="procurador_email" name="procurador_email" value="{{ cliente_sinarm.procurador_email or '' if cliente_sinarm else '' }}"></div>
+    </div>
+
+    <hr>
+    <h6 class="mb-3">Dados profissionais</h6>
+    <div class="row">
+      <div class="col-md-4 mb-3"><label class="form-label" for="cnpj_emp">CNPJ do empregador</label><input class="form-control" id="cnpj_emp" name="cnpj_emp" value="{{ cliente_sinarm.cnpj_emp or '' if cliente_sinarm else '' }}"></div>
+      <div class="col-md-8 mb-3"><label class="form-label" for="razao_social_prof">Razão social / empregador</label><input class="form-control" id="razao_social_prof" name="razao_social_prof" value="{{ cliente_sinarm.razao_social_prof or '' if cliente_sinarm else '' }}"></div>
+      <div class="col-md-3 mb-3"><label class="form-label" for="cep_prof">CEP profissional</label><input class="form-control" id="cep_prof" name="cep_prof" value="{{ end_prof.cep or '' if end_prof else '' }}"></div>
+      <div class="col-md-6 mb-3"><label class="form-label" for="endereco_prof">Logradouro profissional</label><input class="form-control" id="endereco_prof" name="endereco_prof" value="{{ end_prof.logradouro or '' if end_prof else '' }}"></div>
+      <div class="col-md-3 mb-3"><label class="form-label" for="numero_prof">Número</label><input class="form-control" id="numero_prof" name="numero_prof" value="{{ end_prof.numero or '' if end_prof else '' }}"></div>
+      <div class="col-md-3 mb-3"><label class="form-label" for="complemento_prof">Complemento</label><input class="form-control" id="complemento_prof" name="complemento_prof" value="{{ end_prof.complemento or '' if end_prof else '' }}"></div>
+      <div class="col-md-3 mb-3"><label class="form-label" for="bairro_prof">Bairro</label><input class="form-control" id="bairro_prof" name="bairro_prof" value="{{ end_prof.bairro or '' if end_prof else '' }}"></div>
+      <div class="col-md-3 mb-3"><label class="form-label" for="cidade_prof">Cidade</label><input class="form-control" id="cidade_prof" name="cidade_prof" value="{{ end_prof.cidade or '' if end_prof else '' }}"></div>
+      <div class="col-md-3 mb-3"><label class="form-label" for="estado_prof">UF</label><input class="form-control text-uppercase" id="estado_prof" name="estado_prof" maxlength="2" value="{{ end_prof.estado or '' if end_prof else '' }}"></div>
+      <div class="col-md-4 mb-3"><label class="form-label" for="telefone_comercial">Telefone comercial</label><input class="form-control" id="telefone_comercial" name="telefone_comercial" value="{{ tel_prof or '' }}"></div>
+    </div>
+
+    <hr>
+    <h6 class="mb-3">Textos declaratórios fornecidos pelo cliente</h6>
+    <div class="mb-3"><label class="form-label" for="texto_necessidade">Justificativa de efetiva necessidade</label><textarea class="form-control" id="texto_necessidade" name="texto_necessidade" rows="3">{{ cliente_sinarm.texto_necessidade or '' if cliente_sinarm else '' }}</textarea></div>
+    <div class="mb-2"><label class="form-label" for="texto_armazenamento_seguro">Descrição do armazenamento seguro</label><textarea class="form-control" id="texto_armazenamento_seguro" name="texto_armazenamento_seguro" rows="3">{{ cliente_sinarm.texto_armazenamento_seguro or '' if cliente_sinarm else '' }}</textarea></div>
+    <p class="form-text mb-0">Os textos são preenchidos somente se você os fornecer aqui; revise-os no portal. As caixas de aceite continuam sempre manuais.</p>
+  </div>
+</details>

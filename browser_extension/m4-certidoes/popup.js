@@ -96,7 +96,7 @@ button.addEventListener('click', async () => {
       return;
     }
     status.textContent = response?.ok
-      ? `Preenchidos ${response.filled} campo(s) disponíveis no cadastro M4. Revise tudo; CAPTCHA, declarações e envio continuam manuais.`
+      ? `Preenchidos ${response.filled} campo(s) disponíveis no cadastro M4. Revise tudo; CAPTCHA, aceites/termos e envio continuam manuais.`
       : 'Nenhum campo M4 em branco compatível foi encontrado nesta tela.';
     status.className = response?.ok ? 'ok' : 'warn';
     return;

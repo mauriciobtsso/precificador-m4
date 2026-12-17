@@ -17,6 +17,33 @@ from app.utils.r2_helpers import gerar_link_r2
 from app.utils.datetime import now_local
 
 
+def _dados_aquisicao_arma_form():
+    dados = {
+        "quantidade_canos": request.form.get("quantidade_canos") or None,
+        "capacidade_tiros": request.form.get("capacidade_tiros") or None,
+        "quantidade_raias": request.form.get("quantidade_raias") or None,
+        "numero_nota_fiscal": request.form.get("numero_nota_fiscal") or None,
+        "cnpj_revendedor": request.form.get("cnpj_revendedor") or None,
+        "razao_social_revendedor": request.form.get("razao_social_revendedor") or None,
+        "pais_fabricacao": request.form.get("pais_fabricacao") or None,
+        "comprimento_cano": request.form.get("comprimento_cano") or None,
+        "unidade_comprimento_cano": request.form.get("unidade_comprimento_cano") or None,
+        "tipo_alma": request.form.get("tipo_alma") or None,
+        "sentido_raias": request.form.get("sentido_raias") or None,
+        "acabamento": request.form.get("acabamento") or None,
+    }
+    data_nota = request.form.get("data_nota_fiscal") or None
+    try:
+        dados["data_nota_fiscal"] = datetime.strptime(data_nota, "%Y-%m-%d").date() if data_nota else None
+    except ValueError:
+        dados["data_nota_fiscal"] = None
+    try:
+        dados["data_aquisicao"] = datetime.strptime(request.form.get("data_aquisicao"), "%Y-%m-%d").date() if request.form.get("data_aquisicao") else None
+    except ValueError:
+        dados["data_aquisicao"] = None
+    return dados
+
+
 @clientes_bp.route("/<int:cliente_id>/armas", methods=["GET"])
 def cliente_armas(cliente_id):
     return redirect(url_for("clientes.detalhe", cliente_id=cliente_id, _anchor="armas"))
@@ -86,6 +113,7 @@ def nova_arma(cliente_id):
         validade_indeterminada=validade_indeterminada,
         data_validade_craf=data_validade_parsed,
         caminho_craf=caminho,
+        **_dados_aquisicao_arma_form(),
     )
 
     db.session.add(arma)
@@ -129,6 +157,8 @@ def editar_arma(cliente_id, arma_id):
     arma.numero_sigma = request.form.get("numero_sigma") or None
     arma.categoria_adquirente = request.form.get("categoria_adquirente") or None
     arma.validade_indeterminada = bool(request.form.get("validade_indeterminada"))
+    for atributo, valor in _dados_aquisicao_arma_form().items():
+        setattr(arma, atributo, valor)
 
     data_validade = request.form.get("data_validade_craf") or None
     if data_validade:
@@ -203,6 +233,7 @@ def salvar_craf(cliente_id):
         validade_indeterminada=validade_indeterminada,
         data_validade_craf=data_validade_parsed,
         caminho_craf=caminho,
+        **_dados_aquisicao_arma_form(),
     )
 
     db.session.add(arma)

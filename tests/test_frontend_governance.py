@@ -256,7 +256,7 @@ def test_armas_edit_templates_render_unique_ids_and_matching_labels():
     from pathlib import Path
     from types import SimpleNamespace
 
-    from jinja2 import Environment
+    from jinja2 import Environment, FileSystemLoader
 
     root = Path(__file__).resolve().parents[1]
 
@@ -293,7 +293,7 @@ def test_armas_edit_templates_render_unique_ids_and_matching_labels():
             caminho_craf=None,
         )
 
-    environment = Environment(autoescape=True)
+    environment = Environment(loader=FileSystemLoader(root / "app/clientes/templates"), autoescape=True)
     environment.globals.update(url_for=lambda *args, **kwargs: "#", csrf_token=lambda: "token")
     armas = [arma(101), arma(202)]
     cliente = SimpleNamespace(id=7, armas=armas)

@@ -47,6 +47,23 @@ class Cliente(db.Model):
     nome_mae = db.Column(db.String(150))
     matricula = db.Column(db.String(100))
 
+    # Complementos opcionais para preenchimento assistido SINARM
+    pais_nascimento = db.Column(db.String(100))
+    uf_nascimento = db.Column(db.String(2))
+    municipio_nascimento = db.Column(db.String(100))
+    uf_rg_emissao = db.Column(db.String(2))
+    titulo_eleitoral = db.Column(db.String(30))
+    aposentado = db.Column(db.Boolean, default=False, nullable=False)
+    categoria_sinarm = db.Column(db.String(100))
+    procurador_ativo = db.Column(db.Boolean, default=False, nullable=False)
+    procurador_nome = db.Column(db.String(150))
+    procurador_cpf = db.Column(db.String(20))
+    procurador_email = db.Column(db.String(150))
+    cnpj_emp = db.Column(db.String(20))
+    razao_social_prof = db.Column(db.String(150))
+    texto_necessidade = db.Column(db.Text)
+    texto_armazenamento_seguro = db.Column(db.Text)
+
     # Documentos principais
     documento = db.Column(db.String(30), unique=True)  # CPF
     tipo_pessoa = db.Column(db.String(20), nullable=True)
@@ -288,6 +305,19 @@ class Arma(db.Model):
     data_validade_craf = db.Column(db.Date)
     caminho_craf = db.Column(db.Text)
     data_aquisicao = db.Column(db.Date, nullable=True)
+    quantidade_canos = db.Column(db.String(20))
+    capacidade_tiros = db.Column(db.String(20))
+    quantidade_raias = db.Column(db.String(20))
+    numero_nota_fiscal = db.Column(db.String(100))
+    cnpj_revendedor = db.Column(db.String(20))
+    razao_social_revendedor = db.Column(db.String(150))
+    pais_fabricacao = db.Column(db.String(100))
+    comprimento_cano = db.Column(db.String(30))
+    unidade_comprimento_cano = db.Column(db.String(20))
+    tipo_alma = db.Column(db.String(50))
+    sentido_raias = db.Column(db.String(50))
+    acabamento = db.Column(db.String(100))
+    data_nota_fiscal = db.Column(db.Date)
 
     created_at = db.Column(db.DateTime, default=now_local)
     updated_at = db.Column(db.DateTime, default=now_local, onupdate=now_local)

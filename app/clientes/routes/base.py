@@ -181,6 +181,7 @@ def novo_cliente():
                 profissao=request.form.get("profissao"),
                 estado_civil=request.form.get("estado_civil"),
                 escolaridade=request.form.get("escolaridade"),
+                nacionalidade=request.form.get("nacionalidade") or None,
                 nome_pai=request.form.get("nome_pai"),
                 nome_mae=request.form.get("nome_mae"),
                 documento=documento,
@@ -188,6 +189,24 @@ def novo_cliente():
                 rg_emissor=request.form.get("rg_emissor") or None,
                 rg_data_emissao=parse_date(request.form.get("rg_data_emissao")),
                 naturalidade=request.form.get("naturalidade") or None,
+                pais_nascimento=request.form.get("pais_nascimento") or None,
+                uf_nascimento=(request.form.get("uf_nascimento") or "").upper() or None,
+                municipio_nascimento=request.form.get("municipio_nascimento") or None,
+                uf_rg_emissao=(request.form.get("rg_uf_emissao") or "").upper() or None,
+                titulo_eleitoral=request.form.get("titulo_eleitoral") or None,
+                aposentado="aposentado" in request.form,
+                categoria_sinarm=request.form.get("categoria_sinarm") or None,
+                procurador_ativo="procurador_ativo" in request.form,
+                procurador_nome=request.form.get("procurador_nome") or None,
+                procurador_cpf=request.form.get("procurador_cpf") or None,
+                procurador_email=request.form.get("procurador_email") or None,
+                cnpj_emp=request.form.get("cnpj_emp") or None,
+                razao_social_prof=request.form.get("razao_social_prof") or None,
+                texto_necessidade=request.form.get("texto_necessidade") or None,
+                texto_armazenamento_seguro=request.form.get("texto_armazenamento_seguro") or None,
+                cr=request.form.get("cr") or None,
+                cr_emissor=request.form.get("cr_emissor") or None,
+                sinarm=request.form.get("sinarm") or None,
                 cac=bool(request.form.get("cac")),
                 filiado=bool(request.form.get("filiado")),
                 policial=bool(request.form.get("policial")),
@@ -224,6 +243,18 @@ def novo_cliente():
                 )
                 db.session.add(end)
 
+            campos_profissionais = {
+                "cep": request.form.get("cep_prof"),
+                "logradouro": request.form.get("endereco_prof"),
+                "numero": request.form.get("numero_prof"),
+                "complemento": request.form.get("complemento_prof"),
+                "bairro": request.form.get("bairro_prof"),
+                "cidade": request.form.get("cidade_prof"),
+                "estado": (request.form.get("estado_prof") or "").upper() or None,
+            }
+            if any(campos_profissionais.values()):
+                db.session.add(EnderecoCliente(cliente_id=cliente.id, tipo="profissional", **campos_profissionais))
+
             # Contatos
             email = request.form.get("email")
             telefone = request.form.get("telefone")
@@ -235,6 +266,9 @@ def novo_cliente():
                 db.session.add(ContatoCliente(cliente_id=cliente.id, tipo="telefone", valor=telefone))
             if celular:
                 db.session.add(ContatoCliente(cliente_id=cliente.id, tipo="celular", valor=celular))
+            telefone_comercial = request.form.get("telefone_comercial")
+            if telefone_comercial:
+                db.session.add(ContatoCliente(cliente_id=cliente.id, tipo="telefone_comercial", valor=telefone_comercial))
 
             db.session.commit()
             flash("Cliente cadastrado com sucesso!", "success")
@@ -346,6 +380,7 @@ def editar_cliente(cliente_id):
             cliente.profissao = request.form.get("profissao") or None
             cliente.estado_civil = request.form.get("estado_civil") or None
             cliente.escolaridade = request.form.get("escolaridade") or None
+            cliente.nacionalidade = request.form.get("nacionalidade") or None
             cliente.nome_pai = request.form.get("nome_pai") or None
             cliente.nome_mae = request.form.get("nome_mae") or None
 
@@ -361,6 +396,21 @@ def editar_cliente(cliente_id):
             cliente.sigma = request.form.get("sigma") or None
             cliente.sinarm = request.form.get("sinarm") or None
             cliente.razao_social = request.form.get("razao_social") or None
+            cliente.pais_nascimento = request.form.get("pais_nascimento") or None
+            cliente.uf_nascimento = (request.form.get("uf_nascimento") or "").upper() or None
+            cliente.municipio_nascimento = request.form.get("municipio_nascimento") or None
+            cliente.uf_rg_emissao = (request.form.get("rg_uf_emissao") or "").upper() or None
+            cliente.titulo_eleitoral = request.form.get("titulo_eleitoral") or None
+            cliente.aposentado = "aposentado" in request.form
+            cliente.categoria_sinarm = request.form.get("categoria_sinarm") or None
+            cliente.procurador_ativo = "procurador_ativo" in request.form
+            cliente.procurador_nome = request.form.get("procurador_nome") or None
+            cliente.procurador_cpf = request.form.get("procurador_cpf") or None
+            cliente.procurador_email = request.form.get("procurador_email") or None
+            cliente.cnpj_emp = request.form.get("cnpj_emp") or None
+            cliente.razao_social_prof = request.form.get("razao_social_prof") or None
+            cliente.texto_necessidade = request.form.get("texto_necessidade") or None
+            cliente.texto_armazenamento_seguro = request.form.get("texto_armazenamento_seguro") or None
 
             # Endereço
             cep = request.form.get("cep")
@@ -371,10 +421,9 @@ def editar_cliente(cliente_id):
             cidade = request.form.get("cidade")
             estado = request.form.get("estado")
 
-            if cliente.enderecos and len(cliente.enderecos) > 0:
-                end = cliente.enderecos[0]
-            else:
-                end = EnderecoCliente(cliente_id=cliente.id)
+            end = next((item for item in (cliente.enderecos or []) if item.tipo == "residencial"), None)
+            if end is None:
+                end = EnderecoCliente(cliente_id=cliente.id, tipo="residencial")
                 db.session.add(end)
 
             end.cep = cep or None
@@ -385,6 +434,23 @@ def editar_cliente(cliente_id):
             end.cidade = cidade or None
             end.estado = estado or None
             end.tipo = "residencial"
+
+            end_prof = next((item for item in (cliente.enderecos or []) if item.tipo == "profissional"), None)
+            profissional = {
+                "cep": request.form.get("cep_prof"),
+                "logradouro": request.form.get("endereco_prof"),
+                "numero": request.form.get("numero_prof"),
+                "complemento": request.form.get("complemento_prof"),
+                "bairro": request.form.get("bairro_prof"),
+                "cidade": request.form.get("cidade_prof"),
+                "estado": (request.form.get("estado_prof") or "").upper() or None,
+            }
+            if end_prof is None and any(profissional.values()):
+                end_prof = EnderecoCliente(cliente_id=cliente.id, tipo="profissional")
+                db.session.add(end_prof)
+            if end_prof is not None:
+                for attr, value in profissional.items():
+                    setattr(end_prof, attr, value or None)
 
             # Contatos
             email_val = request.form.get("email")
@@ -401,6 +467,14 @@ def editar_cliente(cliente_id):
                     contato_existente.valor = valor
                 else:
                     db.session.add(ContatoCliente(cliente_id=cliente.id, tipo=tipo, valor=valor))
+
+            telefone_comercial = request.form.get("telefone_comercial")
+            if telefone_comercial:
+                contato_comercial = next((c for c in cliente.contatos if c.tipo == "telefone_comercial"), None)
+                if contato_comercial:
+                    contato_comercial.valor = telefone_comercial
+                else:
+                    db.session.add(ContatoCliente(cliente_id=cliente.id, tipo="telefone_comercial", valor=telefone_comercial))
 
             # Flags
             cliente.cac = "cac" in request.form

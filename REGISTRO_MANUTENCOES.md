@@ -3327,3 +3327,31 @@ O PPTX documenta rótulos e layout, não os IDs/names dos controles da tela inte
 ### Reinspeção do Registro em 17/12/2026
 
 Foi consultado somente o estado da aba autorizada já aberta. O portal permaneceu na etapa inicial de Registro e indicou que o requerimento referente à autorização apresentada já havia sido emitido. Nenhum botão foi acionado, nenhum dado foi lido/copied para o código ou para o registro, e não foi tentada nova pesquisa ou progressão. Como não existe outra autorização disponível, as abas internas continuam inacessíveis nesta sessão; seus seletores DOM não podem ser acrescentados com segurança a partir apenas do PPTX. A extensão e o repositório permanecem limitados à cobertura parcial descrita acima, até que o usuário disponibilize uma sessão autorizada em uma tela interna.
+
+
+## 17/12/2026 — SINARM: complementos M4 e validação de CPF/CEP ao sair dos campos
+
+### Implementação
+
+- Criada a migração reversível `20261217_campos_sinarm_cliente_arma`, descendente de `20261211_codigos_produto`, com campos opcionais de nascimento, UF de emissão do RG, título eleitoral, categoria SINARM, aposentadoria, procuração, empregador e textos de efetiva necessidade/armazenamento; foram adicionados também complementos de aquisição ao cadastro de arma.
+- O formulário de cliente M4 agora oferece esses dados opcionais tanto na criação quanto na edição. Endereço profissional é persistido como endereço separado, e telefone comercial como contato próprio. A edição localiza o endereço residencial pelo campo `tipo`, sem depender da posição na lista e sem sobrescrever o endereço profissional.
+- Os modais ativos de criação/edição de armas exibem os dados complementares que podem ser usados em Aquisição. As rotas de armas interpretam e persistem os novos atributos e datas.
+- `cliente_payload()` passou a incluir sexo, dados SINARM, endereço/telefone profissional e a lista de armas cadastradas, preservando o CEP como string de dígitos e removendo máscara de CPF/CNPJ quando aplicável.
+- Na extensão, a versão avançou para `1.3.0`. Em Aquisição, CPF e CEP recebem foco, setter nativo e eventos `input`/`change`, seguidos do `blur()` nativo e espera de 250 ms para os eventos JSF; CEP inválido ou com quantidade diferente de oito dígitos é ignorado. Não é disparado Tab sintético, pois isso não executa navegação nativa.
+- A extensão transfere o sexo M/F para o controle confirmado, seleciona o `option.value` real cuja descrição é exatamente “Residencial” e usa os seletores de nascimento, identidade, categoria, aposentadoria, endereço profissional e telefone já registrados neste histórico. Os controles dependentes de município são consultados novamente após a atualização da UF.
+- Espécie e calibre são preenchidos somente quando existe exatamente uma arma cadastrada e os controles correspondentes estão visíveis, usando seus seletores confirmados. Com múltiplas armas, não há escolha arbitrária. Os textos de necessidade e armazenamento só são transferidos quando fornecidos expressamente no cadastro M4.
+- Os campos do requerimento de Registro após a etapa inicial e os campos condicionais do procurador sem seletor confirmado não foram presumidos. CAPTCHA, caixas de declaração/aceite, pesquisa, emissão e envio continuam manuais. A automação de Aquisição pode ser executada novamente após o usuário abrir outra aba do formulário.
+
+### Testes e validações
+
+- `python3 -m pytest -q` — **207 testes aprovados**, com um aviso já conhecido do Flask-Limiter sobre armazenamento de rate limit em memória.
+- `node --test tests/browser_extension/*.test.js` — **13 testes aprovados**, cobrindo foco/blur do CPF e CEP, CEP incompleto, sexo, opção residencial, textos fornecidos, arma única e proteção contra seleção ambígua.
+- `python3 -m py_compile` nos modelos, rotas, catálogo, migração e testes — aprovado.
+- Parsing Jinja dos formulários de cliente e armas — aprovado; o teste de governança dos modais agora resolve os parciais incluídos usando `FileSystemLoader`.
+- `npm run lint:frontend` — aprovado; DjLint 307, ESLint 40 e semântica 143, sem aumento em relação ao baseline.
+- `git diff --check` — aprovado.
+- Grafo Alembic verificado offline: head único `20261217_campos_sinarm_cliente_arma`, predecessor `20261211_codigos_produto`. O comando Flask `db heads` requer `DATABASE_URL` no ambiente; não foi realizada conexão com banco de produção.
+
+### Revisão manual necessária
+
+Após instalar/atualizar a extensão, recarregue a extensão e a aba SINARM. Confira os dados populados em cada aba e complete campos não mapeados. Revise pessoalmente as declarações e todos os dados antes de aceitar termos ou emitir o requerimento; a extensão não submete nem assina o formulário.

@@ -1,0 +1,22 @@
+<details class="card border-secondary-subtle mb-3">
+  <summary class="card-header" style="cursor:pointer">Complementos para aquisição SINARM (opcionais)</summary>
+  <div class="card-body">
+    <div class="row">
+      {% for campo, rotulo in [('quantidade_canos', 'Quantidade de canos'), ('capacidade_tiros', 'Capacidade de tiros'), ('quantidade_raias', 'Quantidade de raias'), ('numero_nota_fiscal', 'Número da nota fiscal'), ('cnpj_revendedor', 'CNPJ do revendedor'), ('razao_social_revendedor', 'Razão social do revendedor'), ('pais_fabricacao', 'País de fabricação'), ('comprimento_cano', 'Comprimento do cano'), ('unidade_comprimento_cano', 'Unidade do comprimento'), ('tipo_alma', 'Tipo de alma'), ('sentido_raias', 'Sentido das raias'), ('acabamento', 'Acabamento')] %}
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="{{ campo }}_arma_{{ arma.id if arma else 'nova' }}">{{ rotulo }}</label>
+        <input class="form-control" id="{{ campo }}_arma_{{ arma.id if arma else 'nova' }}" name="{{ campo }}" value="{{ (arma|attr(campo)) or '' if arma else '' }}">
+      </div>
+      {% endfor %}
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="data_aquisicao_arma_{{ arma.id if arma else 'nova' }}">Data de aquisição</label>
+        <input type="date" class="form-control" id="data_aquisicao_arma_{{ arma.id if arma else 'nova' }}" name="data_aquisicao" value="{{ arma.data_aquisicao.strftime('%Y-%m-%d') if arma and arma.data_aquisicao else '' }}">
+      </div>
+      <div class="col-md-4 mb-3">
+        <label class="form-label" for="data_nota_fiscal_arma_{{ arma.id if arma else 'nova' }}">Data da nota fiscal</label>
+        <input type="date" class="form-control" id="data_nota_fiscal_arma_{{ arma.id if arma else 'nova' }}" name="data_nota_fiscal" value="{{ arma.data_nota_fiscal.strftime('%Y-%m-%d') if arma and arma.data_nota_fiscal else '' }}">
+      </div>
+    </div>
+    <p class="form-text mb-0">Preencha conforme os documentos da arma. A automação só preencherá controles do portal com seletor confirmado.</p>
+  </div>
+</details>

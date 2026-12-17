@@ -19,6 +19,7 @@
 
   const getById = (id) => document.getElementById(id);
   const getByName = (name) => document.getElementsByName(name)?.[0] || null;
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
   const fireChanges = (field) => {
     field.dispatchEvent(new Event('input', {bubbles: true}));
@@ -51,6 +52,57 @@
     }
     fireChanges(field);
     return String(field.value || '').trim() !== '';
+  };
+
+  // Usa foco e blur nativos para acionar os handlers do JSF como ao sair do campo.
+  // Não sintetiza Tab: eventos de teclado sintéticos não realizam a navegação nativa.
+  const setAndBlurBlank = (field, value) => {
+    if (!visibleEditable(field) || !String(value || '').trim() || String(field.value || '').trim()) return false;
+    try { field.focus?.(); } catch (_) {}
+    const changed = setBlankValue(field, value);
+    if (changed) {
+      try { field.blur?.(); } catch (_) {}
+    }
+    return changed;
+  };
+
+  const setSelectOption = (field, option) => {
+    if (!visibleEditable(field) || !option) return false;
+    const setter = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value')?.set;
+    try {
+      if (setter) setter.call(field, option.value);
+      else field.value = option.value;
+    } catch (_) { return false; }
+    fireChanges(field);
+    return String(field.value || '') === String(option.value || '');
+  };
+
+  const setSex = (field, value) => {
+    const sex = norm(value);
+    if (!field || String(field.value || '').trim()) return false;
+    const target = sex === 'm' || sex === 'masculino' ? 'masculino'
+      : sex === 'f' || sex === 'feminino' ? 'feminino' : '';
+    if (!target) return false;
+    const options = [...(field.options || [])].filter((option) => {
+      const val = norm(option.value);
+      const label = norm(option.textContent);
+      return val === target || label === target || (target === 'masculino' && val === 'm') || (target === 'feminino' && val === 'f');
+    });
+    return options.length === 1 && setSelectOption(field, options[0]);
+  };
+
+  const chooseResidential = (field) => {
+    const options = [...(field?.options || [])].filter((option) => norm(option.textContent) === 'residencial');
+    return options.length === 1 && setSelectOption(field, options[0]);
+  };
+
+  const checkFromData = (field, checked) => {
+    if (!field || field.disabled || !checked || field.checked
+      || field.getAttribute?.('aria-hidden') === 'true'
+      || (field.getClientRects && field.getClientRects().length === 0)) return false;
+    field.checked = true;
+    fireChanges(field);
+    return true;
   };
 
   const formatDocument = (digits) => digits.length === 11
@@ -94,12 +146,27 @@
     return filled;
   };
 
-  const fillAcquisition = (data) => {
+  const fillAcquisition = async (data) => {
     const documentInfo = choosePersonType(data, 'acquisition');
     let filled = documentInfo.filled || 0;
     const doc = formatDocument(documentInfo.digits);
+    const cpfField = getById('formGeral:formTabIdentificacao:numeroCPF');
+    if (documentInfo.type === 'pf' && setAndBlurBlank(cpfField, doc)) {
+      filled++;
+      await wait(250);
+    }
+    const sexField = getById('formGeral:formTabIdentificacao:sex');
+    if (setSex(sexField, data.sexo)) filled++;
+    if (setBlankValue(getById('formGeral:formTabIdentificacao:categoriasPF'), data.categoria_sinarm)) filled++;
+    if (setBlankValue(getById('formGeral:formTabIdentificacao:paisNasc'), data.pais_nascimento)) filled++;
+    if (setBlankValue(getById('formGeral:formTabIdentificacao:ufNasc'), data.uf_nascimento)) filled++;
+    if (setBlankValue(getById('formGeral:formTabIdentificacao:municNasc'), data.municipio_nascimento)) filled++;
+    if (setBlankValue(getById('formGeral:formTabIdentificacao:ufExpeRG'), data.uf_rg_emissao)) filled++;
+    if (setBlankValue(getById('formGeral:formTabIdentificacao:tituloEle'), data.titulo_eleitoral)) filled++;
+    if (checkFromData(getById('formGeral:formTabIdentificacao:checkAposentado'), data.aposentado)) filled++;
+    if (checkFromData(getById('formGeral:formTabIdentificacao:checkProcurador'), data.procurador_ativo)) filled++;
+
     const map = [
-      ['formGeral:formTabIdentificacao:numeroCPF', documentInfo.type === 'pf' ? doc : ''],
       ['formGeral:formTabIdentificacao:nomePF', data.nome || data.nome_completo],
       ['formGeral:formTabIdentificacao:nomePaiPf', data.nome_pai],
       ['formGeral:formTabIdentificacao:nomeMae', data.nome_mae],
@@ -110,19 +177,64 @@
       ['formGeral:formTabIdentificacao:estadoCivil', data.estado_civil],
       ['formGeral:formTabIdentificacao:prof', data.profissao],
       ['formGeral:formTabIdentificacao:email', data.email],
-      ['formGeral:formTabIdentificacao:cepRes', data.cep],
+    ];
+    map.forEach(([id, value]) => { if (setBlankValue(getById(id), value)) filled++; });
+
+    const cep = DIGITS(data.cep);
+    const cepField = getById('formGeral:formTabIdentificacao:cepRes');
+    if (cep.length === 8 && setAndBlurBlank(cepField, cep)) {
+      filled++;
+      await wait(250);
+    }
+    if (chooseResidential(getById('formGeral:formTabIdentificacao:tipoEndResidencial'))) filled++;
+
+    const addressMap = [
       ['formGeral:formTabIdentificacao:logradouroRes', data.logradouro || data.endereco],
       ['formGeral:formTabIdentificacao:numRes', data.numero],
       ['formGeral:formTabIdentificacao:complRes', data.complemento],
       ['formGeral:formTabIdentificacao:bairroRes', data.bairro]
     ];
-    map.forEach(([id, value]) => { if (setBlankValue(getById(id), value)) filled++; });
-    filled += setPhone('formGeral:formTabIdentificacao:dddTelCelRes', 'formGeral:formTabIdentificacao:telCelRes', [data.celular, data.telefone]);
+    addressMap.forEach(([id, value]) => { if (setBlankValue(getById(id), value)) filled++; });
+    filled += setPhone('formGeral:formTabIdentificacao:dddTelFixoComerRes', 'formGeral:formTabIdentificacao:telFixoComerRes', [data.telefone_fixo]);
+    filled += setPhone('formGeral:formTabIdentificacao:dddTelCelRes', 'formGeral:formTabIdentificacao:telCelRes', [data.celular]);
 
     const cidade = data.cidade || '';
     const uf = data.uf || data.estado || '';
+    if (uf && setBlankValue(getById('formGeral:formTabIdentificacao:ufRes'), uf)) {
+      filled++;
+      await wait(250);
+    }
     if (cidade && setBlankValue(getById('formGeral:formTabIdentificacao:municipioRes'), cidade)) filled++;
-    if (uf && setBlankValue(getById('formGeral:formTabIdentificacao:ufRes'), uf)) filled++;
+
+    const profissionalCep = DIGITS(data.cep_prof);
+    if (profissionalCep.length === 8 && setAndBlurBlank(getById('formGeral:formTabIdentificacao:cepProf'), profissionalCep)) {
+      filled++;
+      await wait(250);
+    }
+    const professionalMap = [
+      ['formGeral:formTabIdentificacao:cnpjEmp', data.cnpj_emp],
+      ['formGeral:formTabIdentificacao:razaoSocProf', data.razao_social_prof],
+      ['formGeral:formTabIdentificacao:logradouroProf', data.endereco_prof],
+      ['formGeral:formTabIdentificacao:numeroEndProf', data.numero_prof],
+      ['formGeral:formTabIdentificacao:complEndProf', data.complemento_prof],
+      ['formGeral:formTabIdentificacao:bairroEndProf', data.bairro_prof]
+    ];
+    professionalMap.forEach(([id, value]) => { if (setBlankValue(getById(id), value)) filled++; });
+    if (setBlankValue(getById('formGeral:formTabIdentificacao:ufEndProf'), data.estado_prof)) {
+      filled++;
+      await wait(250);
+    }
+    if (setBlankValue(getById('formGeral:formTabIdentificacao:j_id286'), data.cidade_prof)) filled++;
+    filled += setPhone('formGeral:formTabIdentificacao:dddComercialProf', 'formGeral:formTabIdentificacao:telComercialProf', [data.telefone_comercial]);
+
+    const armas = Array.isArray(data.armas) ? data.armas : [];
+    if (armas.length === 1) {
+      const arma = armas[0];
+      if (setBlankValue(getById('formGeral:formDadosArma:especieArma'), arma.tipo)) filled++;
+      if (setBlankValue(getById('formGeral:formDadosArma:calibreArma'), arma.calibre)) filled++;
+    }
+    if (setBlankValue(getById('formGeral:formDeclaracaoNecessidade:j_id369:0:txtAreaAquisicao'), data.texto_necessidade)) filled++;
+    if (setBlankValue(getById('formGeral:formDeclaracaoNecessidade:j_id369:1:txtAreaAquisicao'), data.texto_armazenamento_seguro)) filled++;
 
     return filled;
   };
@@ -134,9 +246,9 @@
     return filled;
   };
 
-  const fill = (data) => {
+  const fill = async (data) => {
     if (location.hostname !== 'servicos.pf.gov.br') return 0;
-    if (location.pathname.startsWith(ACQUISITION_PATH)) return fillAcquisition(data);
+    if (location.pathname.startsWith(ACQUISITION_PATH)) return await fillAcquisition(data);
     if (location.pathname.startsWith(REGISTRATION_PATH)) return fillRegistrationStart(data);
     return 0;
   };
