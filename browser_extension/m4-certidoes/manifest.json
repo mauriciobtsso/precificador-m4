@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "M4 Certidões – preenchimento assistido",
-  "version": "1.1.1",
-  "description": "Preenche dados do cliente selecionado no M4 nos portais oficiais de certidões.",
+  "name": "M4 Assistente – Certidões e SINARM",
+  "version": "1.2.0",
+  "description": "Preenche dados disponíveis do cliente selecionado no M4 em portais oficiais, inclusive SINARM.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -13,14 +13,15 @@
   "host_permissions": [
     "https://*.stm.jus.br/*", "https://www.mppi.mp.br/*", "https://aplicativos.mpf.mp.br/*",
     "https://europa.tjpi.jus.br/*", "https://www.tse.jus.br/*", "https://www.cjf.jus.br/*", "https://portal.pi.gov.br/*",
-    "http://localhost:5000/*", "https://*.m4tatica.com.br/*"
+    "http://localhost:5000/*", "https://*.m4tatica.com.br/*", "https://servicos.pf.gov.br/*"
   ],
   "content_scripts": [
     {"matches": ["http://localhost:5000/*", "https://*.m4tatica.com.br/*"], "js": ["m4-context.js"], "run_at": "document_idle"},
-    {"matches": ["https://*.stm.jus.br/*", "https://www.mppi.mp.br/*", "https://aplicativos.mpf.mp.br/*", "https://europa.tjpi.jus.br/*", "https://www.tse.jus.br/*", "https://www.cjf.jus.br/*", "https://portal.pi.gov.br/*"], "js": ["portal-fill.js"], "run_at": "document_idle", "all_frames": true}
+    {"matches": ["https://*.stm.jus.br/*", "https://www.mppi.mp.br/*", "https://aplicativos.mpf.mp.br/*", "https://europa.tjpi.jus.br/*", "https://www.tse.jus.br/*", "https://www.cjf.jus.br/*", "https://portal.pi.gov.br/*"], "js": ["portal-fill.js"], "run_at": "document_idle", "all_frames": true},
+    {"matches": ["https://servicos.pf.gov.br/sinarm-internet/faces/publico/incluirReqAquisicaoArmaFogo/*", "https://servicos.pf.gov.br/sinarm-internet/faces/publico/incluirReqRegistroArmaFogo/*"], "js": ["sinarm-fill.js"], "run_at": "document_idle"}
   ],
   "action": {
-    "default_title": "M4 Certidões",
+    "default_title": "M4 Assistente",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

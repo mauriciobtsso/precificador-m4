@@ -9,7 +9,7 @@ const mostrarCliente = ({m4ClienteSelecionado, m4ClienteSelecionadoEm}) => {
     return;
   }
   cliente = m4ClienteSelecionado;
-  status.textContent = 'Cliente pronto para preenchimento:';
+  status.textContent = abaSinarm ? 'Cliente pronto. Portal SINARM reconhecido:' : 'Cliente pronto para preenchimento:';
   status.className = 'ok';
   details.innerHTML = `<strong>${cliente.nome || 'Sem nome'}</strong><br><span class="muted">CPF: ${cliente.cpf || 'não informado'}</span>`;
   button.disabled = false;
@@ -40,9 +40,21 @@ const pcpiBox = document.getElementById('pcpi');
 const tipoSelect = document.getElementById('tipoCertidao');
 const anexoInfo = document.getElementById('anexo');
 let abaPcpi = false;
+let abaSinarm = false;
 (async () => {
   const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
-  try { abaPcpi = new URL(tab?.url || '').hostname === 'portal.pi.gov.br'; } catch (_) {}
+  try {
+    const url = new URL(tab?.url || '');
+    abaPcpi = url.hostname === 'portal.pi.gov.br';
+    abaSinarm = url.hostname === 'servicos.pf.gov.br'
+      && (url.pathname.startsWith('/sinarm-internet/faces/publico/incluirReqAquisicaoArmaFogo/')
+        || url.pathname.startsWith('/sinarm-internet/faces/publico/incluirReqRegistroArmaFogo/'));
+  } catch (_) {}
+  if (abaSinarm) {
+    button.textContent = 'Preencher dados disponíveis no M4';
+    status.textContent = 'Portal SINARM reconhecido. Revise os dados antes de continuar.';
+    status.className = 'muted';
+  }
   if (!abaPcpi) return;
   pcpiBox.hidden = false;
   const {m4PcpiTipoCertidao} = await chrome.storage.local.get('m4PcpiTipoCertidao');
@@ -74,6 +86,21 @@ const baixarDocumento = async () => {
 button.addEventListener('click', async () => {
   const [tab] = await chrome.tabs.query({active: true, currentWindow: true});
   if (!tab?.id) return;
+  if (abaSinarm) {
+    let response = {ok: false, filled: 0};
+    try {
+      response = await chrome.tabs.sendMessage(tab.id, {type: 'M4_SINARM_FILL_NOW'});
+    } catch (_) {
+      status.textContent = 'Não foi possível acessar a página. Recarregue o portal e tente novamente.';
+      status.className = 'warn';
+      return;
+    }
+    status.textContent = response?.ok
+      ? `Preenchidos ${response.filled} campo(s) disponíveis no cadastro M4. Revise tudo; CAPTCHA, declarações e envio continuam manuais.`
+      : 'Nenhum campo M4 em branco compatível foi encontrado nesta tela.';
+    status.className = response?.ok ? 'ok' : 'warn';
+    return;
+  }
   const extras = {};
   let avisoAnexo = '';
   if (abaPcpi) {

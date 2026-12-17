@@ -3214,3 +3214,116 @@ Onze tags revisadas correspondem a oito URLs versionadas: IMask 7.6.1, Marked 12
 - A suíte PageSpeed não pôde ser coletada: `ModuleNotFoundError: No module named 'sqlalchemy'` ao importar os módulos da aplicação. Não foi alegado teste de navegador ou funcionalidade visual.
 
 A P8.4 não alterou rotas, contratos, CSP ou regras comerciais. A P8.5 permanece planejada.
+
+## 17/12/2026 — Início do levantamento da automação SINARM (Aquisição e Registro)
+
+Foi clonado `mauriciobtsso/precificador-m4` no workspace em `/home/ubuntu/precificador-m4`. A extensão existente está em `browser_extension/m4-certidoes` (Manifest V3, versão 1.1.1) e já implementa o padrão de cliente selecionado no M4, preenchimento assistido e revisão humana. A extensão não possui dependências próprias; as dependências Node da raiz foram instaladas com `npm ci` (108 pacotes, auditoria com 0 vulnerabilidades).
+
+O PDF `FORMULARIO_AQUISICAO_E_REGISTRO.pdf` foi inspecionado. Ele documenta dois fluxos SINARM distintos e exemplos de pessoas diferentes; os dados exemplificativos do documento não foram tratados como dados a importar ou reutilizar. Inventário de campos visíveis:
+
+### Requerimento de Aquisição de Arma de Fogo
+
+- **Identificação / procurador:** indicação de requerimento por procuração; CPF, nome e e-mail do procurador.
+- **Requerente:** tipo do formulário (Pessoa Física/Pessoa Jurídica), categoria, CPF ou CNPJ, nome/razão social, filiação (pai e mãe), data de nascimento, sexo, país/UF/município de nascimento, RG, data e órgão/UF de expedição, estado civil, título eleitoral, profissão, indicador de aposentado e e-mail. A extensão deve categorizar automaticamente CPF como Pessoa Física e CNPJ como Pessoa Jurídica, sem inferir dados não fornecidos.
+- **Endereço residencial:** CEP, tipo, logradouro, número, complemento, bairro, UF, município, telefone fixo e celular.
+- **Dados profissionais:** CNPJ da empresa, razão social, CEP, tipo, logradouro, número, complemento, bairro, UF, município e telefone comercial.
+- **Dados da arma:** número de série, marca, modelo, quantidade de canos, capacidade de tiros, quantidade de raias, funcionamento, número da nota fiscal, CNPJ e razão social do revendedor, país de fabricação, espécie, calibre, comprimento do cano e unidade (mm), tipo de alma, sentido das raias, acabamento e data da nota fiscal.
+- **Declarações:** texto livre obrigatório de motivos da efetiva necessidade e texto livre obrigatório sobre armazenamento seguro; declaração de veracidade e ciência de guarda de documentos originais por cinco anos.
+- **Atendimento/segurança:** UF, município e unidade de atendimento, mais CAPTCHA. A tela final confirma emissão e mostra protocolo/documento.
+
+### Requerimento de Registro de Arma de Fogo
+
+- **Entrada/pesquisa:** tipo do formulário (Pessoa Física/Pessoa Jurídica), categoria, CPF/CNPJ, espécie de autorização (SINARM, Comando do Exército ou registro sem autorização prévia) e código da autorização; a tela contém CAPTCHA e botão de pesquisa.
+- **Identificação e endereços do requerente:** os campos mostrados no fluxo de identificação são equivalentes aos da aba de identificação da Aquisição, incluindo dados pessoais, residencial e profissionais, sujeitos à confirmação dos controles reais no DOM.
+- **Dados da arma:** número de série, marca, modelo, quantidade de canos, capacidade de tiros, quantidade de raias, funcionamento, número da nota fiscal, CNPJ/razão social do revendedor, país de fabricação, espécie, calibre, comprimento/unidade do cano, tipo de alma, sentido das raias, acabamento e data da nota fiscal.
+- **Declarações e atendimento:** caixa de confirmação da declaração de efetiva necessidade; declarações de veracidade, guarda dos documentos e demais termos apresentados pelo portal; UF, município e unidade de atendimento. O exemplo de PI apresenta Teresina, Picos e Parnaíba como cidades; isso é referência do formulário, não uma lista fechada a codificar sem confirmar as opções do portal.
+- **Conclusão:** tela de protocolo e impressão do requerimento.
+
+### Diretrizes e pendências antes do preenchimento funcional
+
+A extensão deve preencher somente controles editáveis visíveis, usando campos do cadastro M4 quando compatíveis e deixando dados da arma, autorização e declarações que não existam no cadastro para entrada/revisão explícita do usuário. Não preencher CAPTCHA, não marcar aceite/declarações em nome do usuário, não pesquisar, emitir ou transmitir o requerimento e não acionar botões finais. Preservar a confirmação visual antes de qualquer continuação manual.
+
+O PDF contém rótulos e capturas, mas não identifica a URL oficial efetivamente usada nem expõe o HTML/DOM, nomes, IDs, estrutura de frames ou opções reais dos controles. Portanto, ainda não foram definidos host permissions, seletores, estratégia de roteamento das telas nem testes de integração; não se deve inferir o portal a partir apenas da imagem. Próxima etapa: obter/confirmar a URL de cada fluxo e inspecionar o DOM das telas de Aquisição e Registro para estabelecer seletores específicos e testar sem submeter requerimentos.
+
+### Dependências e validação desta etapa
+
+- `npm ci` — concluído; 108 pacotes instalados, 0 vulnerabilidades reportadas.
+- `node --test tests/browser_extension/portal-fill.test.js` — **7 testes aprovados**.
+- Nenhuma dependência nova ou alteração funcional da extensão nesta etapa de levantamento.
+
+### Inspeção ao vivo do portal oficial — Aquisição
+
+Com autorização do usuário, foi aberta a página de Aquisição em `https://servicos.pf.gov.br/sinarm-internet/faces/publico/incluirReqAquisicaoArmaFogo/incluirReqAquisicaoArmaFogo.seam` e inspecionado o DOM da aba Identificação. O portal utiliza JSF/RichFaces e IDs com prefixos `formGeral:formTabIdentificacao:`; o host oficial observado é `servicos.pf.gov.br`. Para Manifest V3, a permissão de host deve ser limitada ao domínio e aos caminhos SINARM necessários, após confirmar as duas rotas.
+
+IDs técnicos observados (registrados sem valores digitados no formulário):
+
+- Tipo pessoa: `tipoPessoa:0` / `tipoPessoa:1`; categoria PF `categoriasPF`; documento `numeroCPF`; nome PF `nomePF`; filiação `nomePaiPf` e `nomeMae`; nascimento `dataNascInputDate`; sexo `sex`; país `paisNasc`; UF e município de nascimento `ufNasc` e `municNasc`.
+- Identidade: `numRG`, `dtExpRGInputDate`, `orgaoExpRG`, `ufExpeRG`, `estadoCivil`, `tituloEle`, `prof`, `checkAposentado` e `email`.
+- Endereço residencial: `cepRes`, `tipoEndResidencial`, `logradouroRes`, `numRes`, `complRes`, `bairroRes`, `ufRes`, `municipioRes`, `dddTelFixoComerRes`, `telFixoComerRes`, `dddTelCelRes` e `telCelRes`.
+- Endereço profissional: `cnpjEmp`, `razaoSocProf`, `cepProf`, `tipoEndProf`, `logradouroProf`, `numeroEndProf`, `complEndProf`, `bairroEndProf`, `ufEndProf`, seletor municipal JSF `j_id286`, `dddComercialProf` e `telComercialProf`.
+- Procuração: checkbox `checkProcurador`; os campos condicionais do procurador ainda não foram expostos/inspecionados.
+- Navegação: painel de abas `formGeral:tabPanel`, Identificação `formGeral:Identificacao_lbl`, Dados da Arma `formGeral:DadosArma_lbl`, Declaração `formGeral:DeclaracaoNecessidade_lbl` e Termo `formGeral:TermoResponsabilidade_lbl`.
+
+As abas Dados da Arma, Declaração e Termo estavam desabilitadas no estado observado, aparentemente até a conclusão/validação da identificação. Não foram preenchidos campos, alterados checkboxes, acionadas ações de pesquisa, emissão ou envio, nem armazenados no repositório dados pessoais exibidos na sessão do portal. A cópia HTML de inspeção foi removida do workspace após a extração dos metadados.
+
+Próximo passo de inspeção ao vivo: abrir o serviço/formulário de Registro em uma aba separada para preservar a sessão de Aquisição atual; depois inspecionar as demais abas somente se puderem ser abertas sem inserir dados reais ou avançar/submeter o requerimento.
+
+### Inspeção ao vivo do portal oficial — Aquisição / Dados da Arma
+
+Após o usuário avançar para a aba Dados da Arma, foram confirmados os controles técnicos: espécie (`formGeral:formDadosArma:especieArma`, select com 26 opções incluindo a opção inicial) e calibre (`formGeral:formDadosArma:calibreArma`, select com 176 opções incluindo a opção inicial). A tela ativa de Aquisição apresenta somente esses dois campos, ambos obrigatórios. Nenhum valor foi alterado e não foi acionada a navegação Próxima.
+
+### Inspeção ao vivo do portal oficial — Aquisição / Declaração de Efetiva Necessidade
+
+Na aba de declaração foram confirmados dois campos multilinha obrigatórios: motivos da efetiva necessidade, ID/nome `formGeral:formDeclaracaoNecessidade:j_id369:0:txtAreaAquisicao`, e armazenamento seguro, ID/nome `formGeral:formDeclaracaoNecessidade:j_id369:1:txtAreaAquisicao`. Os textos digitados na sessão não foram lidos nem registrados. A aba também exibe apenas as ações locais Anterior, Próxima e Limpar; nenhuma foi acionada durante a inspeção.
+
+### Inspeção ao vivo do portal oficial — Aquisição / Termo de Responsabilidade
+
+Foram confirmados os seguintes controles técnicos: declaração de veracidade (`formGeral:termoResponsabilidade:declaracaoVeracidade`), ciência de guarda dos originais por cinco anos (`formGeral:termoResponsabilidade:declaracao5Anos`), UF da unidade (`formGeral:termoResponsabilidade:ufUnidadeAtendimento`), município (`formGeral:termoResponsabilidade:municipiosUnidade`) e posto/unidade (`formGeral:termoResponsabilidade:postoAtendimento`). O seletor de UF contém 28 opções incluindo o placeholder; município e posto começam sem opções úteis e são listas dependentes da seleção anterior. Nenhuma caixa foi marcada nem lista alterada durante a inspeção.
+
+A tela contém CAPTCHA e a ação final **Emitir Requerimento**. Ambos permanecem fora da automação; o identificador/valor do CAPTCHA não foi registrado. A inspeção de Aquisição cobre agora as quatro abas e confirma que o preenchimento assistido deve parar antes dos aceites e da emissão.
+
+### Inspeção ao vivo do portal oficial — Registro / etapa inicial
+
+A rota oficial observada para Registro é `/sinarm-internet/faces/publico/incluirReqRegistroArmaFogo/consultarRequerimentoRegistro.seam`, no host `servicos.pf.gov.br`. Foram mapeados, sem copiar valores preenchidos: tipo de pessoa (`form-consulta-requerimento-registro:tipoPessoa:0` / `:1`); categoria (`name=form-consulta-requerimento-registro:j_id44`); CPF/CNPJ (`name=form-consulta-requerimento-registro:j_id57`); espécie de autorização (`name=form-consulta-requerimento-registro:j_id74`, opções por sufixo `:0`, `:1`, `:2`); e código da autorização (`name=form-consulta-requerimento-registro:j_id83`). A tela também contém CAPTCHA e botão Pesquisar; ambos permanecem fora da automação e não foram acionados. O próximo passo depende de o usuário preencher a autorização/código e concluir manualmente a pesquisa no portal; somente então será possível inspecionar os controles da etapa seguinte.
+
+### Complemento do mapeamento — telas de Registro do PPTX
+
+O arquivo `SINARM_PREENCHIMENTO_SOLICITACAO_REGISTRO.pptx` foi inspecionado como referência visual; nenhum dado de exemplo das imagens foi copiado. As telas confirmam estes grupos para o fluxo de Registro:
+
+- **Identificação do requerente:** indicação de requerimento por procuração; campos de CPF/nome/e-mail do procurador; tipo Pessoa Física/Jurídica e categoria; CPF/CNPJ; nome/razão social; nomes do pai e da mãe; data de nascimento; sexo; país, UF e município de nascimento; RG, órgão/UF e data de expedição; estado civil; título eleitoral; profissão, aposentadoria e e-mail.
+- **Endereço residencial:** CEP, tipo, logradouro, número, complemento, UF, bairro, município, telefone fixo e telefone celular.
+- **Dados profissionais:** CNPJ e razão social; CEP, tipo, logradouro, número, complemento, UF, bairro, município e telefone comercial.
+- **Dados da arma:** número de série; marca; modelo; quantidade de canos; capacidade de tiros; quantidade de raias; funcionamento; número da nota fiscal; CNPJ do revendedor; país de fabricação; espécie; calibre; comprimento e unidade do cano; tipo de alma; sentido das raias; acabamento; data da nota fiscal; razão social do revendedor. Os campos marcados obrigatórios na referência incluem número de série, marca, espécie, calibre e CNPJ do revendedor.
+- **Declaração:** a captura indica uma caixa de confirmação obrigatória (“Marque o campo para prosseguir”), sem texto livre nesta etapa. Seu texto/escopo deve ser confirmado no DOM antes de qualquer automação; a extensão não a marcará automaticamente.
+- **Termo:** declaração de veracidade e ciência de guarda dos originais por cinco anos; listas dependentes de UF, município e unidade de atendimento; CAPTCHA; botão Emitir Requerimento. CAPTCHA, aceite de termos e emissão ficam explicitamente fora do preenchimento automático.
+
+O PPTX documenta rótulos e layout, não os IDs/names dos controles da tela interna de Registro. A etapa inicial de Registro tem seletores reais registrados na seção de inspeção ao vivo; os seletores das abas internas continuam pendentes de DOM. O exemplo cita Teresina, Picos e Parnaíba para PI, mas a extensão deve ler opções do portal em vez de codificar esses municípios como valores fixos. A última página do PPTX não contém uma tela legível adicional.
+
+## 17/12/2026 — Protótipo integrado de preenchimento assistido SINARM
+
+### Implementação
+
+- Criado `browser_extension/m4-certidoes/sinarm-fill.js` como content script isolado para as rotas observadas de Aquisição e da etapa inicial de Registro em `servicos.pf.gov.br`.
+- Aquisição: o protótipo usa seletores de identificação e endereço residencial que foram confirmados no DOM, preenche somente controles visíveis e vazios e formata CPF e data de nascimento. O tipo PF/PJ é inferido pelo comprimento do documento; telefones são divididos em DDD e número. Campos já preenchidos são preservados.
+- Registro: a etapa inicial recebe a classificação PF/PJ e o CPF/CNPJ formatado nos seletores confirmados. Código da autorização e modalidade não são inferidos nem preenchidos.
+- O manifesto passou à versão `1.2.0`, registrou o content script para os dois caminhos SINARM observados e ampliou as permissões para o host oficial da Polícia Federal. O escopo do script de conteúdo continua limitado às rotas SINARM de Aquisição e Registro.
+- O popup reconhece essas rotas e envia o comando dedicado ao content script, sem alterar o fluxo existente de certidões. O título, rótulos e `browser_extension/m4-certidoes/README.md` foram atualizados.
+- O script utiliza somente os dados do cliente já selecionado no M4, com validade local máxima de 30 minutos. A integração não aciona pesquisa ou navegação do formulário.
+
+### Limites de segurança e cobertura
+
+- CAPTCHA, declarações, aceites, procuração, campos da arma, autorização, pesquisa, emissão e envio permanecem fora da automação. Nenhuma ação foi executada no formulário do usuário nesta etapa.
+- A cobertura de Aquisição é parcial e focada nos campos de identificação/endereço residencial com seletores confirmados. Campos profissionais, categoria, sexo, naturalidade, endereço profissional e condicionais de procuração permanecem pendentes de mapeamento/implementação.
+- Para Registro, somente a tela inicial tem seletores reais confirmados. As telas internas continuam documentadas visualmente pelo PPTX e precisam de confirmação DOM antes de qualquer cobertura automatizada. Não foi consumida outra autorização nem usada autorização fictícia.
+- A validação foi feita com testes isolados simulando DOM e mensagens da extensão; não houve teste funcional ao vivo no portal após a integração. O usuário deve recarregar a extensão em `chrome://extensions` e recarregar a aba SINARM para carregar a versão nova, revisar cada campo e concluir manualmente.
+
+### Testes e validações
+
+- `node --check browser_extension/m4-certidoes/sinarm-fill.js` e `node --check browser_extension/m4-certidoes/popup.js` — aprovados.
+- `node --test tests/browser_extension/*.test.js` — **10 testes aprovados**, incluindo três casos SINARM: preenchimento confirmado de Aquisição, entrada inicial de Registro e preservação de CAPTCHA/termos e de valores já existentes.
+- Validação JSON do manifesto — versão `1.2.0` e dois padrões SINARM específicos confirmados.
+- `git diff --check` — aprovado.
+
+### Reinspeção do Registro em 17/12/2026
+
+Foi consultado somente o estado da aba autorizada já aberta. O portal permaneceu na etapa inicial de Registro e indicou que o requerimento referente à autorização apresentada já havia sido emitido. Nenhum botão foi acionado, nenhum dado foi lido/copied para o código ou para o registro, e não foi tentada nova pesquisa ou progressão. Como não existe outra autorização disponível, as abas internas continuam inacessíveis nesta sessão; seus seletores DOM não podem ser acrescentados com segurança a partir apenas do PPTX. A extensão e o repositório permanecem limitados à cobertura parcial descrita acima, até que o usuário disponibilize uma sessão autorizada em uma tela interna.
