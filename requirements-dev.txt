@@ -1,3 +1,4 @@
-# Ferramentas de governança frontend; não são dependências de runtime.
+# Ferramentas de governança frontend e dependências usadas diretamente pelos testes.
 djlint==1.54.9
+Jinja2==3.1.6
 pytest==9.2.0
