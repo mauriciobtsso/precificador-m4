@@ -3409,6 +3409,6 @@ A matriz permanece **parcial; P8.5 não está encerrada**. Login de administraç
 
 ### Situação e pendências
 
-As correções estão no workspace local e **não foram commitadas, enviadas ao GitHub nem publicadas**. A prévia de layout com CSS injetado valida a geometria das regras, mas não altera a versão pública. Depois de publicar as mudanças, é necessário repetir o smoke test visual e confirmar que o login e as miniaturas deixam de solicitar os recursos 404 na versão servida.
+As correções foram commitadas em `0ae48bf` (`fix: corrigir overflow e recursos 404 na loja`) e enviadas para `origin/main`. Nenhum deploy foi confirmado, portanto a versão pública pode continuar exibindo os problemas até a implantação. Depois do deploy, é necessário repetir o smoke test visual e confirmar que login e miniaturas deixaram de solicitar os recursos 404.
 
 A P8.5 continua parcial. O checkout não foi exercitado porque a sessão estava sem itens e não foi criada uma transação artificial. Permanecem os achados de acessibilidade do input de CEP sem nome acessível e do foco visual do botão “Abrir Menu”. LCP/CLS/INP ainda exigem medição repetida sob condições controladas.
