@@ -3355,3 +3355,60 @@ Foi consultado somente o estado da aba autorizada já aberta. O portal permanece
 ### Revisão manual necessária
 
 Após instalar/atualizar a extensão, recarregue a extensão e a aba SINARM. Confira os dados populados em cada aba e complete campos não mapeados. Revise pessoalmente as declarações e todos os dados antes de aceitar termos ou emitir o requerimento; a extensão não submete nem assina o formulário.
+
+
+## 18/12/2026 — Fase P8.5: execução parcial da matriz desktop/mobile
+
+### Escopo e ambiente
+
+A matriz foi executada contra a loja pública `https://loja.m4tatica.com.br` em Chromium/Playwright no Sandbox, com viewport desktop de 1440×1000 e mobile de 390×844. Foram feitas navegações somente de leitura; nenhum produto foi adicionado ao carrinho, formulário de login enviado, dado pessoal submetido ou pagamento/pedido iniciado. Também foram emuladas as preferências `prefers-reduced-motion: reduce` e navegação por teclado com Tab.
+
+Rotas públicas verificadas em ambos os viewports: início (`/`), categoria (`/categoria/armas-de-fogo`), detalhe de produto (`/produto/pistola-taurus-tx38tpc-subcompacta-calibre-38-tpc-3-4-pol-13-tiros-toro`), catálogo de atendimento (`/catalogo/`), login da loja (`/login`), carrinho (`/carrinho/`) e perguntas frequentes (`/perguntas-frequentes`). Todas responderam HTTP 200. A rota real de checkout, `/carrinho/checkout`, redirecionou (302) para `/carrinho/` com o carrinho vazio; o checkout não foi exercitado para não criar uma transação de teste.
+
+### Resultados e achados
+
+- **Sem overflow horizontal observado:** início, login da loja, carrinho e FAQ nos dois viewports; categoria e catálogo de atendimento no desktop.
+- **Overflow horizontal:** detalhe de produto excedeu 12 px no desktop e no mobile; categoria excedeu 25 px no mobile; catálogo de atendimento excedeu aproximadamente 190 px no mobile. No catálogo de atendimento, o seletor de categorias é intencionalmente rolável, mas o cabeçalho também ultrapassa a largura: o botão “Loja virtual” fica fora da viewport e o documento reporta largura de rolagem de aproximadamente 580 px para viewport de 390 px. Esses excessos devem ser corrigidos ou justificados antes de encerrar P8.5.
+- **Acessibilidade/foco:** o input de CEP de entrega no detalhe do produto (`id=cep_detalhe`) não tem `<label>`, `aria-label` ou `aria-labelledby`; o placeholder não substitui nome acessível. No mobile, após Tab, o botão “Abrir Menu” recebe foco (`:focus-visible`), mas seus estilos computados são outline e box-shadow transparentes/zerados, sem indicação visual identificável. No desktop, o primeiro link recebe outline do navegador. A verificação refinada não confirmou links visíveis sem nome nas páginas de categoria e FAQ.
+- **Recursos ausentes:** `/static/img/bg-auth.jpg`, referenciado na página de login da loja, respondeu HTTP 404. No catálogo de atendimento, miniaturas `*_t280.jpg` do CDN falharam no navegador (`ERR_BLOCKED_BY_ORB`); uma URL representativa respondeu HTTP 404 com `Content-Type: text/html`, não imagem. A imagem do lightbox do detalhe que não possui `src` é um elemento vazio oculto até abrir a galeria e não foi classificada como imagem quebrada.
+- **JavaScript/console:** não foram observadas exceções JavaScript não tratadas nas rotas navegadas. O console exibiu o aviso de CSP report-only sobre `upgrade-insecure-requests`; login e catálogo também têm os erros de recursos 404 descritos acima.
+- **Movimento reduzido/teclado:** o contexto reportou `prefers-reduced-motion: reduce` ativo nas páginas testadas. O teste de Tab identificou foco, inclusive a ausência de indicador visual no botão de menu mobile; não foi realizado ensaio com tecnologias assistivas físicas.
+- **Core Web Vitals:** o coletor exploratório capturou LCP/CLS, mas em uma única execução por rota, sob rede/cache não controlados e com variação expressiva entre navegações. INP não foi medido por não haver interação de usuário qualificada. Esses números não são considerados baseline nem comparação válida; registrar métricas apenas após repetir em ambiente/viewport controlados.
+
+### Testes automatizados
+
+- `python3 -m pytest -q tests/test_pagespeed_regressions.py` — **59 aprovados**, com o aviso conhecido do Flask-Limiter sobre armazenamento de rate limit em memória.
+- `npm run lint:frontend` — aprovado sem aumento de achados: DjLint 307, ESLint 40 e semântica 143.
+- O inventário, governança e testes estáticos não substituem o smoke test das telas operacionais.
+
+### Limitações e próxima ação
+
+A matriz permanece **parcial; P8.5 não está encerrada**. Login de administração, dashboard e cadastro de produto exigem o host/sessão autenticada do M4, indisponíveis neste navegador do Sandbox. Checkout não avançou porque a sessão pública estava sem itens e não foi criado um carrinho artificial. Corrigir o overflow no detalhe, categoria e catálogo mobile, restaurar/atualizar as imagens 404, associar label ao CEP e fornecer foco visível ao botão de menu; depois repetir a matriz e obter acesso autorizado às telas administrativas e a um checkout de teste seguro. LCP/CLS/INP devem ser repetidos sob condições controladas antes de concluir a P8.5.
+
+
+## 18/12/2026 — Correções e retestes da fase P8.5
+
+### Alterações
+
+- No detalhe do produto, o gutter da linha principal é reduzido em mobile para alinhar as colunas à viewport. As grades de acessórios e itens relacionados foram colocadas dentro de um container, corrigindo linhas Bootstrap que ficavam fora do container em desktop e mobile.
+- A paginação de categoria agora pode quebrar em múltiplas linhas em telas estreitas e usa links mais compactos no mobile.
+- O cabeçalho do Catálogo de Atendimento passa a quebrar em duas linhas abaixo de 600 px. Busca, modo de atendimento e link da loja mantêm sua posição dentro da largura disponível.
+- `convert_thumb_url()` deixou de montar caminhos de derivados `_t280` que podem não existir no CDN. Agora ele remove sufixos antigos e pede a imagem original ao proxy local com redimensionamento sob demanda.
+- O painel lateral do login da loja usa gradientes CSS locais, sem a referência ausente `/static/img/bg-auth.jpg`.
+- Foram adicionados cinco testes de regressão para thumbnails, asset de login, paginação, cabeçalho mobile e container/gutter do detalhe.
+
+### Verificações
+
+- `python3 -m pytest -q tests/test_pagespeed_regressions.py` — **64 aprovados**.
+- `python3 -m pytest -q` — **212 aprovados**; permanece o aviso conhecido do Flask-Limiter sobre armazenamento de rate limit em memória.
+- `npm run lint:frontend` — aprovado, sem aumento sobre o baseline: DjLint 307, ESLint 40 e semântica 143.
+- `git diff --check` — aprovado.
+- Em Chromium, as regras CSS corrigidas foram injetadas como prévia nas páginas públicas. O `scrollWidth` resultou em 1440 px para viewport de 1440 px no detalhe desktop, e 390 px para viewport de 390 px no detalhe mobile, categoria e catálogo. No Catálogo, o botão “Loja virtual” ficou dentro da viewport, entre x=260 e x=374.
+- O teste do helper confirmou que tanto a URL original quanto uma URL com `_t280` geram uma chamada ao proxy local baseada no arquivo original, com `w=280&q=82`.
+- O login administrativo foi validado em `https://app.m4tatica.com.br` pelo Chromium. O dashboard e o GET `/produtos/novo` responderam HTTP 200. Nenhum formulário de cadastro foi submetido ou salvo. A tentativa anterior pelo cliente HTTP recebeu 400; a navegação pelo formulário do navegador autenticou corretamente.
+
+### Situação e pendências
+
+As correções estão no workspace local e **não foram commitadas, enviadas ao GitHub nem publicadas**. A prévia de layout com CSS injetado valida a geometria das regras, mas não altera a versão pública. Depois de publicar as mudanças, é necessário repetir o smoke test visual e confirmar que o login e as miniaturas deixam de solicitar os recursos 404 na versão servida.
+
+A P8.5 continua parcial. O checkout não foi exercitado porque a sessão estava sem itens e não foi criada uma transação artificial. Permanecem os achados de acessibilidade do input de CEP sem nome acessível e do foco visual do botão “Abrir Menu”. LCP/CLS/INP ainda exigem medição repetida sob condições controladas.

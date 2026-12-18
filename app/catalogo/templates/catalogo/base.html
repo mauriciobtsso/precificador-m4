@@ -285,6 +285,39 @@
 
         .cat-btn-loja > * + * { margin-left: 6px; }
 
+        @media (max-width: 599px) {
+            .cat-header-inner {
+                -webkit-flex-wrap: wrap;
+                flex-wrap: wrap;
+                padding: 10px 16px;
+            }
+
+            .cat-header-inner > * + * { margin-left: 0; }
+            .cat-logo { -webkit-order: 0; order: 0; }
+            .cat-logo-sep { display: none; }
+            .cat-label { -webkit-order: 1; order: 1; margin-left: 8px !important; font-size: 11px; }
+            .cat-btn-modo {
+                -webkit-order: 2;
+                order: 2;
+                margin-left: auto !important;
+                padding: 0 10px;
+                font-size: 12px;
+            }
+            .cat-search-wrap {
+                -webkit-order: 3;
+                order: 3;
+                -webkit-flex: 1 1 180px;
+                flex: 1 1 180px;
+                min-width: 0;
+            }
+            .cat-btn-loja {
+                -webkit-order: 4;
+                order: 4;
+                margin-left: 8px !important;
+                padding: 0 12px;
+            }
+        }
+
         /* ── RESULTADO DE BUSCA DROPDOWN ─────────────────────── */
         .cat-search-results {
             position: absolute;

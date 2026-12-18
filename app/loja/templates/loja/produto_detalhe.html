@@ -230,6 +230,7 @@
     .frete-resultado-item:last-child { border-bottom: none; }
 
     @media (max-width: 991px) {
+        .detail-container > .row.g-5 { --bs-gutter-x: 1.5rem; }
         .img-main-container { height: 400px; position: static; margin-bottom: 1rem; padding: 24px; }
         .produto-galeria-control { opacity: 1; width: 38px; height: 38px; }
         .produto-galeria-control.prev { left: 8px; }
@@ -639,6 +640,7 @@
     }
 </style>    
 
+    <div class="container detail-related-container">
     {% if acessorios %}
     <section class="row mt-5 pt-5 border-top" aria-labelledby="acessoriosTitulo">
         <div class="col-12">

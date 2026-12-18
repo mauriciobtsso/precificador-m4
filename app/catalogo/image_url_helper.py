@@ -11,7 +11,8 @@ Função também disponível no contexto do template automaticamente.
 ─────────────────────────────────────────────────────────────────────────────
 """
 
-from urllib.parse import urlparse, quote
+import re
+from urllib.parse import urlparse, urlsplit, urlunsplit
 from flask import url_for
 
 
@@ -82,11 +83,30 @@ def convert_resized_url(original_url: str, width: int = 280, quality: int = 82) 
 
 def convert_thumb_url(original_url: str, size_key: str = 't280') -> str:
     """
-    Atalho para converter URLs de thumbnails.
-    
-    Equivalente a: convert_image_url(original_url, size_key)
+    Usa o arquivo original pelo proxy e o redimensiona sob demanda.
+
+    Não gera sufixos de CDN como ``_t280``: esses derivados nem sempre existem
+    no armazenamento, enquanto o proxy pode criar a miniatura a partir do
+    original. Sufixos antigos já presentes na URL também são removidos.
     
     Uso:
         {{ convert_thumb_url(produto.foto_url, 't280') }}
     """
-    return convert_image_url(original_url, size_key)
+    if not original_url:
+        return ''
+
+    match = re.fullmatch(r't(\d+)', str(size_key or 't280'))
+    width = int(match.group(1)) if match else 280
+    if original_url.startswith(('/static/', 'data:image/')):
+        return original_url
+
+    parsed = urlsplit(original_url)
+    clean_path = re.sub(r'_t\d+(?=\.[^/.]+$)', '', parsed.path, flags=re.IGNORECASE)
+    if original_url.startswith('/catalogo/image-proxy/'):
+        source_url = clean_path
+    elif parsed.scheme and parsed.netloc:
+        source_url = urlunsplit((parsed.scheme, parsed.netloc, clean_path, parsed.query, parsed.fragment))
+    else:
+        source_url = clean_path
+
+    return convert_resized_url(source_url, width)

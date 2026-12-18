@@ -5,7 +5,7 @@ import pytest
 from flask import Flask, session
 
 from app.loja.routes import _index_cache_key, normalizar_foto_loja
-from app.catalogo.image_url_helper import convert_resized_url
+from app.catalogo.image_url_helper import convert_resized_url, convert_thumb_url
 from app.utils import image_proxy
 from app.utils.image_proxy import _resize_image
 from app.produtos.models import ProdutoVideo, ProdutoTour360, produto_acessorios
@@ -22,6 +22,12 @@ def test_responsive_image_helper_points_to_local_proxy_with_dimensions():
         "https://cdn.m4tatica.com.br/produtos/fotos/1/item.jpg", 160
     )
     assert result == "/catalogo/image-proxy/produtos/fotos/1/item.jpg?w=160&q=82"
+
+
+def test_catalog_thumbnail_helper_resizes_original_without_cdn_variant_suffix():
+    expected = "/catalogo/image-proxy/produtos/fotos/1/item.jpg?w=280&q=82"
+    assert convert_thumb_url("https://cdn.m4tatica.com.br/produtos/fotos/1/item.jpg", "t280") == expected
+    assert convert_thumb_url("https://cdn.m4tatica.com.br/produtos/fotos/1/item_t280.jpg", "t280") == expected
 
 
 def test_resize_image_preserves_ratio_and_outputs_webp():
@@ -69,6 +75,25 @@ def test_store_templates_do_not_emit_broken_image_proxy_urls():
     assert "logo-social.png" not in templates
     assert "srcset=\"{{ url_card_mobile }} 160w, {{ url_card }} 280w\"" in templates
     assert 'loading="eager" fetchpriority="high"' not in (LOJA_TEMPLATES / "_card_produto.html").read_text(encoding="utf-8")
+
+
+def test_store_login_uses_no_missing_auth_background_asset():
+    login = (LOJA_TEMPLATES / "auth" / "login.html").read_text(encoding="utf-8")
+    assert "bg-auth.jpg" not in login
+    assert "radial-gradient" in login
+
+
+def test_category_pagination_wraps_at_mobile_widths():
+    category = (LOJA_TEMPLATES / "categoria.html").read_text(encoding="utf-8")
+    assert 'class="pagination justify-content-center flex-wrap"' in category
+    assert "@media (max-width: 575.98px)" in category
+    assert ".pagination { flex-wrap: wrap; }" in category
+
+
+def test_detail_layout_keeps_related_rows_in_container_and_adjusts_mobile_gutter():
+    detail = (LOJA_TEMPLATES / "produto_detalhe.html").read_text(encoding="utf-8")
+    assert ".detail-container > .row.g-5 { --bs-gutter-x: 1.5rem; }" in detail
+    assert '<div class="container detail-related-container">' in detail
 
 
 def test_detail_page_uses_responsive_image_delivery():
@@ -653,6 +678,13 @@ def test_catalog_home_navigation_and_ipad_layout():
     assert "@media (min-width: 720px)" in index
     assert "text-align: left" in index
     assert "height: 230px" in base
+
+
+def test_catalog_header_wraps_controls_on_mobile():
+    base = (ROOT / "app/catalogo/templates/catalogo/base.html").read_text(encoding="utf-8")
+    assert "@media (max-width: 599px)" in base
+    assert "flex-wrap: wrap;" in base
+    assert "cat-btn-loja" in base
 
 
 def test_catalog_uses_light_assets_and_legacy_lazy_loading():
