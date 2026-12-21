@@ -525,6 +525,44 @@ def detalhe_produto(slug):
 # ============================================================
 # PÁGINA DE CATEGORIA
 # ============================================================
+def _carregar_facetas_categoria(categoria_id, cat_ids):
+    """Carrega marcas/calibres da categoria sem materializar coleções de produtos."""
+    from app.produtos.configs.models import MarcaProduto, CalibreProduto
+
+    marcas_key = f'marcas_sidebar_v2_{categoria_id}'
+    calibres_key = f'calibres_sidebar_v2_{categoria_id}'
+    marcas = cache.get(marcas_key)
+    calibres = cache.get(calibres_key)
+
+    if marcas is None:
+        marcas_da_categoria = db.session.query(Produto.marca_id.label('marca_id')).filter(
+            Produto.categoria_id.in_(cat_ids),
+            Produto.marca_id.isnot(None),
+        ).distinct().subquery()
+        contagens_por_marca = db.session.query(
+            Produto.marca_id.label('marca_id'),
+            func.count(Produto.id).label('total_produtos'),
+        ).filter(
+            Produto.marca_id.in_(db.session.query(marcas_da_categoria.c.marca_id))
+        ).group_by(Produto.marca_id).subquery()
+        marcas = db.session.query(
+            MarcaProduto,
+            contagens_por_marca.c.total_produtos,
+        ).join(
+            contagens_por_marca,
+            contagens_por_marca.c.marca_id == MarcaProduto.id,
+        ).order_by(MarcaProduto.nome.asc()).all()
+        cache.set(marcas_key, marcas, timeout=600)
+
+    if calibres is None:
+        calibres = CalibreProduto.query.filter(
+            CalibreProduto.produtos.any(Produto.categoria_id.in_(cat_ids))
+        ).order_by(CalibreProduto.nome.asc()).all()
+        cache.set(calibres_key, calibres, timeout=600)
+
+    return marcas, calibres
+
+
 @loja_bp.route('/categoria/<string:slug_categoria>')
 @cache.cached(timeout=300, make_cache_key=lambda *args, **kwargs: _categoria_cache_key())
 def categoria(slug_categoria):
@@ -562,25 +600,7 @@ def categoria(slug_categoria):
     except Exception:
         abort(404)
 
-    from app.produtos.configs.models import MarcaProduto, CalibreProduto
-    
-    marcas_vivas_key = f'marcas_sidebar_{categoria_obj.id}'
-    calibres_vivas_key = f'calibres_sidebar_{categoria_obj.id}'
-    
-    marcas_vivas = cache.get(marcas_vivas_key)
-    calibres_vivos = cache.get(calibres_vivas_key)
-
-    if not marcas_vivas:
-        marcas_vivas = MarcaProduto.query.filter(
-            MarcaProduto.produtos.any(Produto.categoria_id.in_(cat_ids))
-        ).options(subqueryload(MarcaProduto.produtos)).all()
-        cache.set(marcas_vivas_key, marcas_vivas, timeout=600)
-    
-    if not calibres_vivos:
-        calibres_vivos = CalibreProduto.query.filter(
-            CalibreProduto.produtos.any(Produto.categoria_id.in_(cat_ids))
-        ).options(subqueryload(CalibreProduto.produtos)).all()
-        cache.set(calibres_vivas_key, calibres_vivos, timeout=600)
+    marcas_vivas, calibres_vivos = _carregar_facetas_categoria(categoria_obj.id, cat_ids)
 
     gerador_limpo = lambda path: gerar_link_r2(limpar_caminho_r2(path))
     imagem_categoria = next(
@@ -773,6 +793,9 @@ def buscar_produtos():
                 Produto.nome_comercial.ilike(filtro),
                 Produto.codigo.ilike(filtro)
             )
+        ).options(
+            joinedload(Produto.categoria),
+            joinedload(Produto.calibre_rel),
         ).limit(20).all()
     except Exception as e:
         # Defensivo: se a sessão do banco vier "envenenada" por uma

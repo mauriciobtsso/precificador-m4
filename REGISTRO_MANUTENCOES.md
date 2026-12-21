@@ -3494,3 +3494,19 @@ A instrumentação de Chromium associou o candidato LCP da página de categoria 
 - `git diff --check` — aprovado.
 - O código ainda não foi implantado. A nova medição de LCP em página pública só pode ser comparada depois do deploy; não foi alegada melhoria numérica antes dessa etapa.
 - O usuário autorizou commit e push em 21/12/2026; a publicação desta implementação na branch `main` está incluída nesta entrega. O envio ao GitHub não executa, por si só, o deploy do provedor; a comparação pública de LCP dependerá da implantação.
+
+
+## 21/12/2026 — Redução de consultas e materialização em páginas públicas
+
+### Diagnóstico e alterações
+
+- A busca pública `/api/produtos/buscar` podia acessar `categoria` e `calibre_rel` com carregamento lazy dentro do loop de até 20 resultados, resultando em consultas adicionais por produto. A consulta agora usa `joinedload` para ambos os relacionamentos. Foi adicionado teste funcional com três categorias e calibres distintos: serialização completa em **uma consulta SELECT**, sem crescimento de queries por resultado.
+- Os filtros da página de categoria carregavam coleções de todos os produtos de cada marca e calibre com `subqueryload`, embora o template só precisasse do nome do calibre e da contagem da marca. Marcas agora recebem contagens agregadas pelo banco, preservando a contagem total exibida antes; calibres são carregados sem hidratar a coleção de produtos. A view recebe tuplas marca/contagem e usa chaves de cache `v2` para não reutilizar o formato antigo durante a transição. Resultados vazios também passam a ser reconhecidos como cache válido (`is None`).
+
+### Validação e entrega
+
+- Testes focalizados de Pagespeed e consultas — **70 aprovados**.
+- Suíte completa `python3 -m pytest -q` — **219 aprovados**, com um aviso conhecido do Flask-Limiter sobre armazenamento de rate limit em memória.
+- `npm run lint:frontend` — aprovado, sem novos achados sobre o baseline; `py_compile` e `git diff --check` — aprovados.
+- O código desta otimização requer o deploy da aplicação para refletir-se no site público; não foram alegadas reduções numéricas de latência sem medição após a publicação.
+- Conforme autorização recorrente do usuário em 21/12/2026, as alterações e este registro serão commitados e enviados para `main`; o push não equivale a deploy.

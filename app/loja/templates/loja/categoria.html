@@ -132,10 +132,10 @@
                             <div class="mb-4 border-bottom pb-3">
                                 <h3 class="fw-bold mb-3 small text-uppercase" style="font-size: 0.85rem; letter-spacing: 1px;">Fabricantes</h3>
                                 <div class="filter-scroll pe-2" style="max-height: 250px; overflow-y: auto;">
-                                    {% for m in marcas %}
+                                    {% for m, quantidade_produtos in marcas %}
                                     <a href="{{ url_for('loja.categoria', slug_categoria=categoria_ativa.slug, marca=m.id, calibre=filtros.calibre, preco_max=filtros.preco_max, classificacao=filtros.classificacao) }}"
                                        class="filter-link {{ 'active' if filtros.marca == m.id else '' }}">
-                                        {{ m.nome }} <span class="filter-count">{{ m.produtos|length }}</span>
+                                        {{ m.nome }} <span class="filter-count">{{ quantidade_produtos }}</span>
                                     </a>
                                     {% endfor %}
                                 </div>
