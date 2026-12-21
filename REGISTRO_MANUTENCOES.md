@@ -3604,3 +3604,31 @@ O identificador foi reduzido para `20261217_sinarm_fields` (22 caracteres), pres
 ### Estado da publicação e smoke test
 
 A correção foi enviada no commit `f0cbeef` e o deploy automático `dep-dckm4rs9v7es73c6k29g` está **live**. O log do Render confirmou a atualização de `20261211_codigos_produto` para `20261217_sinarm_fields` sem o erro de truncamento. No domínio público `https://loja.m4tatica.com.br`, home, categoria e detalhe de produto responderam HTTP 200 e referenciaram `/static/vendor/bootstrap/bootstrap-store.min.css`; o arquivo respondeu HTTP 200 como `text/css`, com 80.042 bytes e SHA-256 `249b4f4287d2c94d7e68a5aa51cffeefe5f8471f03a2559db4ed3620b8802700`, idêntico ao arquivo versionado. No host do serviço `https://precificador-m4.onrender.com`, a raiz segue o fluxo administrativo de `/dashboard` para `/login` (não é a rota da vitrine); o mesmo asset estático respondeu HTTP 200 com hash idêntico. Assim, a otimização está publicada e o smoke HTTP das rotas públicas e do asset passou.
+
+
+## 21/12/2026 — Reavaliação sintética de LCP, CLS e INP após otimizações
+
+### Método
+
+Foram coletadas **24 navegações válidas**, três por combinação de quatro rotas (início, categoria, produto e Catálogo de Atendimento) com viewports **390 × 844** e **1440 × 900 px**. As rotas responderam HTTP 200. Foi usada instrumentação `web-vitals@4` em Chromium headless, contexto/cache isolado, movimento reduzido, latência emulada de 40 ms, download de 10 Mbps, upload de 5 Mbps e throttling de CPU 1,5×. A navegação aguardou `networkidle`, 1,2 s de estabilização, uma interação benigna e mais 1 s antes da leitura. No Catálogo, a interação foi digitar e limpar o campo de busca, sem submeter formulário. Uma navegação de desktop do Catálogo excedeu o timeout de `networkidle` e foi substituída por uma repetição válida; a tentativa incompleta não entrou na amostra final.
+
+### Resultados — mediana (faixa das três amostras)
+
+| Rota | Viewport | LCP (ms) | CLS | INP sintético (ms) |
+|---|---|---:|---:|---:|
+| Início | 390 × 844 | 2.116 (1.728–2.920) | 0,000034 (0,000034–0,000034) | 32 (24–40) |
+| Início | 1440 × 900 | 4.176 (1.512–4.468) | 0,000003 (0,000003–0,000003) | 24 (24–40) |
+| Categoria | 390 × 844 | 2.244 (1.668–3.892) | 0,000051 (0,000051–0,000051) | 24 (24–24) |
+| Categoria | 1440 × 900 | 1.768 (1.460–5.340) | 0,000005 (0,000005–0,000005) | 16 (16–16) |
+| Produto | 390 × 844 | 1.844 (1.656–16.764) | 0,000043 (0,000043–0,000043) | 24 (24–24) |
+| Produto | 1440 × 900 | 1.728 (1.664–6.136) | 0,000003 (0,000003–0,000003) | 16 (16–16) |
+| Catálogo | 390 × 844 | 5.276 (3.296–6.352) | 0,000168 (0,000168–0,000678) | 16 (16–24) |
+| Catálogo | 1440 × 900 | 5.744 (3.320–7.412) | 0,001116 (0,000195–0,001312) | 40 (24–48) |
+
+### Leitura e limites
+
+Pelos limites usuais de CWV, CLS (≤ 0,1) e os INPs sintéticos observados (16–48 ms; abaixo de 200 ms) ficaram em faixa boa nas amostras. Cinco das oito medianas de LCP ficaram abaixo de 2.500 ms. O Catálogo permaneceu acima desse limite em mobile e desktop (5.276/5.744 ms); a home desktop também excedeu (4.176 ms). Houve ampla variação entre repetições, incluindo um LCP de 16.764 ms no detalhe mobile e 6.136 ms no detalhe desktop.
+
+Em comparação descritiva com a rodada sintética anterior, as medianas de LCP caíram na home mobile (7.316 → 2.116 ms), categoria mobile (16.724 → 2.244 ms), detalhe mobile (4.952 → 1.844 ms), home desktop (10.240 → 4.176 ms), categoria desktop (2.320 → 1.768 ms) e detalhe desktop (2.076 → 1.728 ms). No Catálogo subiram (mobile 3.580 → 5.276 ms; desktop 3.404 → 5.744 ms). A medição anterior foi feita antes de um conjunto de otimizações de imagem, prioridade LCP, consultas e CSS; portanto, não se atribui causalidade isolada à redução de CSS. A interação diferente no Catálogo limita a comparação do INP; a variabilidade de rede e as faixas observadas limitam a comparação do LCP.
+
+Esta rodada é **laboratório sintético local**, não CrUX/RUM, não representa o percentil 75 de usuários reais e não substitui testes em dispositivos/rede de campo. O INP observado descreve somente as interações automatizadas selecionadas. Nenhum código da aplicação foi alterado nesta coleta.
