@@ -3591,3 +3591,16 @@ A primeira captura em página inteira do carrossel indicou diff de 3,506% enquan
 ### Limites e publicação
 
 A alteração é restrita às páginas que herdam a base da loja, incluindo cliente e carrinho; não altera os assets administrativos nem de impressão. A equivalência visual foi testada nas principais rotas públicas e estados selecionados, mas páginas de conta que exigem sessão real não foram homologadas visualmente. O commit foi enviado para `main`; isso não publica a mudança no site. O comportamento público e a transferência real do novo arquivo dependem de deploy e smoke test posterior.
+
+
+## 21/12/2026 — Correção do bloqueio de inicialização do deploy
+
+### Diagnóstico e correção
+
+Os deploys automáticos dos commits `a7cb966` e `955d0c3` tiveram build Docker concluído, mas não iniciaram a aplicação porque o `flask db upgrade` falhou ao avançar de `20261211_codigos_produto` para `20261217_campos_sinarm_cliente_arma`. Os logs do Render confirmaram a operação `UPDATE alembic_version ...` e o erro PostgreSQL `value too long for type character varying(32)`: o ID tinha 35 caracteres, acima do limite da coluna padrão do Alembic.
+
+O identificador foi reduzido para `20261217_sinarm_fields` (22 caracteres), preservando a revisão anterior e todas as operações `upgrade()`/`downgrade()` da migration. A falha registrada ocorreu ao atualizar a versão depois da execução da migration; no PostgreSQL, a execução transacional falha com o update, evitando deixar a revisão marcada parcialmente aplicada. Foi adicionado teste que verifica que todos os IDs de revisão do repositório cabem no limite de 32 caracteres. Nenhuma alteração manual ou destrutiva no banco de produção foi feita.
+
+### Estado da publicação
+
+O asset reduzido está disponível no domínio customizado em `/static/vendor/bootstrap/bootstrap-store.min.css` (HTTP 200; 80.042 bytes; SHA-256 `249b4f4287d2c94d7e68a5aa51cffeefe5f8471f03a2559db4ed3620b8802700`), e a home desse domínio o referencia. Porém `https://precificador-m4.onrender.com` ainda não referencia o asset, e o erro de migração impediu confirmar um deploy saudável do serviço Render. A correção precisa ser enviada, o auto deploy acompanhado e o smoke test repetido para confirmar a publicação completa.

@@ -1,12 +1,12 @@
 """Adiciona campos auxiliares para preenchimento SINARM.
 
-Revision ID: 20261217_campos_sinarm_cliente_arma
+Revision ID: 20261217_sinarm_fields
 Revises: 20261211_codigos_produto
 """
 from alembic import op
 import sqlalchemy as sa
 
-revision = "20261217_campos_sinarm_cliente_arma"
+revision = "20261217_sinarm_fields"
 down_revision = "20261211_codigos_produto"
 branch_labels = None
 depends_on = None
