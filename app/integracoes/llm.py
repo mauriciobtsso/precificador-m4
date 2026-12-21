@@ -5,6 +5,7 @@
 import requests
 import os
 import json
+from app.telemetry import timed_external_request
 
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.1-70b-versatile")
@@ -41,7 +42,9 @@ def call_llm_model(prompt: str, response_format="json_object"):
         "temperature": 0.3,
     }
 
-    resp = requests.post(GROQ_ENDPOINT, headers=headers, json=body, timeout=60)
+    resp = timed_external_request(
+        "llm.groq", "POST", GROQ_ENDPOINT, headers=headers, json=body, timeout=60
+    )
     if resp.status_code != 200:
         raise RuntimeError(f"Erro na chamada LLM: {resp.status_code} - {resp.text}")
 

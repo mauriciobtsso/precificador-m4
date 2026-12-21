@@ -7,6 +7,7 @@ from app import db
 from app.models import Cliente, Documento
 from app.vendas.models import Venda
 from app.services.storage import upload_file, delete_file  # helper para R2
+from app.telemetry import timed_external_request
 from werkzeug.utils import secure_filename
 
 clientes_bp = Blueprint("clientes", __name__, url_prefix="/clientes")
@@ -161,13 +162,14 @@ def excluir(cliente_id):
 @clientes_bp.route("/api/cep/<cep>", methods=["GET"])
 @login_required
 def api_cep(cep):
-    import requests
     cep = cep.replace("-", "").strip()
     if len(cep) != 8:
         return {"erro": "CEP inválido"}, 400
 
     try:
-        r = requests.get(f"https://viacep.com.br/ws/{cep}/json/")
+        r = timed_external_request(
+            "address.viacep", "GET", f"https://viacep.com.br/ws/{cep}/json/"
+        )
         if r.status_code == 200:
             dados = r.json()
             if "erro" in dados:
@@ -189,13 +191,14 @@ def api_cep(cep):
 @clientes_bp.route("/api/cnpj/<cnpj>", methods=["GET"])
 @login_required
 def api_cnpj(cnpj):
-    import requests
     cnpj = cnpj.replace(".", "").replace("-", "").replace("/", "").strip()
     if len(cnpj) != 14:
         return {"erro": "CNPJ inválido"}, 400
 
     try:
-        r = requests.get(f"https://receitaws.com.br/v1/cnpj/{cnpj}")
+        r = timed_external_request(
+            "company.receitaws", "GET", f"https://receitaws.com.br/v1/cnpj/{cnpj}"
+        )
         if r.status_code == 200:
             return r.json()
         return {"erro": "Falha ao consultar ReceitaWS"}, 500

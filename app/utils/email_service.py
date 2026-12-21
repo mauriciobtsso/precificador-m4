@@ -4,6 +4,7 @@ import logging
 from html import escape
 from flask import current_app
 from app.models import Configuracao
+from app.telemetry import timed_external_request
 
 
 def _moeda_brl(valor):
@@ -57,7 +58,9 @@ def enviar_email_brevo(destinatario_email, destinatario_nome, assunto, html_cont
     }
 
     try:
-        response = requests.post(url, json=payload, headers=headers, timeout=10)
+        response = timed_external_request(
+            "email.brevo", "POST", url, json=payload, headers=headers, timeout=10
+        )
         if response.status_code in [201, 200, 202]:
             logging.info(f"[BREVO] E-mail enviado com sucesso para {destinatario_email} via {sender_email}")
             return True

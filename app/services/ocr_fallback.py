@@ -14,6 +14,7 @@ import logging
 from typing import Dict, Any
 from pdf2image import convert_from_bytes
 from PIL import Image
+from app.telemetry import timed_external_request
 
 logger = logging.getLogger(__name__)
 
@@ -53,7 +54,10 @@ def extract_text_fallback(file_bytes: bytes, filename: str = "documento.pdf", la
             "OCREngine": 2,
         }
 
-        resp = requests.post(OCR_SPACE_URL, files=files, data=data, timeout=20)
+        resp = timed_external_request(
+            "ocr.ocr_space", "POST", OCR_SPACE_URL,
+            files=files, data=data, timeout=20,
+        )
         if resp.status_code != 200:
             return {"engine": "ocr.space", "texts": [], "error": f"HTTP {resp.status_code}"}
 

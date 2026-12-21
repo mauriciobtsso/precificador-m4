@@ -10,6 +10,7 @@ import logging
 import re
 import requests
 from datetime import datetime
+from app.telemetry import timed_external_request
 
 logger = logging.getLogger(__name__)
 
@@ -211,8 +212,8 @@ def interpretar_documento(texto_ocr: str) -> dict:
     # Requisição
     # ============================
     try:
-        r = requests.post(
-            "https://api.groq.com/openai/v1/chat/completions",
+        r = timed_external_request(
+            "llm.groq", "POST", "https://api.groq.com/openai/v1/chat/completions",
             headers=headers,
             json=payload,
             timeout=30

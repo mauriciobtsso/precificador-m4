@@ -11,6 +11,7 @@ import os
 import json
 import logging
 import requests
+from app.telemetry import timed_external_request
 from typing import List, Optional
 
 logger = logging.getLogger(__name__)
@@ -72,7 +73,9 @@ def _post_chat_completion(model: str, prompt: str) -> dict:
     }
 
     logger.info(f"[LLM_NF] Chamando modelo '{model}' (prompt chars: {len(prompt)})")
-    resp = requests.post(GROQ_ENDPOINT, headers=headers, json=body, timeout=120)
+    resp = timed_external_request(
+        "llm.groq", "POST", GROQ_ENDPOINT, headers=headers, json=body, timeout=120
+    )
 
     # Caso de sucesso (200)
     if resp.status_code == 200:

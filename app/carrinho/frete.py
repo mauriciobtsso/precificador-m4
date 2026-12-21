@@ -1,4 +1,5 @@
 import requests
+from app.telemetry import timed_external_request
 
 class MelhorEnvioService:
     def __init__(self, token, sandbox=False):
@@ -35,7 +36,10 @@ class MelhorEnvioService:
         }
 
         try:
-            response = requests.post(self.url, json=payload, headers=self.headers, timeout=10)
+            response = timed_external_request(
+                "shipping.melhor_envio", "POST", self.url,
+                json=payload, headers=self.headers, timeout=10,
+            )
             if response.status_code == 200:
                 return [s for s in response.json() if not s.get('error')]
             print(f"Melhor Envio HTTP {response.status_code}: {response.text[:200]}")

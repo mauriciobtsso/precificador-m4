@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request, send_from_directory, redirect, url_for, g
+from flask import Flask, jsonify, request, send_from_directory, redirect, url_for
 from jinja2.runtime import Undefined
 from sqlalchemy import inspect
 from config import Config
@@ -7,7 +7,6 @@ from datetime import datetime, timezone
 import json
 import os
 import logging
-import time
 from logging.handlers import RotatingFileHandler
 from flask_ckeditor import CKEditor
 from flask_compress import Compress
@@ -18,6 +17,7 @@ compress = Compress()
 
 # Importa extensões centralizadas
 from app.extensions import db, login_manager, migrate, csrf, limiter
+from app.telemetry import install_sql_telemetry, log_request_telemetry, start_request_telemetry
 from app.loja.routes import cache
 from app.produtos.configs import models as configs_models
 from app.utils.datetime import now_local
@@ -68,6 +68,18 @@ def configure_logging(app):
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+
+    # Estes hooks são registrados primeiro: a medição começa antes das extensões
+    # e seu after_request executa por último, depois de compressão e headers.
+    install_sql_telemetry()
+
+    @app.before_request
+    def mark_request_start():
+        start_request_telemetry()
+
+    @app.after_request
+    def emit_request_telemetry(response):
+        return log_request_telemetry(response, app.logger)
 
     # 🚀 ATIVAÇÃO DA COMPRESSÃO (Crítico para PageSpeed)
     # Brotli é preferido por navegadores compatíveis; gzip permanece como
@@ -228,15 +240,6 @@ def create_app():
     # 🚀 CONFIGURAÇÃO DE CACHE DE ATIVOS (SEO & PERFORMANCE)
     @app.after_request
     def add_header(response):
-        inicio = getattr(g, "_m4_request_started", None)
-        if inicio is not None:
-            duracao_ms = (time.perf_counter() - inicio) * 1000
-            limite_ms = float(os.getenv("M4_SLOW_REQUEST_MS", "1500"))
-            if duracao_ms >= limite_ms:
-                app.logger.warning(
-                    "[PERF] requisição lenta: método=%s caminho=%s status=%s duração_ms=%.1f",
-                    request.method, request.path, response.status_code, duracao_ms,
-                )
         # Cache de 1 ano para ativos estáticos (Imagens, Fontes, CSS, JS)
         # Resolve o problema de "Ciclos de cache ineficientes" do PageSpeed
         if request.path.startswith('/static/'):
@@ -249,10 +252,6 @@ def create_app():
         if request.endpoint == 'carrinho.sucesso':
             response.headers.setdefault('X-Robots-Tag', 'noindex, follow')
         return response
-
-    @app.before_request
-    def mark_request_start():
-        g._m4_request_started = time.perf_counter()
 
     # =========================================================
     # INICIALIZAÇÃO DO CACHE (Ajuste para Render)

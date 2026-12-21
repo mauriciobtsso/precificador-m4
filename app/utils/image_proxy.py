@@ -24,6 +24,7 @@ from urllib.parse import quote
 from pathlib import Path
 
 import requests
+from app.telemetry import timed_external_request
 from PIL import Image
 from flask import current_app, send_file, request
 from werkzeug.exceptions import BadRequest, NotFound
@@ -85,7 +86,7 @@ def _download_image_from_cdn(image_path: str) -> bytes:
     
     try:
         logger.info(f"[IMAGE_PROXY] Baixando imagem do CDN: {url}")
-        response = requests.get(url, timeout=10)
+        response = timed_external_request("image.cdn", "GET", url, timeout=10)
         
         if response.status_code == 404:
             logger.warning(f"[IMAGE_PROXY] Imagem não encontrada no CDN: {url}")
