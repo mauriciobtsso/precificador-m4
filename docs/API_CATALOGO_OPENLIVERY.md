@@ -44,6 +44,10 @@ A resposta tem a forma:
       "brand": "Marca",
       "price_brl": "249.90",
       "promotion_active": false,
+      "promotion_starts_at": null,
+      "promotion_ends_at": null,
+      "package_quantity": 50,
+      "package_unit": "unidades",
       "availability": "in_stock",
       "documentation_required": false,
       "image_url": "https://cdn.example/imagem.webp",
@@ -54,7 +58,7 @@ A resposta tem a forma:
 }
 ```
 
-`price_brl` é o preço atual calculado pelas regras da loja, retornado como texto decimal com duas casas. `promotion_active` informa se a regra de promoção existente está ativa no momento da consulta.
+`price_brl` é o preço atual calculado pelas regras da loja, retornado como texto decimal com duas casas. `promotion_active` informa se a regra de promoção existente está ativa no momento da consulta. `promotion_starts_at` e `promotion_ends_at` são datas ISO 8601 da validade cadastrada, quando houver. `package_quantity` e `package_unit` são metadados públicos opcionais da embalagem (por exemplo, 50 unidades); não representam estoque disponível e não expõem a quantidade exata em estoque. Esses campos podem ser preenchidos na ficha pública de especificações usando as chaves `package_quantity`/`package_unit`.
 
 ### Consultar detalhes
 

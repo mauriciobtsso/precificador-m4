@@ -25,7 +25,12 @@ def _criar_produto(tag, *, visivel=True, nome=None):
         margem=Decimal("20.00"),
         descricao_comercial="Resumo do produto",
         descricao_longa="<p>Detalhe útil</p><script>alert('nao retornar')</script>",
-        especificacoes_tecnicas={"cor": "preta", "material": "alumínio"},
+        especificacoes_tecnicas={
+            "cor": "preta",
+            "material": "alumínio",
+            "package_quantity": 50,
+            "package_unit": "unidades",
+        },
     )
     db.session.add(produto)
     db.session.commit()
@@ -83,6 +88,11 @@ def test_busca_autenticada_pagina_e_omite_campos_internos(client, monkeypatch):
     assert product["price_brl"] == "89.90"
     assert product["availability"] == "in_stock"
     assert product["documentation_required"] is True
+    assert product["promotion_active"] is False
+    assert product["promotion_starts_at"] is None
+    assert product["promotion_ends_at"] is None
+    assert product["package_quantity"] == 50
+    assert product["package_unit"] == "unidades"
     assert not {"preco_fornecedor", "custo_total", "lucro_liquido_real", "margem", "estoque_disponivel"}.intersection(product)
     assert resposta.headers["Cache-Control"] == "private, no-store"
     assert all(not db.session.is_modified(item) for item in produtos)
@@ -99,7 +109,9 @@ def test_detalhe_retorna_descricao_e_especificacoes_sem_html_ativo(client, monke
     data = resposta.get_json()["product"]
     assert data["slug"] == produto.slug
     assert data["description"] == "Resumo do produto\n\nDetalhe útil"
-    assert data["specifications"] == {"cor": "preta", "material": "alumínio"}
+    assert data["specifications"]["cor"] == "preta"
+    assert data["specifications"]["material"] == "alumínio"
+    assert data["package_quantity"] == 50
     assert "<p>" not in data["description"]
     assert "alert" not in data["description"]
     assert "estoque_disponivel" not in data

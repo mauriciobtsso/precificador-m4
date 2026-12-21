@@ -162,11 +162,30 @@ def _product_url(product: Produto) -> str | None:
     return url_for("loja.detalhe_produto", slug=product.slug, _external=True)
 
 
+def _iso_datetime(value) -> str | None:
+    return value.isoformat() if value else None
+
+
+def _package_fields(product: Produto) -> tuple[int | float | None, str | None]:
+    """Read optional public packaging metadata without exposing inventory counts."""
+    specifications = product.especificacoes_tecnicas or {}
+    if not isinstance(specifications, dict):
+        return None, None
+    quantity = specifications.get("package_quantity", specifications.get("quantidade_embalagem"))
+    unit = specifications.get("package_unit", specifications.get("unidade_embalagem"))
+    try:
+        quantity = int(quantity) if quantity is not None and int(quantity) == float(quantity) else float(quantity)
+    except (TypeError, ValueError):
+        quantity = None
+    return quantity, str(unit).strip() if unit else None
+
+
 def _serialize_product(product: Produto, *, detail: bool = False) -> dict:
     price, promotion_active = _current_public_price(product)
     stock = product.estoque_disponivel
     availability = "unknown" if stock is None else ("in_stock" if stock > 0 else "out_of_stock")
     image = _absolute_image_url(product.foto_url)
+    package_quantity, package_unit = _package_fields(product)
 
     result = {
         "id": product.id,
@@ -177,6 +196,10 @@ def _serialize_product(product: Produto, *, detail: bool = False) -> dict:
         "brand": product.marca_rel.nome if product.marca_rel else None,
         "price_brl": price,
         "promotion_active": promotion_active,
+        "promotion_starts_at": _iso_datetime(product.promo_data_inicio),
+        "promotion_ends_at": _iso_datetime(product.promo_data_fim),
+        "package_quantity": package_quantity,
+        "package_unit": package_unit,
         "availability": availability,
         "documentation_required": bool(product.requer_documentacao),
         "image_url": image,
