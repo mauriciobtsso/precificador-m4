@@ -3430,4 +3430,13 @@ Na validação inicial, o checkout não foi exercitado porque a sessão estava s
 
 ### Situação e limites
 
-As pendências identificadas de acessibilidade foram corrigidas e protegidas por testes. O fluxo funcional foi testado com gateway simulado; a integração com uma conta Pagar.me sandbox/produção e a confirmação por webhook real não foram exercitadas. Nenhum pedido ou cobrança real foi criado. A publicação (deploy) destas alterações não foi confirmada.
+As pendências identificadas de acessibilidade foram corrigidas e protegidas por testes. O fluxo funcional foi testado com gateway simulado; a integração com uma conta Pagar.me sandbox/produção e a confirmação por webhook real não foram exercitadas. Nenhum pedido ou cobrança real foi criado. Naquele momento, a publicação (deploy) ainda não havia sido confirmada; a verificação pública posterior está registrada na seção seguinte.
+
+
+## 21/12/2026 — Confirmação pública do deploy e smoke test P8.5
+
+O deploy foi confirmado funcionalmente pela versão pública em `https://loja.m4tatica.com.br`: o HTML servido contém as correções verificáveis do CEP acessível e do foco do menu, e as páginas testadas apresentam a geometria responsiva esperada. Não foi consultado o painel do provedor; a confirmação é baseada no comportamento público, não em um identificador de release.
+
+Foram abertas em Chromium a página inicial, categoria, detalhe de produto, Catálogo de Atendimento, login, carrinho, FAQ e checkout. As sete rotas públicas responderam HTTP 200; o checkout vazio respondeu HTTP 302 e redirecionou corretamente ao carrinho. Em viewports de 390 × 844 e 1440 × 900 px, `documentElement.scrollWidth` permaneceu igual à largura da viewport nas oito rotas. O Chromium não registrou exceções JavaScript nem falhas de requisição nas navegações. O menu mobile mostrou contorno de foco teclado de 3 px, e o campo CEP do detalhe apresentou label acessível e região de status. Trinta e seis URLs distintas de imagens do produto e do catálogo responderam como imagem HTTP 200; os ícones de pagamento também responderam HTTP 200.
+
+O endereço legado `/static/img/bg-auth.jpg` ainda retorna HTTP 404 quando solicitado diretamente, mas não está referenciado nas páginas verificadas, portanto não constitui um recurso 404 solicitado pelo site. O checkout permaneceu sem itens e não foi criado pedido ou pagamento; seu fluxo completo já havia sido validado em testes isolados com gateway simulado. Este smoke test não mediu LCP/CLS/INP nem substitui validação com usuários de tecnologia assistiva.
