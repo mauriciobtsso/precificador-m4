@@ -8,6 +8,7 @@ import json
 import os
 import logging
 from logging.handlers import RotatingFileHandler
+from flask.logging import default_handler
 from flask_ckeditor import CKEditor
 from flask_compress import Compress
 
@@ -53,6 +54,8 @@ def configure_logging(app):
     console_handler.setLevel(level)
     console_handler.setFormatter(formatter)
 
+    if default_handler in app.logger.handlers:
+        app.logger.removeHandler(default_handler)
     app.logger.setLevel(level)
     app.logger.addHandler(file_handler)
     app.logger.addHandler(console_handler)

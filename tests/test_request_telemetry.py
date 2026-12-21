@@ -2,6 +2,7 @@ import json
 import logging
 
 from flask import make_response, request
+from flask.logging import default_handler
 from sqlalchemy import text
 
 from app import db
@@ -15,6 +16,8 @@ from app.telemetry import (
 def test_request_telemetry_aggregates_sql_and_external_calls_without_sensitive_data(
     app, caplog, monkeypatch
 ):
+    assert default_handler not in app.logger.handlers
+
     class FakeResponse:
         status_code = 204
 
