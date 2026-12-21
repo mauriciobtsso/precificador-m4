@@ -3510,3 +3510,24 @@ A instrumentação de Chromium associou o candidato LCP da página de categoria 
 - `npm run lint:frontend` — aprovado, sem novos achados sobre o baseline; `py_compile` e `git diff --check` — aprovados.
 - O código desta otimização requer o deploy da aplicação para refletir-se no site público; não foram alegadas reduções numéricas de latência sem medição após a publicação.
 - Conforme autorização recorrente do usuário em 21/12/2026, as alterações e este registro serão commitados e enviados para `main`; o push não equivale a deploy.
+
+
+## 21/12/2026 — Auditoria de cobertura CSS e custo de scripts da loja
+
+### Escopo e medições
+
+Foi feita uma inspeção laboratorial em Chromium headless, viewport mobile de 390 × 844 px, nas páginas públicas de início, categoria e detalhe de produto, além de inspeção dos recursos JavaScript no detalhe. Esta amostra representa apenas as rotas/estados visitados e não é dado de campo (CrUX/RUM) nem substitui uma medição após deploy.
+
+- `bootstrap.min.css`: **232.911 bytes decodificados** em cada página e cerca de **33.205 bytes codificados** transferidos em acesso sem cache; regras usadas na renderização inicial: home **18.046 bytes (7,7%)**, categoria **22.676 bytes (9,7%)** e detalhe **21.165 bytes (9,1%)**.
+- `bootstrap-icons-loja.css`: **4.066 bytes**, com cobertura observada de **22,6%** na home, **24,5%** na categoria e **35,7%** no detalhe. O subconjunto já é pequeno e sua cobertura inicial não inclui todos os ícones/estados que podem surgir após interação.
+- `loja-card.css`: **3.247 bytes**, dos quais **2.825 (87,0%)** tiveram uso observado em cada rota. `m4-tokens.css` teve 99,8% observado; `p6-navigation.css`, 21,6%.
+- No detalhe, o bloco inline específico de galeria, zoom e frete contém **12.980 caracteres**. Os scripts externos globais (`bootstrap.bundle`, `cart-handler` e RUM, quando habilitado) já usam `defer`; GTM já é postergado para `load`/interação.
+- Um carregamento público medido no detalhe reportou `DOMContentLoaded` em 6.472 ms e `load` em 6.569 ms. Esses tempos incluem rede/servidor e variabilidade do ambiente, não isolam custo de JavaScript nem constituem comparação antes/depois; não se atribui esse atraso ao bloco inline.
+
+### Decisão técnica
+
+Não foi removido CSS do Bootstrap nem adiado/externalizado o JavaScript inline nesta rodada. A cobertura de regras da primeira renderização não captura com segurança dropdowns, modais, toast, offcanvas, estados dinâmicos, responsividade e interações da galeria. Uma poda baseada somente nestes percentuais poderia causar regressão visual/funcional. O Bootstrap também já é transferido comprimido; qualquer substituição por subconjunto requer cobertura de toda a loja e testes dos estados interativos em viewports desktop e mobile. O script da galeria liga eventos a elementos do DOM e altera estado acessível/visual; movê-lo ou adiá-lo sem teste de interação poderia introduzir janela sem resposta. Assim, esta etapa foi mantida como auditoria, sem alteração de código de produção.
+
+### Próximos passos
+
+A próxima intervenção deve primeiro ampliar a coleta de cobertura para páginas e estados completos da loja e mapear classes geradas dinamicamente; depois poderá ser avaliada uma folha Bootstrap reduzida com testes visuais/funcionais de navegação, busca, carrinho, toast, galeria/zoom e frete. Também será necessário distinguir tempos de servidor/rede da execução no navegador e repetir medições comparáveis após deploy. O push deste registro não implica deploy nem alteração pública da aplicação.
