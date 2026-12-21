@@ -2,6 +2,20 @@
 
 {% block title %}{{ categoria_ativa.nome }} | Produtos e modelos | M4 Tática{% endblock %}
 
+{% block critical_preloads %}
+    {% for produto in produtos[:3] %}
+        {% set imagem = produto.foto_url or produto.imagem_principal or produto.imagem_url or produto.foto %}
+        {% if imagem %}
+            {% set url_original = gerar_link(imagem) %}
+            {% set url_160 = imagem_otimizada(url_original, 160) %}
+            {% set url_280 = imagem_otimizada(url_original, 280) %}
+            <link rel="preload" as="image" href="{{ url_280 }}"
+                  imagesrcset="{{ url_160 }} 160w, {{ url_280 }} 280w"
+                  imagesizes="(max-width: 767px) 50vw, 280px" fetchpriority="high">
+        {% endif %}
+    {% endfor %}
+{% endblock %}
+
 {% block seo_meta %}
     {% set descricao_categoria = categoria_ativa.descricao or ('Encontre opções de ' ~ categoria_ativa.nome|lower ~ ' selecionadas pela M4 Tática, com informações claras para escolher com segurança.') %}
     <meta name="description" content="{{ descricao_categoria|striptags|trim|truncate(160, true, '…') }}">
@@ -170,6 +184,7 @@
             {% if produtos %}
             <div class="row row-cols-2 row-cols-md-3 g-3 g-lg-4">
                 {% for produto in produtos %}
+                    {% set imagem_prioritaria = loop.index0 < 3 %}
                     {% include 'loja/_card_produto.html' %}
                 {% endfor %}
             </div>

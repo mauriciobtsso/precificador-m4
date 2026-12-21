@@ -20,8 +20,6 @@
     <link rel="dns-prefetch" href="https://cdn.m4tatica.com.br">
 
     {# ── PRELOADS CRÍTICOS (LCP) ── #}
-    <link rel="preload" as="image" href="{{ url_for('static', filename='img/logo.webp') }}" fetchpriority="high">
-
     {% if request.endpoint == 'loja.index' and banners %}
         {% set banner_preload_original = gerar_link(banners[0].imagem_url) %}
         <link rel="preload" as="image"
@@ -29,6 +27,8 @@
               imagesrcset="{{ imagem_otimizada(banner_preload_original, 640) }} 640w, {{ imagem_otimizada(banner_preload_original, 1200) }} 1200w"
               imagesizes="100vw" fetchpriority="high">
     {% endif %}
+
+    {% block critical_preloads %}{% endblock %}
 
     <link rel="preload" href="{{ url_for('static', filename='vendor/bootstrap-icons/fonts/bootstrap-icons.woff2') }}" as="font" type="font/woff2" crossorigin>
 

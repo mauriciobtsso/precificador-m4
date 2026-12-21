@@ -40,7 +40,7 @@
                         alt="{{ nome_seo }} - M4 Tática"
                         title="{{ nome_seo }} na M4 Tática"
                         class="m4-product-img"
-                        loading="lazy"
+                        {% if imagem_prioritaria|default(false) %}loading="eager" fetchpriority="high"{% else %}loading="lazy"{% endif %}
                         decoding="async"
                         width="280"
                         height="280"

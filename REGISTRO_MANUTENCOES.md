@@ -3440,3 +3440,57 @@ O deploy foi confirmado funcionalmente pela versão pública em `https://loja.m4
 Foram abertas em Chromium a página inicial, categoria, detalhe de produto, Catálogo de Atendimento, login, carrinho, FAQ e checkout. As sete rotas públicas responderam HTTP 200; o checkout vazio respondeu HTTP 302 e redirecionou corretamente ao carrinho. Em viewports de 390 × 844 e 1440 × 900 px, `documentElement.scrollWidth` permaneceu igual à largura da viewport nas oito rotas. O Chromium não registrou exceções JavaScript nem falhas de requisição nas navegações. O menu mobile mostrou contorno de foco teclado de 3 px, e o campo CEP do detalhe apresentou label acessível e região de status. Trinta e seis URLs distintas de imagens do produto e do catálogo responderam como imagem HTTP 200; os ícones de pagamento também responderam HTTP 200.
 
 O endereço legado `/static/img/bg-auth.jpg` ainda retorna HTTP 404 quando solicitado diretamente, mas não está referenciado nas páginas verificadas, portanto não constitui um recurso 404 solicitado pelo site. O checkout permaneceu sem itens e não foi criado pedido ou pagamento; seu fluxo completo já havia sido validado em testes isolados com gateway simulado. Este smoke test não mediu LCP/CLS/INP nem substitui validação com usuários de tecnologia assistiva.
+
+## 21/12/2026 — Medições repetidas de CWV sintéticos da P8.5
+
+### Método
+
+- Coletadas **24 navegações** na versão pública, três repetições por combinação de rota e viewport: início, categoria de armas de fogo, detalhe de produto e Catálogo de Atendimento, em 390 × 844 e 1440 × 900 px. Todas responderam HTTP 200 e as 24 amostras produziram LCP, CLS e INP.
+- Cada repetição usou um novo contexto Chromium headless, com viewport e escala de dispositivo fixos, movimento reduzido e cache isolado/frio. A emulação foi mantida em 40 ms de latência, 10 Mbps de download, 5 Mbps de upload e throttling de CPU 1,5×. A navegação aguardou `networkidle`; houve uma pausa de estabilização e uma interação benigna antes da leitura final.
+- LCP, CLS e INP foram obtidos com a biblioteca oficial `web-vitals@4`, carregada temporariamente no Sandbox a partir de unpkg (HTTP 200); nenhuma dependência ou arquivo da aplicação foi alterado para medir. Para gerar uma interação observável, foi aberto/fechado o menu mobile, digitado e limpo texto de busca no desktop ou clicado o chip local “Todos” no Catálogo. Não foram enviados formulários nem alterados dados persistentes.
+
+### Resultados — mediana de três execuções (faixa observada)
+
+| Rota | Viewport | LCP (ms) | CLS | INP sintético (ms) |
+|---|---:|---:|---:|---:|
+| Início | 390 × 844 | 7.316 (5.484–13.112) | 0,000 (0,000–0,000) | 40 (32–40) |
+| Categoria | 390 × 844 | 16.724 (15.712–16.796) | 0,000 (0,000–0,000) | 24 (24–24) |
+| Produto | 390 × 844 | 4.952 (1.636–6.588) | 0,000 (0,000–0,000) | 24 (24–24) |
+| Catálogo | 390 × 844 | 3.580 (3.248–5.940) | 0,001 (0,000–0,001) | 8 (8–8) |
+| Início | 1440 × 900 | 10.240 (4.916–17.068) | 0,000 (0,000–0,000) | 40 (32–40) |
+| Categoria | 1440 × 900 | 2.320 (1.620–7.608) | 0,000 (0,000–0,000) | 16 (16–16) |
+| Produto | 1440 × 900 | 2.076 (1.916–11.232) | 0,000 (0,000–0,000) | 16 (16–16) |
+| Catálogo | 1440 × 900 | 3.404 (3.268–4.952) | 0,000 (0,000–0,001) | 8 (8–8) |
+
+### Interpretação e limites
+
+O CLS sintético ficou entre 0 e 0,001 em todas as amostras. Pela referência de campo do Core Web Vitals, LCP acima de 2.500 ms não atinge o limite “bom”: a mediana da categoria mobile foi 16.724 ms; início mobile, 7.316 ms; detalhe mobile, 4.952 ms; início desktop, 10.240 ms; e Catálogo mobile/desktop, 3.580/3.404 ms. A categoria desktop (2.320 ms) e o detalhe desktop (2.076 ms) ficaram abaixo do limite na mediana, mas tiveram execuções individuais muito mais lentas, mostrando variação relevante. Os INPs observados (8–40 ms) descrevem somente as interações automatizadas escolhidas.
+
+Estas são **medições sintéticas locais de laboratório**, não percentis de usuários reais nem CrUX/field data. O INP oficial de campo é avaliado no percentil 75 de visitas elegíveis; uma interação automatizada por carregamento não o substitui. O navegador headless, a máquina do Sandbox, a rede pública e a baixa amostragem (n=3 por célula) também limitam generalização, e as faixas largas indicam variabilidade. Portanto, os resultados servem como sinal para priorizar investigação de LCP — especialmente categoria e início — e não como prova isolada de desempenho em produção para todos os usuários.
+
+### Resultado e situação
+
+Coleta completada sem erros de navegação ou valores ausentes nas 24 amostras. Nenhuma alteração de código da loja foi feita nesta etapa. O registro foi atualizado localmente; **não foi feito commit nem push**, pois não havia autorização específica para publicar estas novas medições.
+
+
+## 21/12/2026 — Otimização da prioridade de imagens LCP
+
+### Diagnóstico
+
+A instrumentação de Chromium associou o candidato LCP da página de categoria à imagem do primeiro card de produto. O card compartilhado marcava todas as imagens como `loading="lazy"`, inclusive a primeira imagem visível no início da listagem. Na página inicial, a imagem do banner já usa preload responsivo de alta prioridade; entretanto, o template-base também fazia preload global do logo com `fetchpriority="high"`, competindo desnecessariamente com o conteúdo principal em todas as rotas. As navegações de diagnóstico tiveram variação de TTFB/rede, portanto não são usadas como comparação antes/depois.
+
+### Alterações
+
+- Criado o bloco Jinja `critical_preloads` no `<head>` para que páginas possam anunciar recursos LCP específicos.
+- A categoria agora emite preloads responsivos para até as três primeiras imagens, usando as mesmas larguras 160/280 px e `sizes` do `srcset` dos cards.
+- As imagens dos três primeiros cards da categoria recebem `loading="eager"` e `fetchpriority="high"`; as demais continuam lazy, preservando carregamento sob demanda.
+- Removido o preload global de alta prioridade do logo. O logo continua no HTML e será solicitado normalmente; o preload responsivo já existente do banner da página inicial foi mantido.
+- Adicionados testes de regressão para o bloco de preload, os candidatos iniciais, a prioridade condicional e a ausência do preload global do logo.
+
+### Validação e limites
+
+- `python3 -m pytest -q tests/test_pagespeed_regressions.py` — **68 aprovados**, com o aviso conhecido do Flask-Limiter em armazenamento de teste em memória.
+- Parsing Jinja de `base.html`, `categoria.html` e `_card_produto.html` — aprovado.
+- `git diff --check` — aprovado.
+- O código ainda não foi implantado. A nova medição de LCP em página pública só pode ser comparada depois do deploy; não foi alegada melhoria numérica antes dessa etapa.
+- O usuário autorizou commit e push em 21/12/2026; a publicação desta implementação na branch `main` está incluída nesta entrega. O envio ao GitHub não executa, por si só, o deploy do provedor; a comparação pública de LCP dependerá da implantação.

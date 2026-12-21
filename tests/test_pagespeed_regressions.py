@@ -73,8 +73,27 @@ def test_store_templates_do_not_emit_broken_image_proxy_urls():
     templates = "\n".join(path.read_text(encoding="utf-8") for path in LOJA_TEMPLATES.glob("*.html"))
     assert "wsrv.nl" not in templates
     assert "logo-social.png" not in templates
-    assert "srcset=\"{{ url_card_mobile }} 160w, {{ url_card }} 280w\"" in templates
-    assert 'loading="eager" fetchpriority="high"' not in (LOJA_TEMPLATES / "_card_produto.html").read_text(encoding="utf-8")
+    assert 'srcset="{{ url_card_mobile }} 160w, {{ url_card }} 280w"' in templates
+    card = (LOJA_TEMPLATES / "_card_produto.html").read_text(encoding="utf-8")
+    assert 'loading="eager" fetchpriority="high"' in card
+    assert 'loading="lazy"' in card
+
+
+def test_category_preloads_and_prioritizes_only_the_first_product_row_images():
+    category = (LOJA_TEMPLATES / "categoria.html").read_text(encoding="utf-8")
+    base = (LOJA_TEMPLATES / "base.html").read_text(encoding="utf-8")
+    assert "{% block critical_preloads %}" in base
+    assert "{% block critical_preloads %}" in category
+    assert "for produto in produtos[:3]" in category
+    assert 'imagesrcset="{{ url_160 }} 160w, {{ url_280 }} 280w"' in category
+    assert 'imagesizes="(max-width: 767px) 50vw, 280px" fetchpriority="high"' in category
+    assert "imagem_prioritaria = loop.index0 < 3" in category
+
+
+def test_store_does_not_preload_logo_as_a_high_priority_image_on_every_route():
+    base = (LOJA_TEMPLATES / "base.html").read_text(encoding="utf-8")
+    assert 'as="image" href="{{ url_for(\'static\', filename=\'img/logo.webp\') }}" fetchpriority="high"' not in base
+    assert "banner_preload_original" in base
 
 
 def test_store_login_uses_no_missing_auth_background_asset():
