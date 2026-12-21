@@ -3632,3 +3632,45 @@ Pelos limites usuais de CWV, CLS (≤ 0,1) e os INPs sintéticos observados (16�
 Em comparação descritiva com a rodada sintética anterior, as medianas de LCP caíram na home mobile (7.316 → 2.116 ms), categoria mobile (16.724 → 2.244 ms), detalhe mobile (4.952 → 1.844 ms), home desktop (10.240 → 4.176 ms), categoria desktop (2.320 → 1.768 ms) e detalhe desktop (2.076 → 1.728 ms). No Catálogo subiram (mobile 3.580 → 5.276 ms; desktop 3.404 → 5.744 ms). A medição anterior foi feita antes de um conjunto de otimizações de imagem, prioridade LCP, consultas e CSS; portanto, não se atribui causalidade isolada à redução de CSS. A interação diferente no Catálogo limita a comparação do INP; a variabilidade de rede e as faixas observadas limitam a comparação do LCP.
 
 Esta rodada é **laboratório sintético local**, não CrUX/RUM, não representa o percentil 75 de usuários reais e não substitui testes em dispositivos/rede de campo. O INP observado descreve somente as interações automatizadas selecionadas. Nenhum código da aplicação foi alterado nesta coleta.
+
+
+## 21/12/2026 — Investigação causal de LCP no Catálogo de Atendimento
+
+### Método e escopo
+
+Foram realizadas 12 navegações públicas via Chromium/CDP: Catálogo mobile e desktop, home desktop e detalhe mobile, três repetições por combinação. O perfil emulado foi 40 ms de latência, 10 Mbps de download, 5 Mbps de upload e CPU 1,5×; todas as rotas retornaram HTTP 200. A decomposição separa TTFB do documento, atraso até iniciar a imagem LCP, duração do recurso e atraso entre o fim do recurso e a pintura LCP. Uma segunda coleta focada em seis navegações do Catálogo confirmou o comportamento intermitente e capturou estilos ancestrais e screenshots temporais.
+
+### Decomposição causal — medianas das três amostras (ms)
+
+| Rota | Viewport | LCP | TTFB do documento | Atraso até iniciar recurso LCP | Duração do recurso LCP | Atraso de renderização pós-recurso |
+|---|---|---:|---:|---:|---:|---:|
+| Catálogo | 390 × 844 | 3.748 | 3.362 | 36 | 58 | 167 |
+| Catálogo | 1440 × 900 | 6.964 | 3.836 | 95 | 54 | 2.979 |
+| Home | 1440 × 900 | 5.936 | 5.288 | 21 | 87 | 296 |
+| Detalhe de produto | 390 × 844 | 2.016 | 1.443 | 21 | 73 | 487 |
+
+As medianas dos componentes são calculadas separadamente e, por isso, não necessariamente somam a mediana do LCP. No Catálogo desktop houve forte dispersão entre as três amostras: atraso pós-recurso de 2.979 ms, 4.120 ms e 156 ms.
+
+### Elementos LCP e downloads
+
+No Catálogo mobile/desktop, o candidato LCP foi a foto do primeiro destaque, Pistola Taurus TX38TPC, servida por `/catalogo/image-proxy/...jpg?w=280&q=82`. O `<img>` está eager, mas com prioridade `auto`; os três primeiros cards SSR são eager e os demais lazy. A imagem tem aproximadamente 3,7 KB codificados e iniciou normalmente 35–203 ms após a resposta do documento, terminando em 51–54 ms na maioria das amostras; uma repetição mobile teve duração de 1.309 ms.
+
+Na home desktop, o LCP foi o banner `fire-eagle-dark300-m4tatica.webp?w=1200&q=82`, eager/high; o atraso de início ficou em 19–26 ms e a duração em 82–1.724 ms. No detalhe mobile, foi a imagem principal `...jpg?w=800&q=82`, eager/high, com cerca de 27 KB codificados, atraso de início de 20–44 ms e duração de 65–74 ms. Nessas duas rotas, o TTFB do documento é maior que os intervalos de descoberta da imagem.
+
+### Causa comprovada do LCP alto no Catálogo desktop
+
+Em duas das três amostras desktop lentas, a imagem LCP já havia terminado de baixar, mas a folha de estilos `/static/vendor/bootstrap-icons/bootstrap-icons-loja.css`, incluída em `app/catalogo/templates/catalogo/base.html:18` como `<link rel="stylesheet">` no `<head>`, continuava pendente. O link não possui carregamento diferido nem atributo `media`, portanto é render-blocking. A folha contém somente definições/subconjunto de ícones Bootstrap e `@font-face` com `font-display: swap`; não fornece o estilo essencial da imagem ou dos cards.
+
+Na primeira amostra, o CSS iniciou em 3.854 ms e terminou em 6.865 ms (transferência comprimida de 1.320 bytes); o LCP ocorreu em 6.964 ms, cerca de 99 ms depois. Na segunda, o CSS iniciou em 4.273 ms e terminou em 8.815 ms; a foto LCP já terminara em 4.788 ms, e o LCP ocorreu em 8.908 ms, cerca de 93 ms após o CSS. A correlação temporal confirma que a espera da folha bloqueadora explica o atraso de renderização de aproximadamente 3–4 s, não o tamanho da imagem. Na amostra rápida, em que o CSS não figurou entre os recursos lentos, o atraso de renderização foi 156 ms.
+
+A inspeção temporal não mostrou `opacity`, `visibility`, `animation`, `transform` ou overlay ocultando os ancestrais do card; os cards já estavam visíveis nos screenshots em DOMContentLoaded. O observador de long tasks não encontrou bloqueio recorrente de JavaScript (uma tarefa de 55 ms em três navegações). Esses dados são coerentes com a folha de estilos bloqueadora como causa principal da diferença intermitente de pintura.
+
+### TTFB e limites de atribuição
+
+O TTFB/serverWait elevado atravessa as quatro combinações investigadas: medianas de 3.362 ms no Catálogo mobile, 3.836 ms no Catálogo desktop, 5.288 ms na home desktop e 1.443 ms no detalhe mobile. Assim, o download da imagem não explica a demora antes da resposta HTML. O serviço Render consultado estava no plano Free, região Oregon, com uma instância; o deploy `dep-dckmi8m0tbcc73e2fc90` ficou live às 18:01:24Z e as coletas diagnósticas ocorreram depois, entre 18:07Z e 18:14Z. Não foi possível confirmar cold start: os logs pesquisáveis não expuseram request logs e as métricas HTTP vieram vazias. As páginas públicas passam por Cloudflare e o HTML foi observado como `DYNAMIC`; os dados disponíveis não isolam espera de CDN, origem/worker Flask, banco ou cache de estáticos.
+
+A rota SSR do Catálogo executa consultas de calibres, destaques, lançamentos e promoções (`app/catalogo/routes.py:242–320`), que merecem medição de tempo individual, mas não há profiling SQL que prove contribuição específica. Como home e detalhe também têm TTFB alto, não se atribui o problema do documento somente às consultas do Catálogo.
+
+### Situação e próxima etapa recomendada
+
+Nenhum código da aplicação foi alterado nesta investigação. A menor correção a validar é retirar `bootstrap-icons-loja.css` do caminho crítico de pintura (por exemplo, carregamento não bloqueante ou CSS mínimo inline para os poucos ícones visíveis), preservando fallback sem JavaScript; depois, repetir pelo menos seis amostras desktop/mobile e comparar a decomposição. Em paralelo, instrumentar tempos de resposta Flask/SQL e verificar cache de estáticos antes de atribuir a causa interna do TTFB. Não foi aplicada correção nem deploy nesta etapa.
