@@ -3671,6 +3671,14 @@ O TTFB/serverWait elevado atravessa as quatro combinações investigadas: median
 
 A rota SSR do Catálogo executa consultas de calibres, destaques, lançamentos e promoções (`app/catalogo/routes.py:242–320`), que merecem medição de tempo individual, mas não há profiling SQL que prove contribuição específica. Como home e detalhe também têm TTFB alto, não se atribui o problema do documento somente às consultas do Catálogo.
 
-### Situação e próxima etapa recomendada
+### Situação ao fim da investigação
 
-Nenhum código da aplicação foi alterado nesta investigação. A menor correção a validar é retirar `bootstrap-icons-loja.css` do caminho crítico de pintura (por exemplo, carregamento não bloqueante ou CSS mínimo inline para os poucos ícones visíveis), preservando fallback sem JavaScript; depois, repetir pelo menos seis amostras desktop/mobile e comparar a decomposição. Em paralelo, instrumentar tempos de resposta Flask/SQL e verificar cache de estáticos antes de atribuir a causa interna do TTFB. Não foi aplicada correção nem deploy nesta etapa.
+Ao fim da investigação, ainda não havia alteração de código. A recomendação foi remover `bootstrap-icons-loja.css` do caminho crítico de pintura, preservando fallback sem JavaScript, e repetir medições desktop/mobile. Essa correção foi aplicada na etapa seguinte; a investigação de TTFB Flask/SQL e cache permanece separada, sem atribuição causal adicional.
+
+### Correção aplicada: carregamento não bloqueante dos ícones
+
+Em `app/catalogo/templates/catalogo/base.html`, o link de `bootstrap-icons-loja.css` no `<head>` foi convertido de stylesheet render-blocking para `rel="preload"`/`as="style"`, com prioridade baixa e promoção a `rel="stylesheet"` após o download. O documento mantém um link stylesheet dentro de `<noscript>` para usuários sem JavaScript. A CSP vigente permite o handler inline usado pelo padrão; a folha reduzida contém ícones e fonte com `font-display: swap`, não estilos críticos dos cards ou da imagem LCP.
+
+Foi ampliado `tests/test_pagespeed_regressions.py` para exigir preload de baixa prioridade, promoção após o carregamento e fallback sem JavaScript, prevenindo regressão para um stylesheet bloqueante. Validação local: `pytest -q tests/test_pagespeed_regressions.py` — 68 testes passaram; `pytest -q` — 224 testes passaram; `git diff --check` passou sem erros. A suíte completa apresentou um aviso já existente do Flask-Limiter sobre armazenamento em memória no contexto de teste.
+
+No momento deste registro, a alteração ainda não havia sido publicada; deploy, smoke test público e nova amostragem LCP desktop/mobile ficam pendentes para confirmar o efeito real após o push. A medição não deve ser considerada concluída com base apenas nos testes locais.

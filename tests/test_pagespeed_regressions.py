@@ -726,6 +726,16 @@ def test_catalog_uses_light_assets_and_legacy_lazy_loading():
     index = (ROOT / "app/catalogo/templates/catalogo/index.html").read_text(encoding="utf-8")
     routes = (ROOT / "app/catalogo/routes.py").read_text(encoding="utf-8")
     assert "bootstrap-icons-loja.css" in base
+    icon_preload = next(
+        line for line in base.splitlines()
+        if "bootstrap-icons-loja.css" in line and 'rel="preload"' in line
+    )
+    assert 'as="style"' in icon_preload
+    assert 'fetchpriority="low"' in icon_preload
+    assert "this.rel='stylesheet'" in icon_preload
+    icon_noscript = base.split("<noscript>", 1)[1].split("</noscript>", 1)[0]
+    assert 'rel="stylesheet"' in icon_noscript
+    assert "bootstrap-icons-loja.css" in icon_noscript
     assert "bootstrap-icons.css'" not in base
     assert "catalogo-lazy-img" in index
     assert "carregarImagensProximas" in index
