@@ -3531,3 +3531,33 @@ Não foi removido CSS do Bootstrap nem adiado/externalizado o JavaScript inline 
 ### Próximos passos
 
 A próxima intervenção deve primeiro ampliar a coleta de cobertura para páginas e estados completos da loja e mapear classes geradas dinamicamente; depois poderá ser avaliada uma folha Bootstrap reduzida com testes visuais/funcionais de navegação, busca, carrinho, toast, galeria/zoom e frete. Também será necessário distinguir tempos de servidor/rede da execução no navegador e repetir medições comparáveis após deploy. O push deste registro não implica deploy nem alteração pública da aplicação.
+
+
+## 21/12/2026 — Cobertura CSS ampliada por viewport e estados interativos
+
+### Método e escopo
+
+A coleta foi repetida em Chromium headless nas rotas públicas de início, `/categoria/armas-de-fogo` e detalhe do produto Taurus TX38TPC, em mobile **390 × 844 px** e desktop **1440 × 1000 px**. As seis navegações retornaram HTTP 200. Em cada amostra, a página foi percorrida até o fim para ativar conteúdo abaixo da dobra e regras responsivas; a coleta de regras usadas acumulou a renderização e as interações executadas. As porcentagens abaixo são bytes/ranges de regras CSS usados pelo Chromium nessas amostras, não proporção universal de seletores nem cobertura completa do site.
+
+### Interações cobertas
+
+- Início/categoria/detalhe: menu mobile abre e fecha, busca recebe foco e consulta `taurus` para ativar sugestões; a página é percorrida verticalmente.
+- Categoria: controle de ordenação recebe foco; o offcanvas de filtros foi aberto e fechado, com confirmação do estado Bootstrap `.show` por evento DOM. O clique de ponteiro automatizado teve timeout, portanto não se usa esse ensaio como comprovação de acionamento físico por toque.
+- Detalhe: troca de miniatura; abertura do lightbox, atalhos `+` e `ArrowRight`, e fechamento por `Escape`; modal de parcelas aberto/fechado no desktop; CEP inválido (`123`) mostra a mensagem de validação sem fazer chamada de cálculo.
+- Desktop: hover no menu de navegação. Não foram acionados favoritos, carrinho, compra, checkout ou gravações de dados.
+
+O modal de parcelas não foi confirmado no viewport mobile e foi excluído como estado mobile coberto. O estado inválido de frete foi confirmado no mobile via evento DOM, e no desktop por interação do navegador. Não houve erros JavaScript de página nos cenários concluídos.
+
+### Cobertura observada do Bootstrap global
+
+| Rota | Mobile 390 × 844 | Desktop 1440 × 1000 |
+|---|---:|---:|
+| Início | 21.466 / 232.911 bytes (**9,2%**) | 22.881 / 232.911 (**9,8%**) |
+| Categoria | 26.252 / 232.911 (**11,3%**) | 27.072 / 232.911 (**11,6%**) |
+| Detalhe | 27.531 / 232.911 (**11,8%**) | 29.729 / 232.911 (**12,8%**) |
+
+As folhas específicas também tiveram cobertura abaixo do total em vários estados. `loja-card.css` ficou entre **85,3% e 87,0%**; `m4-tokens.css`, em **99,8%**; e `p6-navigation.css`, em **21,6%**. A folha reduzida `bootstrap-icons-loja.css` ficou entre **21,7% e 42,5%**, dependendo da rota e viewport. CSS inline da home teve **47,4%–58,1%**; na categoria, **55,5%–58,0%**; e no detalhe, **55,5%–68,3%**. Essas diferenças reforçam que a cobertura varia com layout e estado.
+
+### Conclusão e próximo passo
+
+A cobertura interativa do Bootstrap aumentou de **7,7%–9,7%** na amostra de renderização inicial para **9,2%–12,8%** após rolagem e interações testadas. Ainda não é seguro remover regras: a amostra cobre somente três páginas, não todos os templates públicos, breakpoints, estados de autenticação, promoções, notificações, menus, carrinho e combinações de filtros. Não houve alteração de código de produção. Antes de qualquer poda, deve-se mapear classes dinâmicas nos templates/JavaScript, ampliar a amostra a todos os tipos de página e adicionar comparação visual/funcional; manter o CSS atual é a decisão de menor risco nesta rodada.
