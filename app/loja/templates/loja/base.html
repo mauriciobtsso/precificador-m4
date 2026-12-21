@@ -184,6 +184,12 @@
         .dropdown-item { font-size: 13px; font-weight: 600; padding: 10px 25px; transition: .2s; }
         .dropdown-item:hover { background-color: var(--m4-gray-bg); color: var(--m4-gold-text); transform: translateX(5px); }
 
+        .navbar-main .mobile-menu-toggle:focus-visible {
+            outline: 3px solid var(--m4-gold);
+            outline-offset: 4px;
+            box-shadow: 0 0 0 6px rgba(255, 255, 255, .35);
+        }
+
         .btn-orange { background-color: var(--m4-orange); color: #fff; border: none; transition: .3s; font-weight: 700; }
         .btn-orange:hover { background-color: #e65c00; color: #fff; transform: translateY(-2px); }
 
@@ -289,7 +295,7 @@
                 
                 <div class="d-flex align-items-center">
                     <!-- Botão Hamburger (Mobile) -->
-                    <button class="btn btn-link text-white d-lg-none p-0 me-3 border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMobileMenu" aria-controls="navMobileMenu" aria-expanded="false" aria-label="Abrir Menu">
+                    <button class="btn btn-link text-white d-lg-none p-0 me-3 border-0 mobile-menu-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#navMobileMenu" aria-controls="navMobileMenu" aria-expanded="false" aria-label="Abrir Menu">
                         <i class="bi bi-list fs-1"></i>
                     </button>
 

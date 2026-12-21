@@ -3411,4 +3411,23 @@ A matriz permanece **parcial; P8.5 não está encerrada**. Login de administraç
 
 As correções foram commitadas em `0ae48bf` (`fix: corrigir overflow e recursos 404 na loja`) e enviadas para `origin/main`. Nenhum deploy foi confirmado, portanto a versão pública pode continuar exibindo os problemas até a implantação. Depois do deploy, é necessário repetir o smoke test visual e confirmar que login e miniaturas deixaram de solicitar os recursos 404.
 
-A P8.5 continua parcial. O checkout não foi exercitado porque a sessão estava sem itens e não foi criada uma transação artificial. Permanecem os achados de acessibilidade do input de CEP sem nome acessível e do foco visual do botão “Abrir Menu”. LCP/CLS/INP ainda exigem medição repetida sob condições controladas.
+Na validação inicial, o checkout não foi exercitado porque a sessão estava sem itens e não foi criada uma transação artificial; também foram identificados o CEP de simulação sem nome acessível e a falta de foco visual no botão “Abrir Menu”. O teste do checkout e as correções desses itens estão registrados na seção seguinte. LCP/CLS/INP ainda exigem medição repetida sob condições controladas.
+
+
+## 18/12/2026 — Checkout e acessibilidade pendente da P8.5
+
+### Alterações
+
+- O CEP da simulação de frete no detalhe do produto recebeu um `<label>` visualmente oculto, `autocomplete="postal-code"` e região de status `aria-live="polite"` para anunciar o resultado aos leitores de tela.
+- O botão de menu mobile recebeu foco de teclado explícito com contorno dourado e contraste ao redor, visível em `:focus-visible` sem alterar a aparência em repouso.
+- Foram adicionados testes de regressão para o nome acessível do CEP, anúncio do resultado, foco do menu e comportamento do checkout com carrinho vazio.
+
+### Verificações
+
+- `python3 -m pytest -q` — **215 aprovados**. A integração de checkout percorre a página, valida dados e cotação assinada, cria o pedido, valida o QR PIX e a tela de sucesso, e confirma a limpeza do carrinho usando banco SQLite de teste e gateway simulado. A recusa de cartão também é testada no servidor; não foi enviada cobrança ao Pagar.me nem criado pagamento real.
+- `npm run lint:frontend` — aprovado, sem aumento sobre o baseline: DjLint 307, ESLint 40 e semântica 143.
+- `git diff --check` — aprovado.
+
+### Situação e limites
+
+As pendências identificadas de acessibilidade foram corrigidas e protegidas por testes. O fluxo funcional foi testado com gateway simulado; a integração com uma conta Pagar.me sandbox/produção e a confirmação por webhook real não foram exercitadas. Nenhum pedido ou cobrança real foi criado. A publicação (deploy) destas alterações não foi confirmada.

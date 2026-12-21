@@ -218,6 +218,12 @@ def test_checkout_recusa_cartao_no_servidor(client, app):
         assert Pedido.query.filter_by(forma_pagamento="credit_card").count() == 0
 
 
+def test_checkout_sem_itens_redireciona_para_o_carrinho(client):
+    response = client.get("/carrinho/checkout")
+    assert response.status_code == 302
+    assert response.headers["Location"].endswith("/carrinho/")
+
+
 def test_checkout_pix_persiste_snapshot_qr_e_limpa_carrinho(client, app, monkeypatch):
     with app.app_context():
         produto = Produto(codigo="PX-" + uuid4().hex[:12], nome="Produto PIX", preco_a_vista=Decimal("10.00"), visivel_loja=True)

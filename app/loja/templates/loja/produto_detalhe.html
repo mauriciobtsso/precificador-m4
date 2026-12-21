@@ -460,10 +460,11 @@
                 <div class="frete-box">
                     <h6><i class="bi bi-truck me-2"></i>Simular Frete</h6>
                     <div class="input-group input-group-sm mt-2">
-                        <input type="text" id="cep_detalhe" class="form-control" placeholder="00000-000" maxlength="9" inputmode="numeric">
+                        <label class="visually-hidden" for="cep_detalhe">CEP para simular o frete</label>
+                        <input type="text" id="cep_detalhe" class="form-control" placeholder="00000-000" maxlength="9" inputmode="numeric" autocomplete="postal-code">
                         <button class="btn btn-dark fw-bold px-3" type="button" id="btnSimularFrete">Calcular</button>
                     </div>
-                    <div id="resultado_frete_detalhe" class="mt-2"></div>
+                    <div id="resultado_frete_detalhe" class="mt-2" role="status" aria-live="polite" aria-atomic="true"></div>
                 </div>
                 {# ============================= #}
 

@@ -423,6 +423,21 @@ def test_checkout_form_has_associated_labels_and_payment_tab_states():
     assert 'aria-labelledby="frete_opcoes_label"' in checkout
 
 
+def test_product_detail_shipping_cep_has_accessible_name_and_announced_result():
+    detail = (ROOT / "app/loja/templates/loja/produto_detalhe.html").read_text(encoding="utf-8")
+    assert 'for="cep_detalhe"' in detail
+    assert 'id="cep_detalhe"' in detail
+    assert 'autocomplete="postal-code"' in detail
+    assert 'id="resultado_frete_detalhe" class="mt-2" role="status" aria-live="polite"' in detail
+
+
+def test_mobile_menu_button_has_visible_keyboard_focus():
+    base = (ROOT / "app/loja/templates/loja/base.html").read_text(encoding="utf-8")
+    assert 'aria-label="Abrir Menu"' in base
+    assert 'mobile-menu-toggle:focus-visible' in base
+    assert 'outline: 3px solid var(--m4-gold)' in base
+
+
 def test_store_bootstrap_components_expose_focus_and_aria_relationships():
     base = (ROOT / "app/loja/templates/loja/base.html").read_text(encoding="utf-8")
     documents = (ROOT / "app/loja/templates/loja/cliente/documentos.html").read_text(encoding="utf-8")
