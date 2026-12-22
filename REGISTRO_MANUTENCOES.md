@@ -3907,3 +3907,14 @@ Smoke tests locais: GET `/login` HTTP 200; login autorizado `admin/admin` respon
 ### Isolamento e limites
 
 Não foram feitas migrações do banco, alterações de código, DNS, Caddy, Cloudflare/Tunnel, rota pública ou cutover; nenhum tráfego foi direcionado à VM. Homologação, canário e a arquitetura do Inteligência CNPJ permaneceram intactos. Nenhum documento ou objeto real de cliente foi acessado.
+
+
+## 22/12/2026 — Backup local recorrente da base de produção
+
+Auditoria somente de leitura confirmou que `precificador_m4_prod` e sua role dedicada pertencem ao cluster PostgreSQL `16/m4homol` (porta 5433), separados dos bancos/roles de homologação e canário. O cluster `16/main` na porta 5432 permaneceu intacto. O firewall está ativo com política de entrada padrão deny, liberando SSH e a interface Tailscale; a aplicação de produção continua escutando somente em `127.0.0.1:18082`.
+
+Como não havia rotina recorrente da M4, foi criado o backup diário local da base de produção. O script `/usr/local/sbin/backup-precificador-m4-prod` lê o env DB protegido em memória, valida host/porta/banco/role esperados, gera dump PostgreSQL custom compactado, valida a estrutura com `pg_restore --list`, grava por rename atômico e remove arquivos com mais de 14 dias. O serviço one-shot systemd roda isolado com hardening e o timer `precificador-m4-prod-backup.timer` está enabled/active: execução diária às 02:00 UTC, com atraso aleatório de até 10 minutos e `Persistent=true`.
+
+O diretório `/var/backups/precificador-m4-prod` é `root:root 0700`; o primeiro arquivo `precificador_m4_prod_20261222T174155Z.dump` ficou `root:root 0600`, com 2.493.431 bytes. A execução do serviço terminou com sucesso e o arquivo passou na validação estrutural `pg_restore --list`. Não foi feito restore de teste nem leitura de dados; a recuperação completa permanece pendente.
+
+Esta cópia é local ao volume da VM e não substitui backup off-site. Não foi usado o bucket R2 de documentos; definir um destino externo dedicado, com retenção e criptografia apropriadas, e executar um restore drill são etapas futuras. Não houve mudança na unit da aplicação, no banco ativo, em DNS, Caddy, Cloudflare/Tunnel ou tráfego público; o serviço de produção permanece sem habilitação no boot e em loopback.
