@@ -3886,3 +3886,24 @@ Criada a unit `precificador-m4-prod.service` com ambiente e usuário separados, 
 A inicialização executou `flask db upgrade`; a revisão permaneceu `20261217_sinarm_fields`. Smoke tests exclusivamente locais: GET `/login` HTTP 200; login de teste autorizado `admin/admin` redirecionou (HTTP 302) e `/dashboard` autenticado respondeu HTTP 200. Não foram exibidos dados pessoais nem acessados documentos ou objetos de clientes. Um aviso inicial de permissão do control server do Gunicorn foi resolvido com diretório `.gunicorn` próprio, gravável somente por `m4prod`; não houve novo erro após o restart.
 
 Homologação e canário continuaram ativos em seus listeners de loopback 18080 e 18081; Caddy e os serviços cloudflared existentes permaneceram ativos e sem alteração. Nenhum DNS, Caddy, Tunnel, rota pública ou tráfego foi configurado para a nova instância. A aplicação de produção ainda não está pronta para exposição: credenciais reais de R2, e-mail, pagamentos e IA não foram configuradas; `GROQ_API_KEY` é apenas placeholder, e o scheduler segue desativado. Qualquer integração/cutover público continua pendente de configuração e autorização próprias.
+
+
+## 22/12/2026 — Credenciais de integração na instância isolada de produção
+
+### Configuração e validação
+
+- O env `/etc/precificador-m4-prod.env` foi atualizado e permanece `root:root`, modo `600`. Foram configurados os valores de ambiente de R2 para o bucket `m4-clientes-docs` e a chave Brevo. Nenhum valor secreto foi incluído neste registro.
+- A chave Brevo herdada no snapshot foi esvaziada somente na linha `integ_brevo_api_key` do banco `precificador_m4_prod`, para que a aplicação use `BREVO_API_KEY` do env protegido. A homologação não foi alterada. A verificação de conta da API Brevo respondeu HTTP 200; nenhum e-mail foi enviado.
+- A credencial R2 passou por `HEAD` somente no bucket configurado e respondeu HTTP 200. Nenhum objeto foi lido, escrito ou apagado.
+- A conta Groq não está no plano Free, conforme confirmado pelo usuário. O modelo inicialmente indicado não estava disponível na lista da chave. A chave real foi removida do env de produção, `GROQ_API_KEY` voltou a um placeholder inerte para manter a inicialização e os campos de modelo foram removidos. Houve apenas consulta GET à lista de modelos; nenhuma inferência foi executada. Groq permanece pendente até decisão de custo/plano.
+- A chave Pagar.me permanece vazia na base de produção; não houve teste de checkout, cobrança ou chamada de pagamento.
+
+### Reinício e smoke tests
+
+Foi reiniciada somente `precificador-m4-prod.service`. O serviço permaneceu ativo e desabilitado no boot, com bind exclusivamente em `127.0.0.1:18082`; `DISABLE_BACKGROUND_SCHEDULER=1` e `M4_AMBIENTE=ADMIN` foram preservados. Não houve erro de prioridade `err` no journal nos dois minutos da validação.
+
+Smoke tests locais: GET `/login` HTTP 200; login autorizado `admin/admin` respondeu HTTP 302 e `/dashboard` autenticado respondeu HTTP 200. Uma tentativa automatizada inicial não preservou corretamente o cookie/CSRF no cliente HTTP e recebeu HTTP 400; a tentativa seguinte, após a janela do limitador, preservou token e sessão em memória e passou. Nenhuma configuração de CSRF/autenticação foi alterada.
+
+### Isolamento e limites
+
+Não foram feitas migrações do banco, alterações de código, DNS, Caddy, Cloudflare/Tunnel, rota pública ou cutover; nenhum tráfego foi direcionado à VM. Homologação, canário e a arquitetura do Inteligência CNPJ permaneceram intactos. Nenhum documento ou objeto real de cliente foi acessado.
