@@ -4,7 +4,7 @@ from datetime import datetime
 
 from flask import (
     render_template, request, redirect, url_for,
-    flash, current_app, abort, Response
+    flash, current_app, abort, Response, stream_with_context
 )
 from flask_login import login_required
 
@@ -16,8 +16,8 @@ from app.clientes.models import Cliente, Documento
 from app.clientes.constants import CATEGORIAS_DOCUMENTO, EMISSORES_DOCUMENTO
 
 # Importações Táticas M4 (Helpers e Storage)
-from app.utils.r2_helpers import gerar_link_r2, upload_file_to_r2
-from app.utils.storage import deletar_arquivo
+from app.utils.r2_helpers import BUCKET_PRIVADO, _limpar_path_r2, upload_file_to_r2
+from app.utils.storage import deletar_arquivo, get_s3
 from app.utils.datetime import now_local
 from app.clientes.routes.helpers import parse_date
 
@@ -177,6 +177,7 @@ def deletar_documento(cliente_id, doc_id):
 # ABRIR DOCUMENTO (R2)
 # =================================================
 @clientes_bp.route("/documentos/<int:doc_id>/abrir")
+@login_required
 def abrir_documento(doc_id):
     documento = Documento.query.get_or_404(doc_id)
 
@@ -184,12 +185,48 @@ def abrir_documento(doc_id):
         flash("Nenhum arquivo enviado para este documento.", "warning")
         return redirect(request.referrer or url_for("clientes.index"))
 
+    chave = _limpar_path_r2(documento.caminho_arquivo)
+    if not chave:
+        abort(404)
+
     try:
-        link = gerar_link_r2(documento.caminho_arquivo)
-        return redirect(link)
-    except Exception as e:
-        flash(f"Erro ao gerar link do arquivo: {e}", "danger")
-        return redirect(request.referrer or url_for("clientes.index"))
+        objeto = get_s3().get_object(Bucket=BUCKET_PRIVADO, Key=chave)
+        corpo = objeto["Body"]
+    except Exception as exc:
+        current_app.logger.error(
+            "Erro ao abrir documento %s no armazenamento: %s", documento.id, exc
+        )
+        abort(502)
+
+    def transmitir():
+        try:
+            yield from corpo.iter_chunks(chunk_size=64 * 1024)
+        finally:
+            fechar = getattr(corpo, "close", None)
+            if fechar:
+                fechar()
+
+    nome = secure_filename(
+        documento.nome_original or documento.caminho_arquivo.rsplit("/", 1)[-1]
+    ) or "documento"
+    mime = (
+        documento.mime_type or objeto.get("ContentType") or "application/octet-stream"
+    ).split(";", 1)[0].strip().lower()
+    tipos_inline = {
+        "application/pdf",
+        "image/avif",
+        "image/bmp",
+        "image/gif",
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+    }
+    disposicao = "inline" if mime in tipos_inline else "attachment"
+    resposta = Response(stream_with_context(transmitir()), mimetype=mime)
+    resposta.headers["Content-Disposition"] = f'{disposicao}; filename="{nome}"'
+    resposta.headers["Cache-Control"] = "private, no-store"
+    resposta.headers["X-Content-Type-Options"] = "nosniff"
+    return resposta
 
 
 # =================================================
@@ -226,4 +263,4 @@ def documento_identificacao_arquivo(cliente_id):
     resposta.headers["Content-Disposition"] = f'inline; filename="{nome}"'
     resposta.headers["X-M4-Filename"] = nome
     resposta.headers["Cache-Control"] = "no-store"
-    return resposta
+    return resposta

@@ -3817,3 +3817,15 @@ O cluster `16/main`, porta 5432, permaneceu online e sem alterações; foram con
 A cópia contém dados reais da origem. O hostname `https://homologacao.m4tatica.com.br` continua público, conforme autorização anterior; esta operação não acrescentou camada Cloudflare Access nem alterou as regras de autenticação do aplicativo. Recomenda-se revisar a exposição das rotas antes de compartilhar o endereço. A credencial Aiven não foi registrada nem rotacionada nesta tarefa; sua rotação deve ser coordenada com a aplicação que utiliza a origem.
 
 Esta atualização é documental e será enviada somente para `homologacao/oracle-vm-2026-12-22`. A `main` e o deploy de produção não foram alterados.
+
+## 22/12/2026 — Correção da visualização de fotos e abertura de documentos
+
+### Diagnóstico e implementação
+
+- A tela de edição lê a galeria `Produto.fotos` e mostra a foto marcada como principal; o endpoint AJAX de visualização consultava somente o campo legado `Produto.foto_url`. A visualização agora carrega a galeria, prefere a foto principal, usa a primeira foto como fallback e mantém compatibilidade com o campo legado.
+- A rota de abertura de documentos redirecionava o navegador para uma URL pré-assinada do R2, produzindo a página intermediária “Redirecionando...”. A rota agora transmite o objeto privado em fluxo, sem expor o link assinado, usa `Cache-Control: private, no-store` e exige login. PDF e imagens raster são exibidos inline; os demais tipos são anexos. Um CSP sandbox específico protege esse endpoint sem alterar a política global das outras páginas.
+- O acesso ao R2 é isolado nos testes por um mock sintético; nenhum documento real do cliente 21 foi aberto ou baixado.
+
+### Validação e entrega
+
+Foram adicionados testes de regressão para seleção da foto principal, fallbacks da galeria/campo legado, entrega de PDF inline, HTML como anexo, headers privados/seguros e exigência de login. `python -m compileall`, `git diff --check` e `pytest -q` passaram; a suíte totalizou 231 testes aprovados. Houve somente o aviso já conhecido de armazenamento de rate limit em memória no ambiente de teste. Não houve acesso ao arquivo real nem deploy; o commit e push autorizados serão limitados à branch `homologacao/oracle-vm-2026-12-22`, mantendo `main` sem alterações.

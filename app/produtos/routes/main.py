@@ -1,6 +1,6 @@
 from flask import render_template, request, redirect, url_for, flash, current_app, make_response
 from flask_login import login_required, current_user
-from sqlalchemy.orm import joinedload
+from sqlalchemy.orm import joinedload, selectinload
 from sqlalchemy import or_, text
 from sqlalchemy.exc import IntegrityError
 from decimal import Decimal, InvalidOperation
@@ -757,13 +757,24 @@ def excluir_produto(produto_id):
 # ============================================================
 # VISUALIZAR PRODUTO (AJAX)
 # ============================================================
+def _foto_url_para_visualizacao(produto):
+    """Retorna a principal da galeria, com fallback para fotos antigas."""
+    fotos = list(produto.fotos or ())
+    principal = next(
+        (foto for foto in fotos if foto.eh_principal and foto.url),
+        None,
+    )
+    primeira = principal or next((foto for foto in fotos if foto.url), None)
+    return (primeira.url if primeira else None) or produto.foto_url
+
+
 @produtos_bp.route("/<int:produto_id>/visualizar", methods=["GET"])
 @login_required
 def visualizar_produto(produto_id):
     produto = Produto.query.options(
         joinedload(Produto.categoria), joinedload(Produto.marca_rel),
         joinedload(Produto.calibre_rel), joinedload(Produto.tipo_rel),
-        joinedload(Produto.funcionamento_rel)
+        joinedload(Produto.funcionamento_rel), selectinload(Produto.fotos)
     ).filter_by(id=produto_id).first_or_404()
 
     def currency(val):
@@ -771,10 +782,12 @@ def visualizar_produto(produto_id):
         except: v = 0.0
         return f"R$ {v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
-    url_imagem = "/static/img/placeholder.jpg"
-    if produto.foto_url:
-        key = _key_from_url(produto.foto_url)
-        if key: url_imagem = url_for('main.imagem_proxy', key=key)
+    foto_url = _foto_url_para_visualizacao(produto)
+    url_imagem = foto_url or "/static/img/placeholder.jpg"
+    if foto_url:
+        key = _key_from_url(foto_url)
+        if key:
+            url_imagem = url_for('main.imagem_proxy', key=key)
 
     # A visualização deve usar a mesma regra da lista: calcular o preço no
     # instante da consulta para que uma promoção expirada não permaneça no

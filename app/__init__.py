@@ -167,6 +167,17 @@ def create_app():
     loja_csp_report_only = dict(loja_csp)
     loja_csp_report_only['report-uri'] = ['/csp-report']
 
+    # Este hook é registrado antes do Talisman para executar depois dele e
+    # restringir somente documentos privados servidos pela própria aplicação.
+    @app.after_request
+    def sandbox_document_response(response):
+        if request.endpoint == "clientes.abrir_documento":
+            response.headers["Content-Security-Policy"] = (
+                "sandbox; default-src 'none'; base-uri 'none'; "
+                "form-action 'none'; frame-ancestors 'none'"
+            )
+        return response
+
     Talisman(
         app,
         content_security_policy=loja_csp,
