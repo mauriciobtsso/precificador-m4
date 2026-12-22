@@ -3918,3 +3918,8 @@ Como não havia rotina recorrente da M4, foi criado o backup diário local da ba
 O diretório `/var/backups/precificador-m4-prod` é `root:root 0700`; o primeiro arquivo `precificador_m4_prod_20261222T174155Z.dump` ficou `root:root 0600`, com 2.493.431 bytes. A execução do serviço terminou com sucesso e o arquivo passou na validação estrutural `pg_restore --list`. Não foi feito restore de teste nem leitura de dados; a recuperação completa permanece pendente.
 
 Esta cópia é local ao volume da VM e não substitui backup off-site. Não foi usado o bucket R2 de documentos; definir um destino externo dedicado, com retenção e criptografia apropriadas, e executar um restore drill são etapas futuras. Não houve mudança na unit da aplicação, no banco ativo, em DNS, Caddy, Cloudflare/Tunnel ou tráfego público; o serviço de produção permanece sem habilitação no boot e em loopback.
+
+
+### Complemento — restore drill concluído em 22/12/2026
+
+A pendência de restauração mencionada acima foi concluída depois da entrada inicial: o dump foi restaurado em `precificador_m4_restore_verify_20261222`, banco temporário isolado no cluster 5433. A restauração terminou com sucesso; foram verificados 46 tabelas não sistêmicas e tamanho de 32 MB, sem consultar valores de negócio nem documentos. O banco temporário e a cópia de trabalho do dump foram removidos, e foi confirmado que o nome temporário não permaneceu no cluster. A única lacuna de proteção de cópia que segue aberta é o destino off-site dedicado.
