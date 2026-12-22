@@ -3723,3 +3723,34 @@ A instância `srv-d31ha6vfte5s73cak8sg-c8lw2` voltou a emitir o mesmo erro de co
 O serviço Render não está suspenso, mas a configuração consultada não tem health-check path e as métricas de contagem de instâncias/requisições/latência retornaram séries vazias para a janela. A listagem de Postgres do workspace não encontrou banco gerenciado pelo Render; portanto, a telemetria disponível não identifica nem comprova o estado do provedor externo usado pela aplicação. A causa imediata do HTTP 500 está identificada como timeout ao conectar ao PostgreSQL; a causa subjacente (indisponibilidade do provedor, rede/egress, endpoint ou outra condição de conectividade) permanece indeterminada e requer verificação do provedor/ambiente de banco.
 
 Como a aplicação não manteve disponibilidade suficiente após o deploy, não foi possível confirmar em regime estável a unicidade dos eventos `request_telemetry` depois de remover o handler padrão do Flask. O registro anterior que indicava a limpeza como ainda local ficou superado: a correção está no commit publicado `571c809`. Não se considerou concluído o smoke test final nem se declarou o serviço saudável; o 502 anterior de 19:40:59Z também continua sem causa determinada. Próximos passos: verificar conectividade e estado do banco no provedor externo, aguardar estabilidade do serviço, então repetir um smoke test único e conferir que cada evento de telemetria aparece uma vez. As medições de SQL anteriores continuam sendo um sinal para profiling posterior, mas não explicam o timeout de conexão observado neste incidente.
+
+
+## 22/12/2026 — Homologação isolada do Precificador M4 na VM Oracle
+
+### Arquitetura e implantação
+
+Foi preparado na VM Oracle `m4tatica` (Ubuntu 24.04.5, ARM64/aarch64, 2 vCPU e 11 GiB RAM) um ambiente de homologação separado para o Precificador M4. O código foi implantado em `/opt/precificador-m4-homolog` no commit `e24c1b36c25828eb24406a2e414a34a9c9a85061`; as dependências Python foram instaladas em venv ARM64. Também foram instalados Poppler e Tesseract com os idiomas inglês e português.
+
+A aplicação roda como serviço `precificador-m4-homolog.service`, habilitado para inicialização e ativo na verificação final, com usuário de sistema próprio, um worker Gunicorn e bind exclusivamente em `127.0.0.1:18080`. O arquivo de ambiente é restrito ao root (`0600`) e contém chave Flask exclusiva e configuração do banco de homologação; nenhum segredo foi incluído neste registro.
+
+Foi criado o cluster PostgreSQL 16 `m4homol`, com diretório de dados `/var/lib/postgresql/16/m4homol`, porta `5433` e listener somente em `127.0.0.1`. Ele hospeda apenas o banco e role `precificador_m4_homol`. A migração Alembic chegou à revisão `20261217_sinarm_fields`. Trata-se de outro cluster/processo PostgreSQL, com diretório e porta distintos do cluster preservado `16/main` na porta `5432`.
+
+### Preservação do ambiente existente
+
+A verificação final encontrou `16/main` e `16/m4homol` online em diretórios separados. O cluster `main` respondeu `SELECT 1` e continua contendo `inteligencia_cnpj`, `m4_atendimento` e `whatsapp_ia`; a aplicação Inteligência CNPJ e o volume `/dados/cnpj` não foram alterados. A homologação usa banco recém-criado, sem importar dump, dados de clientes ou conteúdo de produção.
+
+Não foram alterados Caddy, DNS, Cloudflare, firewall, rotas públicas, variáveis ou banco do Render. A aplicação de homologação e os dois clusters estão escutando somente em loopback; não existe, nesta etapa, URL pública nem acesso pelo navegador do usuário. Nenhuma requisição pública foi feita como parte desta validação.
+
+### Validação
+
+No checkout de desenvolvimento, atualizado até `e24c1b3`, a suíte completa apresentou 225 testes aprovados e um aviso preexistente do Flask-Limiter sobre armazenamento de limites em memória. Na VM ARM64, a execução resultou em 223 testes aprovados e dois testes de governança do frontend não executados com sucesso porque o executável `node` não está instalado: `test_active_alerts_and_pdv_scripts_are_included_and_parse` e `test_prioritized_image_templates_render_reserved_slots_and_lazy_images`. Ambos dependem de Node para analisar scripts/templates; Node não é requisito do runtime Flask e não foi instalado no host.
+
+Smoke tests GET locais retornaram HTTP 200 em `/catalogo/` (57.470 bytes), `/login` (3.693 bytes) e `/sitemap.xml` (355 bytes). Para `/login` e `/sitemap.xml`, os tempos totais de loopback foram aproximadamente 11,3 ms e 6,7 ms. Em duas observações locais do Catálogo, a telemetria Flask registrou 94,4 ms (11 execuções de cursor; 11,2 ms em SQL) e 12,7 ms (8 execuções; 5,6 ms em SQL). No conjunto das quatro requisições observadas, cada `request_id` apareceu uma vez nos logs, sem duplicação visível. São medições de uma instância local com banco vazio e não são comparáveis diretamente ao TTFB público ou a cargas de produção.
+
+### Limitações e resultado
+
+A chave Groq foi definida com um marcador não funcional de homologação. Portanto, não há integração real de LLM ativa; OCR por serviços externos e qualquer fluxo que exija credenciais reais não foram validados. A base vazia também significa que fluxos de catálogo/dados existentes precisam de dados sintéticos antes de testes funcionais mais amplos. Nenhum dado nem segredo de produção foi usado.
+
+Resultado: a aplicação está implantada e respondeu aos smoke tests básicos em ambiente privado, isolado do banco da Inteligência CNPJ. Isso não representa migração de produção, nem validação de ponta a ponta com dados ou integrações reais. Para inspeção pelo navegador, será necessário autorizar e configurar um acesso privado (por exemplo, restrito ao Tailscale); não foi criada exposição pública.
+
+O serviço Render `precificador-m4` está configurado para auto-deploy da branch `main`. O evento do Render para o commit `e24c1b3` registra build/deploy concluído como `succeeded` em 2026-12-21 21:00:53Z; esse estado do deploy, por si só, não confirma disponibilidade estável da aplicação. Para cumprir o escopo de homologação sem alterar produção, este registro será commitado em branch separada, fora da `main` monitorada pelo Render.
