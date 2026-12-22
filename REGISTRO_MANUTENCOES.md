@@ -3754,3 +3754,34 @@ A chave Groq foi definida com um marcador não funcional de homologação. Porta
 Resultado: a aplicação está implantada e respondeu aos smoke tests básicos em ambiente privado, isolado do banco da Inteligência CNPJ. Isso não representa migração de produção, nem validação de ponta a ponta com dados ou integrações reais. Para inspeção pelo navegador, será necessário autorizar e configurar um acesso privado (por exemplo, restrito ao Tailscale); não foi criada exposição pública.
 
 O serviço Render `precificador-m4` está configurado para auto-deploy da branch `main`. O evento do Render para o commit `e24c1b3` registra build/deploy concluído como `succeeded` em 2026-12-21 21:00:53Z; esse estado do deploy, por si só, não confirma disponibilidade estável da aplicação. Para cumprir o escopo de homologação sem alterar produção, este registro será commitado em branch separada, fora da `main` monitorada pelo Render.
+
+
+## 22/12/2026 — Publicação pública isolada da homologação via Cloudflare Tunnel
+
+### Escopo e isolamento
+
+Conforme autorização explícita do usuário para disponibilizar publicamente a homologação, foi publicado somente `https://homologacao.m4tatica.com.br` na conta Cloudflare que controla a zona `m4tatica.com.br`. O hostname não possui política Cloudflare Access e, portanto, é acessível publicamente; a base usada pela aplicação é vazia e isolada, sem importação de dados de produção, e integrações externas reais permanecem desativadas. A exposição está limitada ao aplicativo de homologação em `127.0.0.1:18080`.
+
+Foi criado o Tunnel Cloudflare independente `precificador-m4-homolog`, ID `0a61ebc1-a148-40b0-8838-0ad2172e3ad4`, na conta da zona M4. O Tunnel não compartilha conta/configuração com o Tunnel existente de `regente.app`. A rota de aplicativo publicado aponta `homologacao.m4tatica.com.br` para `http://127.0.0.1:18080`; o Cloudflare criou o CNAME `homologacao.m4tatica.com.br` → `0a61ebc1-a148-40b0-8838-0ad2172e3ad4.cfargotunnel.com`.
+
+### Serviço na VM
+
+Para não interferir no serviço `cloudflared.service` já existente, foi instalada uma unidade systemd separada `cloudflared-m4-homolog.service`, executada pelo usuário de sistema `cloudflared-m4homolog` e habilitada para inicialização. Ela executa `/usr/local/bin/cloudflared tunnel run --token-file /etc/cloudflared-m4homolog/token`. O token fica fora do repositório, em arquivo `root:cloudflared-m4homolog` com modo `0640` dentro de diretório restrito; nenhum segredo foi registrado neste histórico. A unidade nova ficou ativa e conectada com uma réplica saudável (`cloudflared 2026.12.2`, Linux ARM64). O serviço `cloudflared.service` existente permaneceu ativo e não foi alterado nem reiniciado.
+
+Não foram abertas portas de entrada, nem modificados Caddy, firewall, PostgreSQL, serviço da Inteligência CNPJ, DNS de produção ou as configurações do Tunnel `regente.app`. Os hostnames atuais foram preservados: `app.m4tatica.com.br` continua apontando para `precificador-m4.onrender.com` em DNS-only e `loja.m4tatica.com.br` continua apontando para `loja-m4.onrender.com` com proxy Cloudflare. Uma eventual migração futura de `app`/`loja` é um trabalho separado e não foi iniciada nesta etapa.
+
+### Smoke test HTTPS público
+
+Após a criação da rota, foram executados GETs sem autenticação ou gravações de dados:
+
+- `/catalogo/` — HTTP/2 200, 57.470 bytes, título “Catálogo de Atendimento — M4 Tática”; TTFB observado de 2,60 s.
+- `/login` — HTTP/2 200, 3.693 bytes; TTFB observado de 2,04 s. O cookie de sessão veio com os atributos `Secure`, `HttpOnly` e `SameSite=Lax`.
+- `/sitemap.xml` — HTTP/2 200, `application/xml`, 355 bytes; TTFB observado de 2,05 s.
+
+As respostas também incluíram CSP, HSTS (`max-age=31536000; includeSubDomains`) e `X-Content-Type-Options: nosniff`. Os TTFBs são amostras pontuais através da borda/Tunnel e não devem ser comparados diretamente ao TTFB local nem tratados como benchmark estável. Não foi feito POST, login com usuário/senha nem ensaio de fluxos que alterem dados. O comportamento básico de HTTPS/cookie funcionou e não foi necessário alterar código da aplicação ou introduzir `ProxyFix` nesta publicação.
+
+### Entrega e produção
+
+A alteração deste trabalho no repositório é documental; nenhum código da aplicação foi modificado. O registro será commitado e enviado somente para `homologacao/oracle-vm-2026-12-22`, que está fora da branch `main` monitorada pelo auto-deploy do Render. A `main` remota permanece no commit `e24c1b36c25828eb24406a2e414a34a9c9a85061`; este envio não solicita nem inicia deploy de produção.
+
+Referências técnicas oficiais: [Cloudflare Tunnel — roteamento para um Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/), [Cloudflare Tunnel — aplicações públicas e privadas](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) e [comandos úteis do cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/tunnel-useful-commands/).
