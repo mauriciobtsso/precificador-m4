@@ -1,8 +1,10 @@
 from flask import (
     render_template, request, redirect, url_for,
-    flash, current_app
+    flash, current_app, abort, Response, stream_with_context
 )
 from datetime import datetime
+import mimetypes
+from flask_login import login_required
 from werkzeug.utils import secure_filename
 
 from app import db
@@ -13,7 +15,7 @@ from app.clientes.constants import (
     CATEGORIAS_ADQUIRENTE
 )
 from app.utils.storage import get_s3, get_bucket, deletar_arquivo
-from app.utils.r2_helpers import gerar_link_r2
+from app.utils.r2_helpers import BUCKET_PRIVADO, _limpar_path_r2
 from app.utils.datetime import now_local
 
 
@@ -266,6 +268,7 @@ def deletar_arma(cliente_id, arma_id):
 
 
 @clientes_bp.route("/armas/<int:arma_id>/abrir")
+@login_required
 def abrir_craf(arma_id):
     arma = Arma.query.get_or_404(arma_id)
 
@@ -273,5 +276,46 @@ def abrir_craf(arma_id):
         flash("Arquivo não encontrado", "danger")
         return redirect(url_for("clientes.detalhe", cliente_id=arma.cliente_id, _anchor="armas"))
 
-    url = gerar_link_r2(arma.caminho_craf)
-    return redirect(url)
+    chave = _limpar_path_r2(arma.caminho_craf)
+    if not chave:
+        abort(404)
+
+    try:
+        objeto = get_s3().get_object(Bucket=BUCKET_PRIVADO, Key=chave)
+        corpo = objeto["Body"]
+    except Exception as exc:
+        current_app.logger.error(
+            "Erro ao abrir CRAF da arma %s no armazenamento: %s",
+            arma.id,
+            type(exc).__name__,
+        )
+        abort(502)
+
+    def transmitir():
+        try:
+            yield from corpo.iter_chunks(chunk_size=64 * 1024)
+        finally:
+            fechar = getattr(corpo, "close", None)
+            if fechar:
+                fechar()
+
+    nome = secure_filename(chave.rsplit("/", 1)[-1]) or "craf"
+    mime = (objeto.get("ContentType") or "").split(";", 1)[0].strip().lower()
+    if not mime or mime in {"application/octet-stream", "binary/octet-stream"}:
+        mime = mimetypes.guess_type(nome)[0] or "application/octet-stream"
+
+    tipos_inline = {
+        "application/pdf",
+        "image/avif",
+        "image/bmp",
+        "image/gif",
+        "image/jpeg",
+        "image/png",
+        "image/webp",
+    }
+    disposicao = "inline" if mime in tipos_inline else "attachment"
+    resposta = Response(stream_with_context(transmitir()), mimetype=mime)
+    resposta.headers["Content-Disposition"] = f'{disposicao}; filename="{nome}"'
+    resposta.headers["Cache-Control"] = "private, no-store"
+    resposta.headers["X-Content-Type-Options"] = "nosniff"
+    return resposta

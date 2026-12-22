@@ -171,7 +171,7 @@ def create_app():
     # restringir somente documentos privados servidos pela própria aplicação.
     @app.after_request
     def sandbox_document_response(response):
-        if request.endpoint == "clientes.abrir_documento":
+        if request.endpoint in {"clientes.abrir_documento", "clientes.abrir_craf"}:
             response.headers["Content-Security-Policy"] = (
                 "sandbox; default-src 'none'; base-uri 'none'; "
                 "form-action 'none'; frame-ancestors 'none'"
@@ -355,7 +355,11 @@ def create_app():
     # AGENDADOR DE TAREFAS
     # =========================================================
     from app.alertas.tasks import iniciar_scheduler
-    iniciar_scheduler(app)
+    scheduler_desativado = os.getenv("DISABLE_BACKGROUND_SCHEDULER", "").strip().lower()
+    if scheduler_desativado not in {"1", "true", "yes", "on"}:
+        iniciar_scheduler(app)
+    else:
+        app.logger.info("Scheduler desativado por DISABLE_BACKGROUND_SCHEDULER.")
 
     # =========================================================
     # FILTROS E CONTEXTO JINJA (Fotos, Moedas e Datas)
