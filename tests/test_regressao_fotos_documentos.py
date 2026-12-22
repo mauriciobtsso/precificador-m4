@@ -4,7 +4,7 @@ import pytest
 
 from app import db
 from app.clientes.models import Cliente, Documento
-from app.produtos.routes.main import _foto_url_para_visualizacao
+from app.produtos.routes.main import _foto_url_para_visualizacao, _imagem_url_para_visualizacao
 import app.clientes.routes.documentos as documentos_routes
 
 
@@ -36,6 +36,25 @@ def test_visualizacao_mantem_fallback_para_foto_legada():
     produto = SimpleNamespace(foto_url="https://cdn.exemplo.test/legada.jpg", fotos=[])
 
     assert _foto_url_para_visualizacao(produto) == "https://cdn.exemplo.test/legada.jpg"
+
+
+def test_visualizacao_usa_cdn_direto_para_foto_publica(app):
+    with app.test_request_context():
+        url = _imagem_url_para_visualizacao(
+            "https://cdn.m4tatica.com.br/produtos/teste/foto.webp"
+        )
+
+    assert url == "https://cdn.m4tatica.com.br/produtos/teste/foto.webp"
+
+
+def test_visualizacao_mantem_proxy_para_foto_privada_ou_legada(app):
+    with app.test_request_context():
+        url = _imagem_url_para_visualizacao(
+            "https://storage.exemplo.test/clientes/privado/foto.jpg"
+        )
+
+    assert "imagem-proxy" in url
+    assert "clientes/privado/foto.jpg" in url
 
 
 @pytest.mark.parametrize(

@@ -3828,4 +3828,10 @@ Esta atualização é documental e será enviada somente para `homologacao/oracl
 
 ### Validação e entrega
 
-Foram adicionados testes de regressão para seleção da foto principal, fallbacks da galeria/campo legado, entrega de PDF inline, HTML como anexo, headers privados/seguros e exigência de login. `python -m compileall`, `git diff --check` e `pytest -q` passaram; a suíte totalizou 231 testes aprovados. Houve somente o aviso já conhecido de armazenamento de rate limit em memória no ambiente de teste. Não houve acesso ao arquivo real nem deploy; o commit e push autorizados serão limitados à branch `homologacao/oracle-vm-2026-12-22`, mantendo `main` sem alterações.
+Foram adicionados testes de regressão para seleção da foto principal, fallbacks da galeria/campo legado, entrega de PDF inline, HTML como anexo, headers privados/seguros e exigência de login. `python -m compileall`, `git diff --check` e `pytest -q` passaram; a suíte totalizou 231 testes aprovados. Houve somente o aviso já conhecido de armazenamento de rate limit em memória no ambiente de teste.
+
+### Deploy inicial e diagnóstico do smoke test
+
+O commit `ce66162` foi implantado na VM Oracle em `/opt/precificador-m4-homolog`, com backup dos três módulos de runtime em `/var/backups/precificador-m4-homolog/20261222-ce66162/predeploy-code.tar.gz`. Somente `precificador-m4-homolog.service` foi reiniciado; não houve migração nem alteração de banco ou serviços vizinhos. Após o restart, o serviço permaneceu ativo e `/login`, `/catalogo/` e `/sitemap.xml` responderam HTTP 200 em `https://homologacao.m4tatica.com.br`.
+
+O smoke autenticado identificou uma falha remanescente na foto: o endpoint de visualização passou a escolher a principal da galeria, mas ainda a enviava pelo proxy, que respondeu 302 para o placeholder. A mesma imagem pública servida por `https://cdn.m4tatica.com.br` respondeu HTTP 200 (`image/webp`). Isso confirma que imagens públicas (`loja/` e `produtos/`) devem usar o CDN diretamente; o proxy deve permanecer reservado às fotos privadas/legadas. O arquivo real do cliente 21 não foi acessado ou baixado. A correção complementar será commitada e enviada somente à branch `homologacao/oracle-vm-2026-12-22`; `main` permanece inalterada.

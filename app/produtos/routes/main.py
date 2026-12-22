@@ -768,6 +768,19 @@ def _foto_url_para_visualizacao(produto):
     return (primeira.url if primeira else None) or produto.foto_url
 
 
+def _imagem_url_para_visualizacao(foto_url):
+    """Usa o CDN para fotos públicas e o proxy para objetos privados/legados."""
+    if not foto_url:
+        return "/static/img/placeholder.jpg"
+
+    key = _key_from_url(foto_url)
+    if not key:
+        return foto_url
+    if key.startswith(("loja/", "produtos/")):
+        return gerar_link_r2(foto_url) or foto_url
+    return url_for("main.imagem_proxy", key=key)
+
+
 @produtos_bp.route("/<int:produto_id>/visualizar", methods=["GET"])
 @login_required
 def visualizar_produto(produto_id):
@@ -783,11 +796,7 @@ def visualizar_produto(produto_id):
         return f"R$ {v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
 
     foto_url = _foto_url_para_visualizacao(produto)
-    url_imagem = foto_url or "/static/img/placeholder.jpg"
-    if foto_url:
-        key = _key_from_url(foto_url)
-        if key:
-            url_imagem = url_for('main.imagem_proxy', key=key)
+    url_imagem = _imagem_url_para_visualizacao(foto_url)
 
     # A visualização deve usar a mesma regra da lista: calcular o preço no
     # instante da consulta para que uma promoção expirada não permaneça no
