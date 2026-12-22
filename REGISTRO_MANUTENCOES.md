@@ -3785,3 +3785,35 @@ As respostas também incluíram CSP, HSTS (`max-age=31536000; includeSubDomains`
 A alteração deste trabalho no repositório é documental; nenhum código da aplicação foi modificado. O registro será commitado e enviado somente para `homologacao/oracle-vm-2026-12-22`, que está fora da branch `main` monitorada pelo auto-deploy do Render. A `main` remota permanece no commit `e24c1b36c25828eb24406a2e414a34a9c9a85061`; este envio não solicita nem inicia deploy de produção.
 
 Referências técnicas oficiais: [Cloudflare Tunnel — roteamento para um Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/routing-to-tunnel/), [Cloudflare Tunnel — aplicações públicas e privadas](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) e [comandos úteis do cloudflared](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/tunnel-useful-commands/).
+
+
+## 22/12/2026 — Cópia integral da base Aiven para a homologação M4
+
+### Escopo e consistência da cópia
+
+Conforme autorização expressa do usuário, foi copiado o banco Aiven `defaultdb` (PostgreSQL 17.12, aproximadamente 37 MB) para o Precificador M4 de homologação. O destino é exclusivamente o cluster PostgreSQL 16 `m4homol`, porta 5433, no banco `precificador_m4_homol`; a origem foi consultada em modo somente leitura.
+
+Como a origem recebeu uma alteração enquanto a primeira transferência estava em andamento, a carga preliminar de staging — cuja contagem diferia em uma linha da origem — não foi ativada e foi removida ao final. A cópia definitiva foi repetida usando um snapshot PostgreSQL exportado em transação `REPEATABLE READ READ ONLY`; as métricas foram consultadas dentro do mesmo snapshot antes de encerrar a transação. O `pg_dump` 17.12 foi instalado e utilizado somente no Sandbox, e o SQL foi transmitido diretamente por Tailscale para a VM, sem manter dump em arquivo. Não foram instalados pacotes nem iniciado Docker na VM.
+
+No mesmo snapshot, origem e destino apresentaram a revisão Alembic `20261217_sinarm_fields`, 46 tabelas públicas e 58.562 linhas públicas no total. A base restaurada possui 138 índices, 44 sequências e 2 linhas em `users`; o tamanho observado no destino foi aproximadamente 32 MB. O `pg_dump`/restore terminou com status 0 e `ON_ERROR_STOP=1`, sem erro SQL.
+
+### Isolamento, propriedade e rollback
+
+Os objetos de aplicação restaurados foram atribuídos à role local `precificador_m4_homol`; a base e o schema `public` pertencem a essa role. A checagem sob a própria role conseguiu ler a tabela `users` sem exibir conteúdo. As extensões do PostgreSQL permaneceram sob seus proprietários de sistema.
+
+Durante a ativação, apenas `precificador-m4-homolog.service` foi parado e iniciado novamente. O banco importado recebeu o nome ativo `precificador_m4_homol`. O banco vazio original foi preservado, sem alterações, como `precificador_m4_homol_empty_20261222` para rollback. A base preliminar de staging foi apagada após a validação, evitando manter uma cópia redundante dos dados.
+
+O cluster `16/main`, porta 5432, permaneceu online e sem alterações; foram confirmados os bancos `inteligencia_cnpj`, `m4_atendimento` e `whatsapp_ia`. Não foram alterados o serviço da Inteligência CNPJ, o volume `/dados/cnpj`, os clusters, a configuração Aiven de origem, a produção no Render, o Tunnel `regente.app`, os hostnames `app.m4tatica.com.br` e `loja.m4tatica.com.br`, nem o Tunnel público independente da homologação.
+
+### Validação após a ativação
+
+- `precificador-m4-homolog.service` — ativo após a troca; nenhuma linha de erro de prioridade `err` apareceu no journal do serviço nos cinco minutos da verificação.
+- Contagens no banco ativo — revisão correta, 46 tabelas, 58.562 linhas públicas e 2 usuários; leitura de `users` pela role dedicada aprovada.
+- Smoke tests GET, sem envio de credenciais ou POST: `/catalogo/` HTTP 200 (100.371 bytes), `/login` HTTP 200 (4.060 bytes) e `/sitemap.xml` HTTP 200 (62.273 bytes). Nenhum conteúdo de registros foi copiado para este histórico.
+- A sessão Tailscale da VM permaneceu ativa conforme solicitado.
+
+### Observação de segurança e entrega
+
+A cópia contém dados reais da origem. O hostname `https://homologacao.m4tatica.com.br` continua público, conforme autorização anterior; esta operação não acrescentou camada Cloudflare Access nem alterou as regras de autenticação do aplicativo. Recomenda-se revisar a exposição das rotas antes de compartilhar o endereço. A credencial Aiven não foi registrada nem rotacionada nesta tarefa; sua rotação deve ser coordenada com a aplicação que utiliza a origem.
+
+Esta atualização é documental e será enviada somente para `homologacao/oracle-vm-2026-12-22`. A `main` e o deploy de produção não foram alterados.
