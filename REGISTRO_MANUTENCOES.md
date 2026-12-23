@@ -3977,3 +3977,12 @@ Com autorização explícita, foi alterada somente a variável `M4_AMBIENTE` em 
 O smoke test foi executado diretamente em loopback, sem Caddy, Cloudflare Tunnel ou DNS: `GET /` com `Host: loja.m4tatica.com.br` retornou HTTP 200 (`text/html; charset=utf-8`) e o título `Armas de Fogo, Pistolas e Munições | M4 Tática - Loja Oficial`. A página da loja funcionou na raiz do canário. Este resultado valida somente o processo canário interno; não representa cutover nem valida roteamento público.
 
 Nenhuma alteração foi feita em produção, homologação, Caddy, Cloudflare/Tunnel, DNS ou tráfego público. Nenhum commit ou push foi realizado. A configuração `LOJA_PUBLICA` permanece aplicada somente ao canário até nova orientação.
+
+
+## 23/12/2026 — Unidade própria de loja M4 de produção (ainda sem publicação)
+
+Após validação funcional do canário pelo usuário, foi criada a unit `precificador-m4-store.service` em `/etc/systemd/system/`. Ela executa o código de produção `/opt/precificador-m4-prod` em processo separado, com `M4_AMBIENTE=LOJA_PUBLICA`, `DISABLE_BACKGROUND_SCHEDULER=1`, sem etapa de migração automática, e escuta somente `127.0.0.1:18083`. Reutiliza o envfile root-only da aplicação M4 de produção (`/etc/precificador-m4-prod.env`), sem copiar ou imprimir credenciais; a unit requer apenas o cluster M4 `postgresql@16-m4homol.service`. A nova unit passou em `systemd-analyze verify`, ficou `active` e foi habilitada para iniciar no boot. A unit administrativa M4 `precificador-m4-prod.service` permaneceu ativa em `127.0.0.1:18082`, sem alteração de PID durante a preparação.
+
+O smoke test interno, direto em loopback e com `Host: loja.m4tatica.com.br`, retornou HTTP 200 (`text/html; charset=utf-8`) e o título oficial da loja. As verificações sem sessão retornaram 302 em `/sistema-interno/dashboard`, 200 em `/sistema-interno/login` e 302 em `/admin-loja/`; isso é uma checagem pontual, não uma auditoria completa de autorização de todas as rotas.
+
+O journal do serviço novo reportou o aviso já conhecido do Flask-Limiter sobre armazenamento de rate limit em memória; revisar essa configuração antes de abertura pública. O Caddy, qualquer Tunnel, DNS e o tráfego público não foram alterados. Nenhum recurso do Inteligência CNPJ/`regente.app` foi consultado ou modificado. A instância permanece sem acesso público até preparar e validar um ingresso M4 isolado.
