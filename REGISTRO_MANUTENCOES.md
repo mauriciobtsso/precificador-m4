@@ -3986,3 +3986,8 @@ Após validação funcional do canário pelo usuário, foi criada a unit `precif
 O smoke test interno, direto em loopback e com `Host: loja.m4tatica.com.br`, retornou HTTP 200 (`text/html; charset=utf-8`) e o título oficial da loja. As verificações sem sessão retornaram 302 em `/sistema-interno/dashboard`, 200 em `/sistema-interno/login` e 302 em `/admin-loja/`; isso é uma checagem pontual, não uma auditoria completa de autorização de todas as rotas.
 
 O journal do serviço novo reportou o aviso já conhecido do Flask-Limiter sobre armazenamento de rate limit em memória; revisar essa configuração antes de abertura pública. O Caddy, qualquer Tunnel, DNS e o tráfego público não foram alterados. Nenhum recurso do Inteligência CNPJ/`regente.app` foi consultado ou modificado. A instância permanece sem acesso público até preparar e validar um ingresso M4 isolado.
+
+
+### Retificação de escopo
+
+Na entrada acima, “Nenhum recurso do Inteligência CNPJ/`regente.app` foi consultado ou modificado” deve ser lido como referente a esta preparação da nova unit M4. Nesta etapa, as inspeções limitaram-se às unidades e listeners M4; nenhum recurso do CNPJ/`regente.app` foi alterado. O serviço/tunnel do CNPJ e o Caddy não foram modificados.
