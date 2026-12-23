@@ -3956,3 +3956,15 @@ A migração manual terminou com `Result=success` e código de saída zero. A re
 Após essas verificações, `precificador-m4-prod.service` foi habilitado no boot sem reiniciar a VM. A aplicação continua vinculada somente a `127.0.0.1:18082`; o scheduler permanece desativado. `postgresql.service` está enabled e active, com os clusters `16/m4homol` na porta 5433 e `16/main` na 5432 online. A unit de migração continua manual.
 
 A tentativa inicial de SSH falhou porque o comando apontava para um socket Tailscale antigo. A sessão ativa foi confirmada pelo socket `/run/tailscale/tailscaled.sock`, o peer `oracle-openlivery` respondeu e a confirmação adicional de SSH foi aprovada pelo usuário. Nenhuma mudança foi feita em código, banco de homologação, cluster `16/main`, DNS, Caddy, Cloudflare/Tunnel ou tráfego público. Não houve reboot nem cutover.
+
+## 23/12/2026 — Ensaio de boot e recuperação dos serviços da VM
+
+Com autorização explícita, a VM `m4tatica` foi reiniciada uma vez para validar o boot das units. O Tailscale ficou `enabled` e `active`, o peer Oracle caiu e voltou à rede, e o boot atual começou às 13:11:55 UTC. Não foi repetido o reboot.
+
+Após a inicialização, `precificador-m4-prod.service` ficou `enabled` e `active`, sem `ExecStartPre`; o journal deste boot não contém execução de `precificador-m4-prod-migrate.service`, que segue `static`. A revisão da base de produção permaneceu `20261217_sinarm_fields` (head), `/login` respondeu HTTP 200 e o bind continuou em `127.0.0.1:18082`. Não houve erro de prioridade `err` no journal do app neste boot.
+
+Os clusters PostgreSQL `16/m4homol` e `16/main` ficaram online. Caddy, os dois serviços cloudflared, Inteligência CNPJ, WhatsApp IA, homologação e o timer de backup também voltaram a `active`. A primeira leitura de estado capturou homologação ainda em `activating`; após a inicialização, ela ficou `active` e `/login` em `127.0.0.1:18080` respondeu HTTP 200.
+
+O canário estava `active` antes do reboot, mas permanece intencionalmente `disabled` no boot. Após o reboot, confirmou-se que sua revisão e seu head eram `20261217_sinarm_fields`; ele foi iniciado manualmente para restaurar o estado anterior. O serviço ficou `active` em `127.0.0.1:18081`, `/login` respondeu HTTP 200 e o scheduler continuou desativado. A checagem consolidada final confirmou os três listeners M4 em loopback, os serviços co-hospedados ativos e o Tailscale respondendo.
+
+Não houve alteração de código, DNS, Caddy, configuração dos Tunnels ou tráfego público. Nenhum cutover foi feito. O primeiro relatório automatizado de pós-boot marcou falha apenas por ter amostrado homologação durante a inicialização e antes da restauração manual do canário; a checagem posterior, após a recuperação, passou.
