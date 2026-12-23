@@ -3943,3 +3943,16 @@ Criado `/etc/systemd/system/precificador-m4-prod.service.d/10-hardening.conf` co
 Foi reiniciada somente `precificador-m4-prod.service` para aplicar as diretivas. O primeiro `curl` ocorreu durante a inicialização e falhou por conexão recusada antes de o Gunicorn abrir a porta; em seguida o status/journal confirmou a unit `active`, sem restarts, a etapa `flask db upgrade` concluiu com status 0, e o listener ficou em `127.0.0.1:18082`. O smoke test repetido após a inicialização retornou HTTP 200 em `/login`; zero erros de prioridade `err` no journal nos três minutos observados. Scheduler permanece desativado.
 
 `precificador-m4-prod.service` continua intencionalmente `disabled` no boot. Seu `ExecStartPre` roda `flask db upgrade` em cada inicialização; habilitar boot automático faria a migração ocorrer em reinicializações da VM, portanto isso fica pendente até separar migração de schema do ciclo de start e aprovar o comportamento. O cluster `postgresql.service` está enabled; `16/m4homol` está configurado `auto` no `start.conf`. Não houve mudança de DNS, Caddy, Tunnel, banco além da migração já automática sem alteração de revisão, ou tráfego público.
+
+
+## 23/12/2026 — Migrações manuais e habilitação da aplicação no boot
+
+A revisão Alembic consultada antes da mudança era `20261217_sinarm_fields`, igual ao head único da instalação em `/opt/precificador-m4-prod`. Foi criada a unit manual `precificador-m4-prod-migrate.service`, do tipo `oneshot`, com conflito e ordenação anterior à unit da aplicação. Ela permanece `static`, sem habilitação no boot. O drop-in `20-manual-migrations.conf` limpa `ExecStartPre` de `precificador-m4-prod.service`, de modo que o start normal e reinicializações futuras não executem `flask db upgrade`.
+
+Antes da alteração foram guardadas cópias da unit e dos drop-ins em `/var/backups/precificador-m4-prod/systemd-pre-migrations-20261223T124050Z`, sob diretório `root:root` modo `700`. `systemd-analyze verify` aceitou as duas units. A verificação também reportou avisos preexistentes de permissões executáveis em units do agente de monitoramento Oracle, sem relação com a M4.
+
+A migração manual terminou com `Result=success` e código de saída zero. A revisão do banco continuou em `20261217_sinarm_fields`, igual ao head. A unit de conflito parou a aplicação durante a operação; em seguida ela foi iniciada sem `ExecStartPre`. O serviço voltou a `active`, `/login` respondeu HTTP 200 e não houve erro de prioridade `err` no journal da aplicação durante a validação.
+
+Após essas verificações, `precificador-m4-prod.service` foi habilitado no boot sem reiniciar a VM. A aplicação continua vinculada somente a `127.0.0.1:18082`; o scheduler permanece desativado. `postgresql.service` está enabled e active, com os clusters `16/m4homol` na porta 5433 e `16/main` na 5432 online. A unit de migração continua manual.
+
+A tentativa inicial de SSH falhou porque o comando apontava para um socket Tailscale antigo. A sessão ativa foi confirmada pelo socket `/run/tailscale/tailscaled.sock`, o peer `oracle-openlivery` respondeu e a confirmação adicional de SSH foi aprovada pelo usuário. Nenhuma mudança foi feita em código, banco de homologação, cluster `16/main`, DNS, Caddy, Cloudflare/Tunnel ou tráfego público. Não houve reboot nem cutover.
