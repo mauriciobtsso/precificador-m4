@@ -3968,3 +3968,12 @@ Os clusters PostgreSQL `16/m4homol` e `16/main` ficaram online. Caddy, os dois s
 O canário estava `active` antes do reboot, mas permanece intencionalmente `disabled` no boot. Após o reboot, confirmou-se que sua revisão e seu head eram `20261217_sinarm_fields`; ele foi iniciado manualmente para restaurar o estado anterior. O serviço ficou `active` em `127.0.0.1:18081`, `/login` respondeu HTTP 200 e o scheduler continuou desativado. A checagem consolidada final confirmou os três listeners M4 em loopback, os serviços co-hospedados ativos e o Tailscale respondendo.
 
 Não houve alteração de código, DNS, Caddy, configuração dos Tunnels ou tráfego público. Nenhum cutover foi feito. O primeiro relatório automatizado de pós-boot marcou falha apenas por ter amostrado homologação durante a inicialização e antes da restauração manual do canário; a checagem posterior, após a recuperação, passou.
+
+
+## 23/12/2026 — Ensaio interno da loja no canário M4
+
+Com autorização explícita, foi alterada somente a variável `M4_AMBIENTE` em `/etc/precificador-m4-canary.env`, de `ADMIN` para `LOJA_PUBLICA`. A unit exclusiva `precificador-m4-canary.service` foi reiniciada; permaneceu `active` e vinculada a `127.0.0.1:18081` (PID 4642 no teste). Produção (`precificador-m4-prod.service`), homologação e serviços co-hospedados não foram alterados.
+
+O smoke test foi executado diretamente em loopback, sem Caddy, Cloudflare Tunnel ou DNS: `GET /` com `Host: loja.m4tatica.com.br` retornou HTTP 200 (`text/html; charset=utf-8`) e o título `Armas de Fogo, Pistolas e Munições | M4 Tática - Loja Oficial`. A página da loja funcionou na raiz do canário. Este resultado valida somente o processo canário interno; não representa cutover nem valida roteamento público.
+
+Nenhuma alteração foi feita em produção, homologação, Caddy, Cloudflare/Tunnel, DNS ou tráfego público. Nenhum commit ou push foi realizado. A configuração `LOJA_PUBLICA` permanece aplicada somente ao canário até nova orientação.
